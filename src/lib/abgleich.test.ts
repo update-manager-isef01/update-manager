@@ -201,6 +201,27 @@ test("Kaputter Feed: leere Liste statt Absturz", () => {
     assert.equal(leseMeldungen("das ist kein Feed").length, 0);
 });
 
+test("Nur Meldungen mit https-Link zählen", () => {
+    const xml = `<rss><channel>
+        <item><title>Foo: Lücke</title><link>javascript:alert(1)</link><id>A</id></item>
+        <item><title>Bar: Lücke</title><link>http://example.org/b</link><id>B</id></item>
+        <item><title>Baz: Lücke</title><link>https://wid.cert-bund.de/c</link><id>C</id></item>
+    </channel></rss>`;
+    const meldungen = leseMeldungen(xml);
+    assert.equal(meldungen.length, 1);
+    assert.equal(meldungen[0].id, "C");
+});
+
+test("Titel in CDATA und Zeichen-Nummern, die es nicht gibt", () => {
+    const xml = `<rss><channel>
+        <item><title><![CDATA[Foo & Bar: Lücke]]></title><link>https://wid.cert-bund.de/a</link><id>A</id></item>
+        <item><title>Baz&#x110000;&#99999999999;: Lücke</title><link>https://wid.cert-bund.de/b</link><id>B</id></item>
+    </channel></rss>`;
+    const meldungen = leseMeldungen(xml);
+    assert.equal(meldungen[0].titel, "Foo & Bar: Lücke");
+    assert.equal(meldungen[1].titel, "Baz: Lücke");
+});
+
 // --- Prüfung fällig ---
 
 test("Prüfung fällig: nie geprüft oder Intervall abgelaufen", () => {

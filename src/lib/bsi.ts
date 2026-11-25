@@ -5,12 +5,21 @@ import type { Meldung } from "./typen";
 // Liste aller BSI-Feeds: https://www.bsi.bund.de/DE/Service-Navi/Abonnements/RSS/rss_node.html
 const BSI_FEED = "https://wid.cert-bund.de/content/public/buergercert/rss";
 
+// Das Zeichen zu einer Nummer, z. B. 13 für einen Zeilenumbruch.
+// Eine Nummer, die es nicht gibt (größer als 0x10FFFF), ergibt nichts statt eines Absturzes.
+function zeichen(nummer: number) {
+    if (nummer > 0x10ffff) {
+        return "";
+    }
+    return String.fromCodePoint(nummer);
+}
+
 // Wandelt Sonderzeichen aus dem Feed zurück, z. B. "&amp;" in "&" und "&#xD;" in einen Zeilenumbruch.
 // "&amp;" kommt zuletzt, sonst würde aus "&amp;lt;" fälschlich "<".
 function entschluessle(text: string) {
     return text
-        .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
-        .replace(/&#(\d+);/g, (_, zahl: string) => String.fromCodePoint(parseInt(zahl, 10)))
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => zeichen(parseInt(hex, 16)))
+        .replace(/&#(\d+);/g, (_, zahl: string) => zeichen(parseInt(zahl, 10)))
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&quot;/g, '"')
@@ -24,7 +33,14 @@ function feld(block: string, name: string) {
     if (!fund) {
         return "";
     }
-    return entschluessle(fund[1].trim());
+    const inhalt = fund[1].trim();
+
+    // Manche Feeds verpacken Text in <![CDATA[ ... ]]>. Darin steht er schon im Klartext.
+    const verpackt = inhalt.match(/^<!\[CDATA\[([\s\S]*)\]\]>$/);
+    if (verpackt) {
+        return verpackt[1].trim();
+    }
+    return entschluessle(inhalt);
 }
 
 // Macht aus dem Datum des Feeds ("Tue, 24 Nov 2026 12:37:00 GMT") einen ISO-Zeitpunkt.
@@ -48,7 +64,9 @@ export function leseMeldungen(xml: string) {
         // Ältere BSI-Feeds hatten sie nur im Link ("...?name=WID-SEC-2026-4571").
         const id = feld(block, "id") || link.split("name=")[1] || link;
 
-        if (titel && link) {
+        // Nur Meldungen mit Titel und einer https-Adresse zählen. Der Link steht später als Verweis
+        // in der App; etwas anderes als eine Web-Adresse (z. B. "javascript:...") darf dort nie landen.
+        if (titel && link.startsWith("https://")) {
             meldungen.push({
                 id: id,
                 titel: titel,

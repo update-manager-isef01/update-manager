@@ -1,5 +1,18 @@
 const RESEND = "https://api.resend.com/emails";
 
+// Der Name eines Eintrags für eine E-Mail, z. B. „AVM FRITZ!Box 7590“.
+// Hersteller und Modell tippen Nutzer selbst ein, und die Mail geht auch an andere. Damit so kein
+// fremder Link und kein langer Text in eine Mail gelangt, bleiben nur Buchstaben, Ziffern und wenige
+// Zeichen übrig, höchstens 60 Zeichen. Ein Punkt bleibt nur zwischen Ziffern stehen („8.02“).
+export function mailName(eintrag: { hersteller: string; modell: string }) {
+    return `${eintrag.hersteller} ${eintrag.modell}`
+        .replace(/[^\p{L}\p{N} .!+#()-]/gu, " ")
+        .replace(/(?<!\d)\.|\.(?!\d)/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 60);
+}
+
 // Verschickt eine E-Mail über den Dienst Resend. Gibt zurück, ob Resend sie angenommen hat.
 // Ohne RESEND_API_KEY wird nichts verschickt, die App läuft trotzdem weiter.
 export async function sendeMail(an: string, betreff: string, text: string) {

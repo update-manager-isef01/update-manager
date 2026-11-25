@@ -1,5 +1,5 @@
 // Seite /anmelden: dieselbe Seite wie die Startseite (/), mit dem Formular „Anmelden“ in der Platte.
-// Die Logik (Supabase, Weiterleitung) steht jetzt in src/components/AnmeldenFormular.tsx.
+// Die Logik (Supabase, Weiterleitung) steht in src/components/AnmeldenFormular.tsx.
 import type { Metadata } from "next";
 import { SchmaleSeite } from "@/components/ui/SchmaleSeite";
 import AnmeldenFormular from "@/components/AnmeldenFormular";

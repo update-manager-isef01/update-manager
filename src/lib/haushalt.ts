@@ -28,12 +28,18 @@ export const holeHaushalt = cache(async () => {
     }
 
     // households(name) holt den Namen des Haushalts aus der verknüpften Tabelle mit.
-    const { data: mitglied } = await supabase
+    const { data: mitglied, error } = await supabase
         .from("household_members")
         .select("household_id, role, anzeigename, households(name)")
         .eq("user_id", data.user.id)
         .maybeSingle()
         .overrideTypes<MitgliedZeile, { merge: false }>();
+
+    // Ein Fehler der Datenbank heißt nicht „kein Haushalt“. Dann erscheint die Fehlerseite (error.tsx),
+    // statt jemanden mit Haushalt zu „Haushalt einrichten“ zu schicken.
+    if (error) {
+        throw new Error("Der Haushalt konnte nicht geladen werden: " + error.message);
+    }
 
     if (!mitglied) {
         redirect("/haushalt/einrichten");
@@ -66,14 +72,21 @@ export async function weiterWennAngemeldet() {
 export const holeStand = cache(async (): Promise<Stand> => {
     const { supabase } = await holeHaushalt();
 
-    const { data: e } = await supabase.from("eintraege").select("*").order("hersteller");
+    const { data: e, error: fehlerEintraege } = await supabase.from("eintraege").select("*").order("hersteller");
 
     // Die neueste Warnung zuerst: Bei gleichem Risiko behält aufgaben() diese Reihenfolge.
-    const { data: w } = await supabase
+    const { data: w, error: fehlerWarnungen } = await supabase
         .from("warnungen")
         .select("*")
         .eq("status", "offen")
         .order("created_at", { ascending: false });
+
+    // Ein Fehler der Datenbank heißt nicht „nichts eingetragen“. Sonst stünde auf der Übersicht
+    // „Trag dein erstes Gerät ein.“, als wären alle Geräte weg. Dann lieber die Fehlerseite.
+    const fehler = fehlerEintraege ?? fehlerWarnungen;
+    if (fehler) {
+        throw new Error("Der Bestand konnte nicht geladen werden: " + fehler.message);
+    }
 
     return berechneStand((e ?? []) as Eintrag[], (w ?? []) as Warnung[]);
 });

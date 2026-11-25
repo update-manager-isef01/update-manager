@@ -17,7 +17,7 @@ const WEG_TITEL = "font-display text-3xl font-semibold leading-tight";
 // Das Feld für den Einladungscode: große Schrift mit Abstand zwischen den Zeichen, damit man beim Tippen
 // jedes Zeichen gut erkennt. uppercase zeigt Großbuchstaben, auch wenn man klein tippt
 // (die Datenbank wandelt den Code ohnehin in Großbuchstaben um).
-const CODE_FELD = "font-display text-2xl font-semibold uppercase tracking-[0.18em] sm:w-72";
+const CODE_FELD = "font-display text-2xl font-semibold uppercase tracking-[0.18em] sm:w-96";
 
 // Übersetzt Fehler der Datenbank in einfache Sätze.
 function fehlertext(error: { code?: string; message: string }) {
@@ -69,8 +69,10 @@ export default function HaushaltEinrichten() {
         setTrittBei(true);
         const supabase = createClient();
 
+        // Im Code zählen nur Buchstaben und Ziffern. Wer ihn mit der Lücke abtippt, wie er auf der Seite
+        // „Haushalt“ steht („3FA9 C1D2“), oder mit einem Leerzeichen einfügt, kommt trotzdem ans Ziel.
         const { error } = await supabase.rpc("haushalt_beitreten", {
-            einladungscode: code,
+            einladungscode: code.replace(/[^0-9a-z]/gi, ""),
         });
 
         if (error) {
@@ -131,7 +133,7 @@ export default function HaushaltEinrichten() {
                                 hinweis="Den Code bekommst du von jemandem aus dem Haushalt."
                                 value={code}
                                 onChange={(e) => setCode(e.target.value)}
-                                maxLength={8}
+                                maxLength={20}
                                 autoComplete="off"
                                 autoCapitalize="characters"
                                 spellCheck={false}

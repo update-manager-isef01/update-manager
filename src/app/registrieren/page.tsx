@@ -1,5 +1,5 @@
 // Seite /registrieren: aufgebaut wie die Startseite, in der Platte das Formular „Konto anlegen“.
-// Die Logik (Supabase, Weiterleitung) steht jetzt in src/components/RegistrierenFormular.tsx.
+// Die Logik (Supabase, Weiterleitung) steht in src/components/RegistrierenFormular.tsx.
 import type { Metadata } from "next";
 import { SchmaleSeite } from "@/components/ui/SchmaleSeite";
 import RegistrierenFormular from "@/components/RegistrierenFormular";

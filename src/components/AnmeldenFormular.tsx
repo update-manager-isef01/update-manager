@@ -1,5 +1,5 @@
 // Das Formular „Anmelden“ in der Platte der Startseite (/) und der Seite /anmelden.
-// Logik aus anmelden/page.tsx übernommen. Neu ist nur das Aussehen (Feld, Knopf, Hinweis).
+// Meldet bei Supabase an und führt danach zur Übersicht. Das Aussehen kommt aus Feld, Knopf und Hinweis.
 "use client";
 
 import {useState} from "react";

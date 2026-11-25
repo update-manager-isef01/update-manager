@@ -1,5 +1,5 @@
 // Das Formular „Konto anlegen“ in der Platte der Seite /registrieren.
-// Logik aus registrieren/page.tsx übernommen. Neu ist nur das Aussehen (Feld, Knopf, Hinweis).
+// Legt das Konto bei Supabase an. Das Aussehen kommt aus Feld, Knopf und Hinweis.
 "use client";
 
 import { useState } from "react";
@@ -21,6 +21,8 @@ export default function RegistrierenFormular() {
     const [email, setEmail] = useState("");
     const [passwort, setPasswort] = useState("");
     const [meldung, setMeldung] = useState("");
+    // true, wenn das Konto angelegt ist, die E-Mail-Adresse aber erst noch bestätigt werden muss.
+    const [bestaetigen, setBestaetigen] = useState(false);
     // Läuft die Anfrage gerade? Dann zeigt der Knopf „Konto wird angelegt …“ und lässt sich nicht noch einmal drücken.
     const [wartet, setWartet] = useState(false);
     const router = useRouter();
@@ -31,10 +33,12 @@ export default function RegistrierenFormular() {
 
         const supabase = createClient();
 
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
             email: email,
             password: passwort,
         });
+
+        setBestaetigen(false);
 
         if (error) {
             // Die Meldungen von Supabase sind englisch. Die häufigsten übersetzen wir.
@@ -45,6 +49,12 @@ export default function RegistrierenFormular() {
             } else {
                 setMeldung("Das hat nicht geklappt. Bitte versuche es noch einmal.");
             }
+            setWartet(false);
+        } else if (!data.session) {
+            // In Supabase ist „Confirm email“ eingeschaltet: Angemeldet ist man erst nach dem Klick
+            // auf den Link in der E-Mail. Bis dahin gibt es keine Sitzung.
+            setMeldung("");
+            setBestaetigen(true);
             setWartet(false);
         } else {
             // Die E-Mail-Bestätigung ist ausgeschaltet: Man ist sofort angemeldet.
@@ -81,6 +91,12 @@ export default function RegistrierenFormular() {
 
                 {/* Der Fehler steht über dem Knopf. Sein Text sagt schon, welches Feld gemeint ist. */}
                 {meldung && <Hinweis art="warnung">{meldung}</Hinweis>}
+
+                {bestaetigen && (
+                    <Hinweis art="info">
+                        Fast geschafft: Wir haben dir eine E-Mail geschickt. Öffne den Link darin und melde dich danach an.
+                    </Hinweis>
+                )}
 
                 <Knopf type="submit" voll wartet={wartet} wartenText="Konto wird angelegt …" className="mt-1">
                     Konto anlegen

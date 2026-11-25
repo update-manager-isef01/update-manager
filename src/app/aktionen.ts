@@ -1,18 +1,28 @@
 "use server";
 
 // Alle Aktionen der App: Jede Funktion gehört zu einem Formular oder Knopf.
-// Sie laufen auf dem Server. Jede prüft zuerst mit holeHaushalt(), wer anfragt.
+// Sie laufen auf dem Server. Jede (außer abmelden) prüft zuerst mit holeHaushalt(), wer anfragt.
 // Zusätzlich lässt die Datenbank (RLS) nur Zugriffe auf den eigenen Haushalt zu.
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
 import { holeHaushalt } from "@/lib/haushalt";
 import { gleicheAb } from "@/lib/abgleich-ausfuehren";
+import { ladeMeldungen } from "@/lib/bsi";
 import { heute } from "@/lib/status";
+import type { Meldung } from "@/lib/typen";
 
 // Liest ein Textfeld aus dem Formular: ohne Leerzeichen am Rand, begrenzte Länge.
 function text(formData: FormData, name: string, laenge: number = 80) {
     return String(formData.get(name) ?? "").trim().slice(0, laenge);
+}
+
+// Nach jeder Änderung vergisst der Browser alle Seiten, die er sich gemerkt hat.
+// Sonst zeigte der Zurück-Pfeil noch den Stand von vor der Änderung, zum Beispiel ein Formular
+// mit den alten Werten oder eine Prüfung, die längst abgehakt ist.
+function allesNeuLaden() {
+    revalidatePath("/", "layout");
 }
 
 // Legt einen Eintrag an oder ändert ihn (wenn eine id mitkommt).
@@ -69,6 +79,7 @@ export async function eintragSpeichern(formData: FormData) {
         }
     }
 
+    allesNeuLaden();
     redirect("/bestand?meldung=gespeichert");
 }
 
@@ -83,6 +94,7 @@ export async function eintragLoeschen(formData: FormData) {
         redirect("/bestand?meldung=fehler");
     }
 
+    allesNeuLaden();
     redirect("/bestand?meldung=geloescht");
 }
 
@@ -114,13 +126,18 @@ export async function pruefungAbhaken(formData: FormData) {
         redirect("/bestand?meldung=fehler");
     }
 
+    // „Update eingespielt“ steht nur im Verlauf, wenn sich die Version wirklich geändert hat.
+    // Wer die alte Version noch einmal eintippt, hat nur geprüft.
+    const versionGeaendert = neueVersion !== "" && neueVersion !== eintrag.version;
+
     await supabase.from("update_verlauf").insert({
         eintrag_id: id,
         alte_version: eintrag.version,
         neue_version: version,
-        notiz: neueVersion ? "Update eingespielt" : "Geprüft, alles aktuell",
+        notiz: versionGeaendert ? "Update eingespielt" : "Geprüft, alles aktuell",
     });
 
+    allesNeuLaden();
     redirect(`/bestand/${id}?meldung=geprueft`);
 }
 
@@ -129,14 +146,22 @@ export async function pruefungAbhaken(formData: FormData) {
 export async function abgleichStarten() {
     const { supabase, haushaltId } = await holeHaushalt();
 
-    let ziel = "/dashboard?abgleich=fehler";
-
-    // Fehlerfall abfangen: BSI nicht erreichbar.
+    // Fehlerfall 1: Das BSI ist nicht erreichbar.
+    let meldungen: Meldung[];
     try {
-        const neue = await gleicheAb(supabase, haushaltId);
+        meldungen = await ladeMeldungen();
+    } catch {
+        redirect("/dashboard?abgleich=fehler");
+    }
+
+    // Fehlerfall 2: Das Speichern klappt nicht. Das soll nicht so aussehen, als läge es am BSI.
+    let ziel = "/dashboard?abgleich=problem";
+    try {
+        const neue = await gleicheAb(supabase, haushaltId, meldungen);
         const warnungen = neue.filter((warnung) => warnung.sicher).length;
         const fragen = neue.length - warnungen;
         ziel = `/dashboard?abgleich=ok&warnungen=${warnungen}&fragen=${fragen}`;
+        allesNeuLaden();
     } catch {
         // ziel bleibt die Fehlermeldung
     }
@@ -160,7 +185,7 @@ export async function warnungBeantworten(formData: FormData) {
         .eq("id", id)
         .maybeSingle();
     if (!warnung) {
-        return;
+        redirect("/dashboard");
     }
 
     if (antwort === "ja") {
@@ -186,7 +211,24 @@ export async function warnungBeantworten(formData: FormData) {
             .eq("status", "offen");
     }
 
-    revalidatePath("/dashboard");
+    // Zurück zur Übersicht ohne Zusätze in der Adresse. Sonst bliebe nach einem Abgleich der Hinweis
+    // „Abgleich fertig: 1 neue Warnung.“ stehen, obwohl die Warnung schon beantwortet ist.
+    allesNeuLaden();
+    redirect("/dashboard");
+}
+
+// Knopf "Abmelden". Läuft auf dem Server, damit die Cookies der Anmeldung dort gelöscht werden.
+// Dabei vergisst auch der Browser die zuletzt geöffneten Seiten: Der Zurück-Pfeil zeigt nach dem
+// Abmelden keine alten Seiten mit den Daten des Haushalts mehr an.
+export async function abmelden() {
+    const supabase = await createClient();
+
+    // scope "local": Die Anmeldung auf diesem Gerät wird gelöscht, auch wenn Supabase gerade
+    // nicht erreichbar ist. Auf anderen Geräten bleibt man angemeldet.
+    await supabase.auth.signOut({ scope: "local" });
+
+    allesNeuLaden();
+    redirect("/anmelden");
 }
 
 // Eigenen Anzeigenamen im Haushalt ändern.
@@ -195,5 +237,6 @@ export async function nameSpeichern(formData: FormData) {
 
     await supabase.rpc("anzeigename_setzen", { neuer_name: text(formData, "anzeigename", 40) });
 
-    revalidatePath("/haushalt");
+    // Der Name steht auf vielen Seiten (Kopfleiste, „… kümmert sich darum“), nicht nur auf „Haushalt“.
+    allesNeuLaden();
 }

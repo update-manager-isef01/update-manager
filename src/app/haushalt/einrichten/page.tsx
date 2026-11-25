@@ -17,11 +17,16 @@ export default async function HaushaltEinrichtenSeite() {
     }
 
     // Schon in einem Haushalt: Diese Seite wird nicht mehr gebraucht.
-    const { data: mitglied } = await supabase
+    const { data: mitglied, error } = await supabase
         .from("household_members")
         .select("household_id")
         .eq("user_id", data.user.id)
         .maybeSingle();
+
+    // Ein Fehler der Datenbank heißt nicht „kein Haushalt“. Dann erscheint die Fehlerseite.
+    if (error) {
+        throw new Error("Der Haushalt konnte nicht geladen werden: " + error.message);
+    }
 
     if (mitglied) {
         redirect("/dashboard");

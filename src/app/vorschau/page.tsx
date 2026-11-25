@@ -37,6 +37,7 @@ const VORSCHAUEN = [
     },
     { href: "/vorschau/neu", titel: "Neu eintragen", text: "Das Formular für ein neues Gerät oder Programm." },
     { href: "/vorschau/haushalt", titel: "Haushalt", text: "Mitglieder, Einladungscode und der eigene Name." },
+    { href: "/vorschau/mails", titel: "E-Mails", text: "Warnung und Erinnerung, so wie sie verschickt werden." },
     {
         href: "/vorschau/einrichten",
         titel: "Haushalt einrichten",

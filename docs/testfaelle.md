@@ -4,7 +4,7 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 25.11.2026: 59 von 59 bestanden.
+Start mit `npm test`. Stand 25.11.2026: 60 von 60 bestanden.
 
 Viele Titel in den Abgleich-Tests stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die
 Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrome XPS“ oder „Foo & Bar“.
@@ -60,7 +60,7 @@ klein getippt; die Schritte passen zur Art (App im Store, Programm im Menü, Ger
 **Rückmeldungen** (`src/lib/meldungen.test.ts`, 2 Tests): Bekannte Kürzel werden zu Sätzen; unbekannte Kürzel in der
 Adresse (auch „constructor“) ergeben keine Rückmeldung.
 
-**E-Mails** (`src/lib/mail.test.ts`, 2 Tests): Der Name eines Eintrags in E-Mails: normale Namen bleiben, wie sie
+**E-Mails** (`src/lib/mail.test.ts`, 3 Tests): Die HTML-Vorlage zeigt Text nur als Text (kein eingeschleustes HTML) und setzt nur https-Links. Der Name eines Eintrags in E-Mails: normale Namen bleiben, wie sie
 sind; Links, Zeilenumbrüche und lange Texte kommen nicht durch.
 
 **Probelauf mit dem echten Feed (25.11.2026, 100 Meldungen):** Ein Beispielhaushalt mit 25 Geräten und Programmen

@@ -71,7 +71,9 @@ Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
 E-Mails kommen von zwei Stellen, beide über den Dienst Resend:
 
 - **Warnungen und Erinnerungen** verschickt die App selbst im täglichen Abruf, über die Resend-API (`RESEND_API_KEY`,
-  `MAIL_ABSENDER`, Code in `src/lib/mail.ts`). Zu jeder Warnung geht genau eine Mail raus, auch wenn sie über den
+  `MAIL_ABSENDER`, Code in `src/lib/mail.ts`). Die Mails kommen als HTML im Stil der App und zusätzlich als reiner Text
+  (Vorlage in `src/lib/mailvorlage.ts`, Inhalte in `src/lib/mailinhalte.ts`, ansehen unter `/vorschau/mails`).
+  Zu jeder Warnung geht genau eine Mail raus, auch wenn sie über den
   Knopf „Abgleich jetzt starten“ gefunden wurde; scheitert der Versand, versucht es der Abruf am nächsten Tag wieder.
   Pro Haushalt und Tag sind es höchstens 20 Mails.
 - **Die Bestätigungsmail nach der Registrierung** verschickt Supabase, sobald „Confirm email“ eingeschaltet ist. Der

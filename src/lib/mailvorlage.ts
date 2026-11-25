@@ -17,6 +17,7 @@ const FARBE = {
     warnungHell: "#fbe7e4",
     faellig: "#8a5300",
     faelligMarke: "#b5730c",
+    gut: "#297340",
 };
 
 const SCHRIFT = "'Segoe UI', Arial, Helvetica, sans-serif";
@@ -97,10 +98,12 @@ ${inhalt.schritte
             : "";
 
     const knopf = knopfAdresse
-        ? `<tr><td style="padding:24px 28px 0;">
+        ? // Der Knopf ist grün, nicht schwarz: Postfächer im Dunkelmodus (Yahoo, Outlook) machen die weiße
+          // Platte dunkel, ein schwarzer Knopf wäre dann kaum zu sehen. Grün bleibt in beiden Modi deutlich.
+          `<tr><td style="padding:24px 28px 0;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="border-radius:6px;background:${FARBE.tinte};">
-<a href="${maskiere(knopfAdresse)}" style="display:inline-block;padding:14px 22px;font:700 16px/1 ${SCHRIFT};color:#ffffff;text-decoration:none;border-radius:6px;">${maskiere(inhalt.knopf!.text)}</a>
+<td style="border-radius:6px;background:${FARBE.gut};background-image:linear-gradient(${FARBE.gut},${FARBE.gut});">
+<a href="${maskiere(knopfAdresse)}" style="display:inline-block;padding:14px 22px;font:700 16px/1 ${SCHRIFT};color:#ffffff;text-decoration:none;border-radius:6px;border:2px solid ${FARBE.gut};">${maskiere(inhalt.knopf!.text)}</a>
 </td></tr></table></td></tr>`
         : "";
 

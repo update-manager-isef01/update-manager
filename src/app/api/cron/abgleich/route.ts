@@ -41,6 +41,11 @@ export async function GET(request: Request) {
     if (!process.env.SUPABASE_SECRET_KEY) {
         return Response.json({ fehler: "SUPABASE_SECRET_KEY fehlt" }, { status: 500 });
     }
+    // Steht dort versehentlich der öffentliche Schlüssel, gäbe die Datenbank ohne Fehler eine leere
+    // Liste heraus. Der Abruf sähe erfolgreich aus und täte nichts.
+    if (process.env.SUPABASE_SECRET_KEY === process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+        return Response.json({ fehler: "SUPABASE_SECRET_KEY ist der öffentliche Schlüssel" }, { status: 500 });
+    }
 
     // Fehlerfall: BSI nicht erreichbar. Dann wird heute nichts abgeglichen.
     let meldungen: Meldung[];

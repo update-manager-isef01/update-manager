@@ -19,9 +19,11 @@ export function Rueckfrage({ symbol, geraet, wort = "Gerät", ja, nein, anlage }
             <h3 className="mt-2 font-display text-2xl font-semibold leading-tight lg:text-[1.875rem]">
                 Betrifft dich das?
             </h3>
+            {/* min-w-0: Der Name darf schmaler werden als sein längstes Wort. So bricht ein sehr langer
+                Name um, statt die Fläche (und am Handy die ganze Seite) breiter zu machen. */}
             <div className="mt-4 flex items-center gap-3">
                 {symbol}
-                <p className="font-display text-xl font-semibold leading-tight">{geraet}</p>
+                <p className="min-w-0 font-display text-xl font-semibold leading-tight">{geraet}</p>
             </div>
             <p className="mt-3">
                 {`Das BSI hat eine Lücke gemeldet. Die App ist nicht sicher, ob sie zu deinem ${wort} passt.`}

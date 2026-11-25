@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // Eine Karte: 60 px hoch, gewählt = dunkler Rahmen und Fläche. Der Fokus zeigt sich an der ganzen Karte.
 // group/karte gibt der Karte einen Gruppennamen, damit die Initiale darin auf „gewählt“ reagieren kann.
 const KARTE = [
-    "group/karte relative flex min-h-[3.75rem] cursor-pointer items-center gap-3 rounded-lg border-[1.5px] border-rahmen bg-white px-4 py-3",
+    "group/karte relative flex min-h-[3.75rem] min-w-0 cursor-pointer items-center gap-3 rounded-lg border-[1.5px] border-rahmen bg-white px-4 py-3",
     "text-base font-semibold leading-snug transition-colors duration-150 hover:border-tinte-2",
     "has-[[data-state=checked]]:border-tinte has-[[data-state=checked]]:bg-flaeche",
     "has-[[data-state=checked]]:shadow-[inset_0_0_0_1px_var(--tinte)]",
@@ -24,7 +24,7 @@ const PUNKT = [
 
 // Rückfall mit normalen Radio-Feldern (nativ): gleiches Aussehen, aber :checked statt data-state.
 const KARTE_NATIV = [
-    "group/karte relative flex min-h-[3.75rem] cursor-pointer items-center gap-3 rounded-lg border-[1.5px] border-rahmen bg-white px-4 py-3",
+    "group/karte relative flex min-h-[3.75rem] min-w-0 cursor-pointer items-center gap-3 rounded-lg border-[1.5px] border-rahmen bg-white px-4 py-3",
     "text-base font-semibold leading-snug transition-colors duration-150 hover:border-tinte-2",
     "has-[:checked]:border-tinte has-[:checked]:bg-flaeche has-[:checked]:shadow-[inset_0_0_0_1px_var(--tinte)]",
     "has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3",
@@ -73,7 +73,9 @@ function KartenInhalt({ option, initialeGewaehlt }: { option: WahlOption; initia
                     className={option.initiale.du ? undefined : initialeGewaehlt}
                 />
             )}
-            {option.text}
+            {/* Eigenes Element mit min-w-0: So bricht ein sehr langer Name in der Karte um,
+                statt sie (und am Handy die ganze Seite) breiter zu machen. */}
+            <span className="min-w-0">{option.text}</span>
         </>
     );
 }
@@ -83,8 +85,9 @@ export function Wahl({ label, name, optionen, defaultValue, spalten = 1, require
     // Karten mit Piktogramm, Initiale oder langem Text (z. B. „Ein Programm oder eine App“)
     // brauchen mehr Platz: zwei Spalten erst ab 640 px.
     const alleKurz = optionen.every((option) => !option.symbol && !option.initiale && option.text.length <= 18);
+    // grid-cols-1: Die Spalte bleibt so breit wie das Formular, auch wenn in einer Karte ein langes Wort steht.
     const raster = cn(
-        "mt-2 gap-3",
+        "mt-2 grid-cols-1 gap-3",
         spalten === 2 && (alleKurz ? "grid-cols-2" : "sm:grid-cols-2"),
         spalten === 3 && "sm:grid-cols-3"
     );

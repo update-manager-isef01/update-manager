@@ -67,8 +67,10 @@ export default function Seite({
                     <Marke stufe={kopf ? kopf.stufe : "aus"} href="/dashboard" />
                     <NavigationOben />
                     <div className="ml-auto flex items-center">
+                        {/* max-w und truncate: Sehr lange Namen werden mit „…“ gekürzt, statt die Kopfleiste
+                            in eine zweite Zeile zu drücken. */}
                         {kopf && (
-                            <span className="hidden pr-4 text-sm text-tinte-2 xl:inline">
+                            <span className="hidden max-w-[24rem] truncate pr-4 text-sm text-tinte-2 xl:block">
                                 {[kopf.name, kopf.haushalt].filter(Boolean).join(" · ")}
                             </span>
                         )}
@@ -94,8 +96,10 @@ export default function Seite({
                         <div>
                             <h1 className={cn(H1, zurueck && "mt-2")}>{titel}</h1>
                             {untertitel && <p className="mt-2 text-base text-tinte-2 lg:text-lg">{mitZahlen(untertitel)}</p>}
+                            {/* [&>*]:min-w-0: Jeder Teil darf schmaler werden als sein längstes Wort. So bricht
+                                eine sehr lange Angabe um, statt über den Rand zu laufen. */}
                             {unterzeile && (
-                                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-tinte-2">
+                                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-tinte-2 [&>*]:min-w-0">
                                     {unterzeile}
                                 </div>
                             )}

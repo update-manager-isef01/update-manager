@@ -85,7 +85,10 @@ export default function EintragAnsicht({
             <span>{mitZahlen(artUndVersion(eintrag))}</span>
             <span className="inline-flex items-center gap-2">
                 {person && <Initiale name={person.anzeigename} du={person.user_id === ichId} />}
-                {person ? `${person.anzeigename} kümmert sich darum.` : "Alle im Haushalt kümmern sich darum."}
+                {/* Eigenes Element mit min-w-0: So bricht auch ein sehr langer Name um. */}
+                <span className="min-w-0">
+                    {person ? `${person.anzeigename} kümmert sich darum.` : "Alle im Haushalt kümmern sich darum."}
+                </span>
             </span>
         </>
     );

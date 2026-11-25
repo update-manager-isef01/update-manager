@@ -50,6 +50,25 @@ npm run build
 
 Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
 
+## Bereitstellen auf Vercel
+
+1. Das GitHub-Repository in Vercel importieren („Add New Project“). Framework: Next.js, sonst nichts ändern.
+2. Unter „Environment Variables“ alle Namen aus `.env.example` mit Werten anlegen. `SUPABASE_SECRET_KEY`,
+   `CRON_SECRET` und `RESEND_API_KEY` sind geheim und stehen nur dort, nie im Code.
+3. Die Funktionen laufen in Frankfurt (`"regions": ["fra1"]` in `vercel.json`), passend zur Supabase-Region.
+4. In Supabase unter „Authentication → URL Configuration“ die Vercel-Adresse als Site URL eintragen.
+5. Der tägliche Abgleich (`vercel.json`, „crons“) läuft nur in der Production-Version, einmal am Tag zwischen 6 und 7 Uhr
+   UTC. Er braucht `CRON_SECRET`.
+
+## Datenquelle
+
+Die App liest die technischen Sicherheitshinweise des BSI für Verbraucher (Bürger-CERT) aus dem RSS-Feed
+`https://wid.cert-bund.de/content/public/buergercert/rss`. Der Feed enthält die letzten 100 Hinweise (rund zehn Wochen),
+nennt Hersteller und Produkt im Titel, aber keine Versionen und keine Risikostufe. Weil viele Geräte dort beim
+Betriebssystem oder beim monatlichen Sammel-Update heißen („Apple iOS“, „Microsoft Patchday“), übersetzt
+`suchbegriffe()` in `src/lib/abgleich.ts` häufige Haushaltsgeräte in diese Begriffe. Pro Eintrag zählt nur die neueste
+passende Meldung, denn ein neues Update schließt auch die älteren Lücken.
+
 ## Aufbau
 
 ```

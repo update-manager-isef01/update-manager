@@ -36,7 +36,7 @@
     --rahmen: #84868b;       /* Rahmen von Feldern und Karten, Schalter aus (>= 3:1) */
 
     /* Zustandsfarben: nur Leuchten, Statuswörter, Plattenbalken, Rückfrage-Fläche */
-    --gut: #2c7a45;
+    --gut: #297340;            /* auch auf --flaeche (Zeile unter der Maus) noch 4,7 zu 1 */
     --faellig: #8a5300;        /* Text */
     --faellig-marke: #b5730c;  /* Schraffur und Rand */
     --warnung: #b3261e;
@@ -174,12 +174,18 @@
         line-height: 1.55;
         -webkit-font-smoothing: antialiased;
         text-rendering: optimizeLegibility;
+
+        /* Ein Wort, das allein nicht in die Zeile passt („Überwachungskamera“ am Handy), bricht um,
+           statt über den Rand zu laufen. Alle anderen Wörter bleiben ganz (anders als mit „anywhere“). */
+        overflow-wrap: break-word;
     }
     h1, h2, h3 { text-wrap: balance; }
     p, li, dd { text-wrap: pretty; }
     button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
     :focus-visible { outline: 3px solid var(--tinte); outline-offset: 3px; }
-    ::selection { background: var(--flaeche); color: var(--tinte); }
+
+    /* Markierter Text: Tinte mit weißer Schrift. So sieht man die Markierung auf jedem Hintergrund. */
+    ::selection { background: var(--tinte); color: #fff; }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;

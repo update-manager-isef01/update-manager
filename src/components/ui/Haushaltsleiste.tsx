@@ -136,13 +136,20 @@ export function Haushaltsleiste({ eintraege = [], animiert = false, leer = false
     });
     const anzahl = sortiert.length;
 
-    // Namen und Wörter unter den Segmenten: bei wenigen Einträgen ab 640 px sichtbar, bei mehr erst
-    // ab 1024 px, bei sehr vielen nie. Für Screenreader stehen sie immer im Text (sr-only).
-    let sichtbar = "sr-only";
-    if (anzahl <= 8) {
+    // Namen und Wörter unter den Segmenten: nur dort sichtbar, wo eine Spalte mindestens rund 96 px breit
+    // ist. So viel braucht ein üblicher Name aus einem Wort („Thunderbird“, „PlayStation“).
+    // Bis 6 Einträge ab 640 px, bis 9 ab 1024 px, bis 12 ab 1280 px, bei noch mehr nie.
+    // Für Screenreader stehen Name und Wort immer im Text (sr-only).
+    // w-px: Die Kopie setzt w-fit, und das gewinnt im fertigen CSS gegen die Breite von sr-only.
+    // Ohne w-px wären die versteckten Texte so breit wie ihr Inhalt und machten die Seite am Handy
+    // breiter als das Fenster.
+    let sichtbar = "sr-only w-px";
+    if (anzahl <= 6) {
         sichtbar = "max-sm:sr-only";
-    } else if (anzahl <= 16) {
+    } else if (anzahl <= 9) {
         sichtbar = "max-lg:sr-only";
+    } else if (anzahl <= 12) {
+        sichtbar = "max-xl:sr-only";
     }
 
     // Größe des Zeichens (Haken, Ausrufezeichen, Fragezeichen) in den Segmenten. Das Zeichen zeigt den
@@ -175,8 +182,14 @@ export function Haushaltsleiste({ eintraege = [], animiert = false, leer = false
                             animiert && VERZOEGERUNG[Math.min(index, 5)]
                         )}
                     >
+                        {/* wrap-anywhere: Ein sehr langer Name, der breiter ist als seine Spalte
+                            („Überwachungskamera“), bricht in der eigenen Spalte um, statt über dem Namen
+                            daneben zu liegen. */}
                         <PartitionBarSegmentTitle
-                            className={cn("pr-1.5 font-display text-[1.0625rem] font-semibold leading-tight text-tinte", sichtbar)}
+                            className={cn(
+                                "pr-1.5 font-display text-[1.0625rem] font-semibold leading-tight text-tinte wrap-anywhere",
+                                sichtbar
+                            )}
                         >
                             {e.name}
                         </PartitionBarSegmentTitle>

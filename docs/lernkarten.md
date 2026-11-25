@@ -1,0 +1,103 @@
+# Lernkarten – Update-Manager
+
+Pro Schritt: was gebaut wurde, die Erklärung in drei Sätzen und zwei Fragen.
+Erst die Frage selbst beantworten, dann die Antwort aufklappen.
+
+## Schritt: Funktionen zum Anlegen und Beitreten
+
+**Datei:** `supabase/migrations/0003_funktionen.sql`
+
+**Erklärung:** Die App darf nicht selbst in die Tabellen schreiben, sie ruft stattdessen eine von zwei Datenbank-Funktionen auf. Jede Funktion prüft zuerst, ob der Nutzer angemeldet ist und die Eingabe stimmt, und schreibt erst danach. Dadurch legt die Datenbank fest, wer Admin und wer Mitglied wird.
+
+**Frage 1:** Warum schreibt die App nicht direkt in die Tabelle `household_members`, sondern ruft eine Funktion auf?
+
+<details>
+<summary>Antwort</summary>
+
+Könnte der Browser direkt schreiben, könnte sich jeder mit einer selbst gebauten Anfrage als `admin` in einen fremden Haushalt eintragen. Die Funktion trägt immer den angemeldeten Nutzer ein (`auth.uid()`) und legt die Rolle selbst fest. Für direktes Schreiben gibt es keine Regel, also ist es verboten.
+
+</details>
+
+**Frage 2:** Was passiert, wenn jemand, der schon in einem Haushalt ist, einen zweiten Einladungscode eingibt, und welche Stelle sorgt dafür?
+
+<details>
+<summary>Antwort</summary>
+
+Der Beitritt scheitert. In der Tabelle `household_members` ist die Spalte `user_id` als `unique` angelegt, deshalb kann jeder Nutzer dort nur einmal stehen. Die Datenbank meldet den Fehler 23505, und die App zeigt „Du bist schon in einem Haushalt.“
+
+</details>
+
+## Schritt: Seite „Haushalt einrichten“
+
+**Dateien:** `src/app/haushalt/einrichten/page.tsx`, `src/components/HaushaltEinrichten.tsx`, `src/app/dashboard/page.tsx`
+
+**Erklärung:** Die Seite besteht aus zwei Teilen: Der Server-Teil prüft, ob der Nutzer angemeldet ist und noch keinen Haushalt hat, der Browser-Teil zeigt die zwei Formulare. Die Formulare rufen mit `supabase.rpc(...)` die Datenbank-Funktionen auf. Das Dashboard schickt jeden, der noch in keinem Haushalt ist, zuerst auf diese Seite.
+
+**Frage 1:** Warum ist die Seite in eine Server-Datei und eine Browser-Datei aufgeteilt?
+
+<details>
+<summary>Antwort</summary>
+
+Die Prüfung, wer die Seite sehen darf, muss auf dem Server laufen, weil sich eine Prüfung im Browser umgehen lässt. Die Formulare reagieren auf Eingaben und brauchen `useState`, das geht nur im Browser (`"use client"`). Deshalb macht jede Datei den Teil, den nur sie kann.
+
+</details>
+
+**Frage 2:** Was bedeutet `supabase.rpc("haushalt_anlegen", { haushalt_name: name })`?
+
+<details>
+<summary>Antwort</summary>
+
+`rpc` ruft eine Funktion in der Datenbank auf. Der erste Wert ist der Name der Funktion, der zweite sind ihre Eingaben. `haushalt_name` muss genauso heißen wie der Parameter in der SQL-Funktion, `name` ist der Merkzettel aus dem Formular.
+
+</details>
+
+## Schritt: Redesign „Klartext mit Kontrollleuchten“
+
+**Dateien:** `src/app/**/page.tsx`, `src/components/ansichten/*`, `src/components/ui/*`, `src/app/globals.css`, `src/lib/stand.ts`, `src/app/vorschau/*`
+
+**Erklärung:** Der Code ist in drei Schichten geteilt: Die Seite (`page.tsx`) lädt nur Daten, die Ansicht zeigt sie an, die Bausteine in `src/components/ui` bestimmen das Aussehen. Die Bausteine stehen auf unveränderten Komponenten von 21st.dev; Farben und Größen kommen aus `globals.css`. Welche Leuchte ein Eintrag bekommt, rechnet `src/lib/stand.ts` aus, ohne Datenbank und deshalb mit automatischen Tests.
+
+**Frage 1:** Warum sind Seite (`page.tsx`) und Ansicht getrennt?
+
+<details>
+<summary>Antwort</summary>
+
+Die Seite holt die Daten (Anmeldung prüfen, Supabase abfragen), die Ansicht bekommt sie als Props und zeigt sie nur an. Dadurch kann die Vorschau unter `/vorschau` dieselbe Ansicht mit Beispieldaten zeigen, ganz ohne Anmeldung. Und wer das Design ändert, muss die Datenabfragen nicht anfassen.
+
+</details>
+
+**Frage 2:** Warum bleiben die 21st.dev-Dateien (`button.tsx`, `switch.tsx`, ...) unverändert, und wo ändert man das Design?
+
+<details>
+<summary>Antwort</summary>
+
+So bleibt nachvollziehbar, was von 21st.dev kommt und was selbst geschrieben ist; jede Kopie nennt oben ihre Quelle. Angepasst wird in den eigenen Bausteinen mit deutschen Namen (`Knopf.tsx`, `Schalter.tsx`, ...) über Klassen und in `globals.css` über die Farb-Variablen, die die Kopien lesen (zum Beispiel `--primary`).
+
+</details>
+
+**Frage 3:** Ein Gerät hat eine offene Warnung und eine fällige Prüfung. Welche Leuchte zeigt es, und wo steht diese Regel?
+
+<details>
+<summary>Antwort</summary>
+
+Rot (Warnung). In `stufeVon()` in `src/lib/stand.ts` gilt: Das Wichtigste gewinnt, also Warnung vor Rückfrage vor fälliger Prüfung vor aktuell. Die Leuchte des ganzen Haushalts in der Wortmarke ist die dringendste Leuchte aller Einträge (`haushaltsStufe()`).
+
+</details>
+
+**Frage 4:** Warum gibt es die Vorschau nicht auf Vercel?
+
+<details>
+<summary>Antwort</summary>
+
+Vercel setzt die Umgebungsvariable `VERCEL`. Dann ruft `nurLokal()` in `src/app/vorschau/nur-lokal.ts` die Funktion `notFound()` auf, und die Seite antwortet mit 404. Beispieldaten sollen in der echten App nicht öffentlich herumliegen.
+
+</details>
+
+**Frage 5:** In deinem Anmeldeformular gibt es jetzt einen vierten Merkzettel `wartet`. Wozu?
+
+<details>
+<summary>Antwort</summary>
+
+Solange die Anmeldung läuft, ist `wartet` auf `true`. Der Knopf zeigt dann „Wird angemeldet …“ und lässt sich nicht noch einmal drücken, so wird niemand doppelt angemeldet. Bei einem Fehler setzt `setWartet(false)` den Knopf zurück. Deine übrige Logik (`email`, `passwort`, `meldung`, `signInWithPassword`, `router.push`) ist gleich geblieben und steht jetzt in `src/components/AnmeldenFormular.tsx`, damit Startseite und `/anmelden` dasselbe Formular benutzen.
+
+</details>

@@ -1,36 +1,189 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Update-Manager für IT im Haushalt
 
-## Getting Started
+Prototyp für ein Uni-Projekt. Die App hilft Haushalten ohne IT-Kenntnisse, ihre Geräte und Programme aktuell zu halten:
 
-First, run the development server:
+- **Bestand:** Geräte und Programme erfassen (Art, Hersteller, Modell, Version).
+- **Aktualisierung:** installierte Version, „zuletzt geprüft am“, automatische Updates, Verlauf.
+- **Warnungen:** täglicher Abgleich mit den Sicherheitshinweisen des BSI, Warnung im Dashboard und per E-Mail.
+- **Erinnerungen:** regelmäßige Prüfung nach einstellbarem Intervall, auch für Geräte mit Auto-Update.
+- **Einfach:** wenige Felder, einfache Sprache, Vorschläge beim Tippen, konkrete Schritte statt Fachbegriffen.
+
+## Technik
+
+Next.js 16 (App Router, TypeScript), Tailwind CSS, Supabase (Anmeldung und Postgres-Datenbank), Deployment auf Vercel.
+
+## Einrichten
+
+1. Pakete installieren:
+
+   ```bash
+   npm install
+   ```
+
+2. `.env.example` nach `.env.local` kopieren und die Werte eintragen. Für den Start reichen die ersten zwei (Supabase-Adresse und Publishable Key).
+
+3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0004`.
+
+4. In Supabase unter „Authentication → Sign In / Providers → Email“ die Option „Confirm email“ ausschalten (Vereinfachung für den Prototyp).
+
+5. Starten:
+
+   ```bash
+   npm run dev
+   ```
+
+   Die App läuft unter `http://localhost:3000`.
+
+## Prüfen
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run lint
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
 
-## Learn More
+## Aufbau
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/app                    Seiten. Jeder Ordner ist eine Adresse. Eine Seite lädt nur Daten.
+  page.tsx                 Startseite mit Anmeldung (dieselbe Seite wie /anmelden)
+  anmelden/                Anmeldung
+  registrieren/            Konto anlegen
+  haushalt/einrichten/     Haushalt anlegen oder per Code beitreten
+  dashboard/               Übersicht: was als Nächstes zu tun ist, Haushaltsleiste, weitere Aufgaben
+  bestand/                 Liste, neu eintragen, einzelner Eintrag
+  haushalt/                Mitglieder, Einladungscode, eigener Name
+  vorschau/                Nur lokal: alle Seiten mit Beispieldaten, ohne Anmeldung (siehe unten)
+  aktionen.ts              Alles, was Formulare und Knöpfe auslösen
+  api/cron/abgleich/       Täglicher Abruf (BSI-Abgleich und E-Mails)
+  layout.tsx               Rahmen jeder Seite: Sprache, Schriften
+  globals.css              Das ganze Design: Farben, Größen, die Leuchte
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+src/lib                    Logik ohne Oberfläche
+  haushalt.ts              Prüft Anmeldung und Haushalt (holeHaushalt) und lädt den Stand (holeStand)
+  stand.ts                 Leuchte je Eintrag, Aufgaben und Sätze der Übersicht (ohne Datenbank, mit Tests)
+  bsi.ts                   Ruft die Meldungen des BSI ab
+  abgleich.ts              Vergleicht Bestand und Meldungen
+  abgleich-ausfuehren.ts   Abgleich für einen Haushalt, speichert neue Warnungen
+  status.ts                Wann ist eine Prüfung fällig?
+  anleitungen.ts           „Was heißt das für mich?“, die Schritte und ihre Überschrift
+  meldungen.ts             Texte für die Rückmeldung nach einer Aktion
+  typen.ts                 Formen der Daten aus der Datenbank und die vier Zustände der Leuchte
+  mail.ts                  E-Mail-Versand
+  supabase/                Verbindungen zur Datenbank (Browser, Server, Admin)
+  *.test.ts                Automatische Tests (npm test)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+src/components             Formulare mit eigener Logik: Anmelden, Konto anlegen, Eintrag,
+                           Haushalt einrichten, Abmelden
+src/components/ansichten   Eine Ansicht je Seite: bekommt alle Daten von außen und zeigt sie an
+src/components/ui          Das Design: Bausteine und die Komponenten von 21st.dev
+supabase/migrations        Die Datenbank als SQL, durchnummeriert
+docs                       Projekttagebuch, Fehlerprotokoll, Lernkarten, Testfälle
+```
 
-## Deploy on Vercel
+## Design austauschen
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Das Design heißt „Klartext mit Kontrollleuchten“. Jedes Gerät und Programm hat eine Leuchte wie die LED an einem
+Haushaltsgerät: grün mit Haken (aktuell), bernsteinfarben schraffiert (Prüfung fällig), hohl mit Fragezeichen
+(Rückfrage) und rot mit Ausrufezeichen (Warnung), immer mit einem Wort daneben. Die Übersicht zeigt alle Leuchten in
+einer Reihe (Haushaltsleiste), darüber steht als Überschrift, was als Nächstes zu tun ist. Farbe zeigt nur Zustände;
+Text, Knöpfe und Links sind dunkle Tinte auf hellem Grund. Es gibt nur ein helles Farbschema.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Der Code ist in drei Schichten geteilt:
+
+1. **Seiten** (`src/app/**/page.tsx`) laden nur Daten (`holeHaushalt()`, `holeStand()` und die Abfragen an Supabase)
+   und geben sie an eine Ansicht weiter. Sie enthalten keine Design-Klassen.
+2. **Ansichten** (`src/components/ansichten`) bekommen alle Daten als Props und setzen die Seite aus Bausteinen
+   zusammen. Sie laden selbst nichts.
+3. **Bausteine** (`src/components/ui`) bestimmen das Aussehen. Ihre Farben, Größen und die Leuchte kommen aus
+   `src/app/globals.css`, die Schriften aus `src/app/layout.tsx`.
+
+| Ansicht | Seite |
+|---|---|
+| `UebersichtAnsicht.tsx` | `/dashboard`: offene Aufgaben, alles aktuell oder noch nichts eingetragen |
+| `BestandAnsicht.tsx` | `/bestand` |
+| `NeuAnsicht.tsx` | `/bestand/neu` |
+| `EintragAnsicht.tsx` | `/bestand/[id]` |
+| `HaushaltAnsicht.tsx` | `/haushalt` |
+
+Die Bausteine in `src/components/ui`:
+
+| Datei | Bausteine |
+|---|---|
+| `Seite.tsx` | Rahmen jeder Seite im angemeldeten Bereich: Kopfleiste, Titel, Inhalt, Tab-Leiste. Name und Leuchte im Kopf kommen über die Prop `kopf` |
+| `SchmaleSeite.tsx` | Rahmen ohne Navigation: Start, Anmelden, Konto anlegen, Haushalt einrichten |
+| `Marke.tsx` | Wortmarke „Update-Manager“, im Bindestrich die Leuchte des ganzen Haushalts |
+| `Navigation.tsx` | `NavigationOben` (ab 1024 px), `NavigationUnten` (Tab-Leiste am Handy) |
+| `Leuchte.tsx` | Die Leuchte in den vier Zuständen (dazu `info` und `aus`) |
+| `Haushaltsleiste.tsx` | Alle Leuchten des Haushalts in einer Reihe |
+| `Lage.tsx`, `UebersichtOben.tsx`, `AlsNaechstes.tsx` | Oberer Teil der Übersicht: Satz als Überschrift, Leiste, Platte „Als Nächstes“ |
+| `Karte.tsx` | `Karte` (Abschnitt mit Linie oben), `Platte` (die eine weiße Fläche pro Bildschirm), `Hinweis`, `Status`, `Kennzahl`, `Kacheln` |
+| `Liste.tsx` | `Liste`, `ListenZeile`, `EintragSymbol` |
+| `Piktogramme.tsx` | Eigene Geräte-Zeichnungen mit eingebauter Lampe, `symbolName()`, `LeisteSymbol` |
+| `Knopf.tsx`, `KnopfClient.tsx`, `knopfStil.ts` | `Knopf` (mit Wartezustand), `KnopfLink`, `Zurueck` |
+| `Feld.tsx`, `VorschlagTasten.tsx` | `Feld` (mit Vorschlagstasten, `daneben` für einen Knopf in derselben Zeile), `Auswahl`, `Haken` |
+| `Wahl.tsx`, `Schalter.tsx` | Auswahlkarten statt Auswahlliste, Ja/Nein-Schalter |
+| `Schritte.tsx`, `Anlage.tsx`, `Rueckfrage.tsx` | „So geht’s“, Link zur Meldung des BSI, Rückfrage „Betrifft dich das?“ |
+| `Typenschild.tsx`, `Verlauf.tsx` | Seite eines Geräts: Angaben wie auf einem Typenschild, Verlauf als Zeitleiste |
+| `Leer.tsx`, `LeererHaushalt.tsx` | Leere Zustände |
+| `Spalten.tsx`, `ZweiWege.tsx` | Raster: zwei Spalten (7 und 5 von 12), zwei Wege mit „oder“ |
+| `Initiale.tsx`, `Einladungscode.tsx`, `Zahl.tsx` | Anfangsbuchstabe, Code in Zellen, Ziffern in der Ziffernschrift (`mitZahlen()`) |
+
+Das Grundgerüst der Bausteine sind acht Komponenten von 21st.dev. Sie liegen **unverändert** im selben Ordner: Kopiert
+wurde nur der Code der Komponente, von Hand und nicht über die shadcn-CLI. Jede Datei beginnt mit drei Zeilen zur
+Quelle. Angepasst wird nur in den Bausteinen (Klassen) und in `globals.css` (die Kopien lesen ihre Farben aus den
+shadcn-Namen wie `--primary`).
+
+| Datei | Komponente (id auf 21st.dev) | Quelle | genutzt von |
+|---|---|---|---|
+| `button.tsx` | „Button“ von originui (247) | https://21st.dev/@originui/components/button | `Knopf`, `KnopfLink`, `Zurueck` |
+| `input.tsx` | „Input“ von originui (164) | https://21st.dev/@originui/components/input | `Feld` |
+| `card.tsx` | „Card“ von shadcn (1551) | https://21st.dev/@shadcn/components/card | `Platte` |
+| `alert.tsx` | „Alert“ von shadcn (701, Demo „Minimalist“) | https://21st.dev/@shadcn/components/alert | `Hinweis` |
+| `partition-bar.tsx` | „Partition Bar“ von 8starlabs (26545) | https://21st.dev/@8starlabs/components/partition-bar | `Haushaltsleiste` |
+| `radio-group.tsx` | „Radio Group“ von originui (747, Demo „Card“) | https://21st.dev/@originui/components/radio-group | `Wahl` |
+| `switch.tsx` | „Switch“ von shadcn (1364) | https://21st.dev/@shadcn/components/switch | `Schalter` |
+| `empty.tsx` | „Empty“ von cnippet-dev (19745) | https://21st.dev/@cnippet-dev/components/cnippet-empty | `Leer`, `LeererHaushalt` |
+
+Dazu gehören die Pakete `@radix-ui/react-slot`, `@radix-ui/react-radio-group`, `@radix-ui/react-switch` und
+`class-variance-authority`. Zwei Kopien bringen `dark:`-Klassen mit; `globals.css` hängt `dark:` an eine Klasse `.dark`,
+die es in der App nie gibt, deshalb greifen sie nie. Die Schriften sind Atkinson Hyperlegible Next (Text, 19 px) und
+Barlow Semi Condensed (Überschriften und Ziffern). Die kleinen Symbole kommen aus dem Paket `lucide-react`, die
+Geräte-Zeichnungen aus `Piktogramme.tsx`.
+
+Um das Design zu ändern, werden nur `globals.css`, `layout.tsx` (Schriften) und die Dateien in `src/components/ui`
+angepasst. Solange die Namen und Props der Bausteine gleich bleiben, muss keine Ansicht und keine Seite geändert werden.
+
+### Vorschau ohne Anmeldung (nur lokal)
+
+Mit `npm run dev` und `http://localhost:3000/vorschau` lassen sich alle Seiten ohne Anmeldung ansehen, gefüllt mit den
+Beispieldaten von „Familie Berger“ (Stand 15.11.2026, in `src/app/vorschau/beispiel.ts`). Die Vorschau-Seiten
+benutzen dieselben Ansichten wie die echten Seiten, nur die Daten sind andere.
+
+Auf Vercel gibt es die Vorschau nicht. Vercel setzt die Umgebungsvariable `VERCEL`; dann antworten alle Adressen unter
+`/vorschau` mit „nicht gefunden“ (404). Die Prüfung steht in `src/app/vorschau/nur-lokal.ts` und wird im Layout und in
+jeder Vorschau-Seite aufgerufen.
+
+Achtung: Die Formulare in der Vorschau sind echt. Wer lokal angemeldet ist und dort speichert, ändert echte Daten.
+
+## Sicherheit und Datenschutz
+
+- **Nur der eigene Haushalt:** Jede Tabelle hat Row Level Security. Die Datenbank selbst gibt nur Zeilen des eigenen Haushalts heraus, unabhängig vom Code der App.
+- **Rollen legt die Datenbank fest:** Haushalt anlegen und beitreten läuft über geprüfte Funktionen, nicht über direktes Schreiben.
+- **Wenig Daten:** Gespeichert werden E-Mail-Adresse, ein frei gewählter Anzeigename und die Geräteliste. Keine Adressen, keine Nachnamen.
+- **Geheime Schlüssel** stehen nur in `.env.local` beziehungsweise in den Einstellungen von Vercel, nie im Repository.
+
+## Bekannte Grenzen
+
+- Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Bei unsicheren Treffern fragt die App nach, statt zu warnen.
+- Das BSI meldet vor allem Programme und Betriebssysteme. Für viele Haushaltsgeräte (Fernseher, Drucker) gibt es selten Meldungen. Deshalb gibt es zusätzlich die regelmäßige Prüf-Erinnerung.
+- Die E-Mail-Bestätigung bei der Registrierung ist für den Prototyp ausgeschaltet.
+- `cacheComponents` von Next.js ist bewusst ausgeschaltet (Begründung in `next.config.ts`).

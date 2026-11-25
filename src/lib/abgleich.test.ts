@@ -179,6 +179,11 @@ test("Office, Mac und Windows nur, wenn das Produkt selbst gemeint ist", () => {
     assert.equal(ergebnis(programm("Microsoft", "Windows 11"), patchday), "sicher");
     assert.equal(ergebnis(programm("Microsoft", "Microsoft Windows 11"), patchday), "sicher");
     assert.equal(ergebnis(programm("Apple", "macOS Sequoia", "Betriebssystem"), macos), "sicher");
+    // Auch wenn im Feld "Hersteller" noch einmal der Name des Systems steht.
+    assert.equal(ergebnis(programm("Windows", "Windows 11"), patchday), "sicher");
+    assert.equal(ergebnis(programm("macOS", "macOS Sequoia"), macos), "sicher");
+    // "Windows" weiter hinten im Namen macht aus einem Programm kein Betriebssystem.
+    assert.equal(ergebnis(programm("WhatsApp", "WhatsApp Windows"), patchday), "keiner");
 });
 
 test("Ein iPhone oder Windows-Tablet ist kein Android-Gerät", () => {

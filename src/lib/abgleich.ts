@@ -67,7 +67,8 @@ function istAndroid(eintrag: Eintrag) {
 
 // Meint der Eintrag das Betriebssystem selbst oder ein Gerät damit, und nicht ein Programm
 // "für Windows" oder "für Mac"? Das gilt für Geräte, für die Art "Betriebssystem" und wenn
-// der Name mit dem Wort beginnt ("Windows 11", "macOS Sequoia").
+// der Name mit dem Wort beginnt ("Windows 11", "macOS Sequoia"), auch mit "Microsoft" oder
+// "Apple" davor ("Microsoft Windows 11").
 function meintSystem(eintrag: Eintrag, wort: string) {
     if (!nennt(eintrag, wort)) {
         return false;
@@ -75,8 +76,11 @@ function meintSystem(eintrag: Eintrag, wort: string) {
     if (eintrag.art === "geraet" || vereinfache(eintrag.typ).includes(" betriebssystem ")) {
         return true;
     }
-    // erstesWort() überspringt einen vorangestellten Hersteller: "Microsoft Windows 11" beginnt mit "Windows".
-    return vereinfache(erstesWort(eintrag)).startsWith(vereinfache(wort));
+    // Was im Feld "Hersteller" steht, spielt hier keine Rolle: "Windows 11" bleibt Windows, auch wenn
+    // jemand als Hersteller "Windows" eingetragen hat. "WhatsApp Windows" beginnt dagegen nicht mit
+    // dem Wort und ist ein Programm für Windows.
+    const name = vereinfache(eintrag.modell);
+    return [wort, "microsoft " + wort, "apple " + wort].some((anfang) => name.startsWith(vereinfache(anfang)));
 }
 
 // Ein zusätzlicher Suchbegriff für einen Eintrag.

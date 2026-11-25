@@ -73,6 +73,17 @@ export function intervallText(tage: number) {
     return `Alle ${tage} Tage`;
 }
 
+// Für die drei Pflichtfelder (Art, Hersteller, Name): höchstens 80 Zeichen, so viel speichert die App.
+// pattern verlangt mindestens ein Zeichen, das kein Leerzeichen ist. „required“ allein ließe ein Feld
+// nur aus Leerzeichen durch, und die Eingaben wären nach dem Absenden weg. title ist der Text,
+// den der Browser dann anzeigt.
+const PFLICHT = {
+    required: true,
+    maxLength: 80,
+    pattern: ".*\\S.*",
+    title: "Bitte trag hier etwas ein.",
+};
+
 // Bis zu so vielen Mitgliedern gibt es Karten. Bei mehr wird es zu lang, dann gibt es eine Auswahlliste.
 const KARTEN_BIS = 6;
 
@@ -145,7 +156,7 @@ export default function EintragFormular({
                     ? "Tippe auf einen Vorschlag oder schreib selbst etwas hinein."
                     : "Zum Beispiel Router, Handy oder Browser."
             }
-            required
+            {...PFLICHT}
         />
     );
 
@@ -157,7 +168,7 @@ export default function EintragFormular({
             vorschlaege={HERSTELLER}
             tasten={neu ? TASTEN_HERSTELLER : undefined}
             hinweis={zweispaltig ? undefined : "Steht meist auf dem Gerät oder im Programm unter „Über“."}
-            required
+            {...PFLICHT}
         />
     );
 
@@ -167,7 +178,7 @@ export default function EintragFormular({
             name="modell"
             defaultValue={eintrag?.modell ?? ""}
             hinweis={zweispaltig ? undefined : "Zum Beispiel FRITZ!Box 7590, Windows 11 oder Firefox."}
-            required
+            {...PFLICHT}
         />
     );
 
@@ -179,6 +190,7 @@ export default function EintragFormular({
             name="version"
             defaultValue={eintrag?.version ?? ""}
             hinweis={zweispaltig ? undefined : "Wenn du sie nicht kennst, lass das Feld leer."}
+            maxLength={80}
             zahl
             className={zweispaltig ? undefined : "sm:w-64"}
         />

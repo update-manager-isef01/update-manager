@@ -125,6 +125,11 @@ function abgleichHinweis(abgleich: Adresswert, neueWarnungen: Adresswert, neueFr
         );
     }
 
+    // Das BSI hat geantwortet, aber das Speichern der Treffer hat nicht geklappt.
+    if (abgleich === "problem") {
+        return <Hinweis art="warnung">Der Abgleich hat nicht geklappt. Bitte versuche es noch einmal.</Hinweis>;
+    }
+
     if (abgleich !== "ok") {
         return undefined;
     }
@@ -171,6 +176,11 @@ function anzahl(wert: Adresswert) {
 // Der volle Name eines Eintrags, z. B. „Mozilla Firefox“ oder „AVM FRITZ!Box 7590“.
 function geraetName(eintrag: Eintrag) {
     return `${eintrag.hersteller} ${eintrag.modell}`;
+}
+
+// „Gerät“ oder „Programm“ für Sätze wie „… ob sie zu deinem Programm passt.“
+function wortFuer(eintrag: Eintrag) {
+    return eintrag.art === "anwendung" ? "Programm" : "Gerät";
 }
 
 // „Browser, Version 132.0“ oder nur „Drucker“, wenn keine Version eingetragen ist.
@@ -283,7 +293,7 @@ function FrageAlsNaechstes({ eintrag, warnung }: WarnungProps) {
             unterzeile={geraetName(eintrag)}
             erklaerung={
                 <>
-                    <p>Das BSI hat eine Lücke gemeldet. Die App ist nicht sicher, ob sie zu deinem Gerät passt.</p>
+                    <p>{`Das BSI hat eine Lücke gemeldet. Die App ist nicht sicher, ob sie zu deinem ${wortFuer(eintrag)} passt.`}</p>
                     <p className="mt-2 text-sm text-tinte-2">Wenn du unsicher bist, wähle Ja.</p>
                 </>
             }
@@ -427,6 +437,7 @@ function RueckfrageBlock({ eintrag, warnung }: WarnungProps) {
         <Rueckfrage
             symbol={<EintragSymbol art={eintrag.art} typ={eintrag.typ} stufe="frage" />}
             geraet={geraetName(eintrag)}
+            wort={wortFuer(eintrag)}
             ja={
                 <AntwortFormular warnung={warnung} antwort="ja">
                     <Knopf voll>Ja, das betrifft mich</Knopf>

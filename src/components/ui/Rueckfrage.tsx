@@ -6,12 +6,13 @@ import { Status } from "@/components/ui/Karte";
 type RueckfrageProps = {
     symbol: React.ReactNode; // Piktogramm des Geräts (40 px), z. B. <EintragSymbol ... stufe="frage" />
     geraet: string; // z. B. „Samsung Smart TV“
+    wort?: string; // „Gerät“ oder „Programm“, für den Satz „… ob sie zu deinem Gerät passt.“
     ja: React.ReactNode; // Formular mit Knopf „Ja, das betrifft mich“
     nein: React.ReactNode; // Formular mit Knopf „Nein, betrifft mich nicht“
     anlage?: AnlageDaten; // Link zur Meldung des BSI
 };
 
-export function Rueckfrage({ symbol, geraet, ja, nein, anlage }: RueckfrageProps) {
+export function Rueckfrage({ symbol, geraet, wort = "Gerät", ja, nein, anlage }: RueckfrageProps) {
     return (
         <div className="rounded-lg bg-frage-hell p-5 sm:p-6">
             <Status art="frage">Rückfrage</Status>
@@ -22,7 +23,9 @@ export function Rueckfrage({ symbol, geraet, ja, nein, anlage }: RueckfrageProps
                 {symbol}
                 <p className="font-display text-xl font-semibold leading-tight">{geraet}</p>
             </div>
-            <p className="mt-3">Das BSI hat eine Lücke gemeldet. Die App ist nicht sicher, ob sie zu deinem Gerät passt.</p>
+            <p className="mt-3">
+                {`Das BSI hat eine Lücke gemeldet. Die App ist nicht sicher, ob sie zu deinem ${wort} passt.`}
+            </p>
             <p className="mt-2 text-sm text-tinte-2">
                 Wenn du unsicher bist, wähle Ja. Dann zeigt dir die App die Schritte wie bei einer Warnung. Bei Nein
                 blendet sie die Meldung aus.

@@ -89,8 +89,9 @@ function Gruppe({ titel, eintraege, stand }: GruppeProps) {
                 {zeilen.map(({ eintrag, stufe }) => (
                     <ListenZeile
                         key={eintrag.id}
-                        // Bei einer Warnung stehen die Schritte auf der Übersicht, sonst geht es zur Seite des Eintrags.
-                        href={stufe === "warnung" ? "/dashboard" : `/bestand/${eintrag.id}`}
+                        // Jede Zeile führt zur Seite des Eintrags, auch bei einer Warnung. Dort steht dann ein
+                        // Hinweis mit dem Link zur Übersicht, und der Eintrag lässt sich weiter ändern oder löschen.
+                        href={`/bestand/${eintrag.id}`}
                         symbol={<EintragSymbol art={eintrag.art} typ={eintrag.typ} stufe={stufe} />}
                         titel={`${eintrag.hersteller} ${eintrag.modell}`}
                         status={<Status art={stufe} />}

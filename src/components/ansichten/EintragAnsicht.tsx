@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { eintragLoeschen, pruefungAbhaken } from "@/app/aktionen";
 import EintragFormular, { intervallText } from "@/components/EintragFormular";
-import { Feld } from "@/components/ui/Feld";
+import { Feld, Haken } from "@/components/ui/Feld";
 import { Initiale } from "@/components/ui/Initiale";
 import { Hinweis, Karte, Platte, Status } from "@/components/ui/Karte";
 import { Knopf } from "@/components/ui/Knopf";
@@ -46,7 +46,9 @@ export default function EintragAnsicht({
     // Offene Warnungen (sicher) und Rückfragen (unsicher) zu genau diesem Eintrag.
     const eigene = stand.warnungen.filter((warnung) => warnung.eintrag_id === eintrag.id);
     const hatWarnung = eigene.some((warnung) => warnung.sicher);
-    const hatFrage = eigene.some((warnung) => !warnung.sicher);
+    // Neben einer Warnung zeigt die Übersicht keine Rückfrage zum selben Eintrag (siehe aufgaben()).
+    // Dann verweist auch diese Seite nicht auf eine Frage, die dort gar nicht steht.
+    const hatFrage = !hatWarnung && eigene.some((warnung) => !warnung.sicher);
 
     // „Gerät“ oder „Programm“ für Sätze wie „Für dieses Gerät gibt es eine Warnung.“
     const wort = eintrag.art === "anwendung" ? "Programm" : "Gerät";
@@ -147,8 +149,10 @@ export default function EintragAnsicht({
 
             <Karte titel="Eintrag löschen" schmal>
                 <p className="text-tinte-2">Der Verlauf und alle Warnungen zu diesem Eintrag werden mit gelöscht.</p>
-                <form action={eintragLoeschen}>
+                {/* Das Häkchen ist Pflicht: So löscht ein versehentlicher Klick nichts. */}
+                <form action={eintragLoeschen} className="flex flex-col items-start gap-3">
                     <input type="hidden" name="id" value={eintrag.id} />
+                    <Haken label={`Ja, ich möchte dieses ${wort} löschen.`} required />
                     <Knopf art="gefahr" breit wartenText="Wird gelöscht …">
                         Endgültig löschen
                     </Knopf>
@@ -233,6 +237,7 @@ function PruefungPlatte({ eintrag, stufe, wort }: PruefungPlatteProps) {
                         zusatz="(nur wenn du ein Update eingespielt hast)"
                         name="neue_version"
                         hinweis={bisher}
+                        maxLength={80}
                         zahl
                         className="sm:w-56"
                         daneben={

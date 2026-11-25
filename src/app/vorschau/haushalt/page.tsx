@@ -1,4 +1,4 @@
-// Vorschau der Seite „Haushalt“ (Familie Berger: Anna, Jonas und Helga, Code K7Q2M9XA). Angemeldet ist Anna.
+// Vorschau der Seite „Haushalt“ (Familie Berger: Anna, Jonas und Helga, Code 3FA9 C1D2 7B40). Angemeldet ist Anna.
 // Das Formular „Dein Name im Haushalt“ wird in der Vorschau nicht abgeschickt (siehe VorschauRahmen.tsx).
 import type { Metadata } from "next";
 import { einladungscode, haushaltName, ichId, kopfOffen, mitglieder } from "@/app/vorschau/beispiel";

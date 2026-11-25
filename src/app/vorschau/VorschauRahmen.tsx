@@ -50,19 +50,9 @@ export default function VorschauRahmen({ children }: { children: React.ReactNode
         return () => clearTimeout(uhr);
     }, [abgefangen]);
 
-    // Läuft bei jedem Klick in der Vorschau, noch bevor der Link oder Knopf selbst reagiert.
+    // Läuft bei jedem Klick in der Vorschau, noch bevor der Link selbst reagiert.
     function beiKlick(event: React.MouseEvent<HTMLDivElement>) {
-        const element = event.target as Element;
-
-        // Der einzige Knopf in der Kopfleiste ist „Abmelden“. In der Vorschau meldet er niemanden ab.
-        if (element.closest("header button")) {
-            event.preventDefault();
-            event.stopPropagation();
-            setAbgefangen(true);
-            return;
-        }
-
-        const link = element.closest("a");
+        const link = (event.target as Element).closest("a");
         if (!link) {
             return;
         }
@@ -75,6 +65,7 @@ export default function VorschauRahmen({ children }: { children: React.ReactNode
     }
 
     // Läuft, bevor ein Formular abgeschickt wird: nichts senden, nur den Hinweis zeigen.
+    // Auch „Abmelden“ ist ein Formular und meldet in der Vorschau deshalb niemanden ab.
     function beiAbschicken(event: React.FormEvent<HTMLDivElement>) {
         event.preventDefault();
         event.stopPropagation();
@@ -85,12 +76,13 @@ export default function VorschauRahmen({ children }: { children: React.ReactNode
         <div onClickCapture={beiKlick} onSubmitCapture={beiAbschicken}>
             {/* Schmale Leiste über jeder Vorschau-Seite: sagt, wo man ist, und führt zurück zur Liste. */}
             <div className="bg-tinte text-xs text-white">
-                <p className="rand flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
+                <p className="rand flex min-h-11 flex-wrap items-center justify-between gap-x-6 py-1">
                     <span>Vorschau mit Beispieldaten. Hier wird nichts gespeichert.</span>
                     {hier !== "/vorschau" && (
+                        // min-h-11: 44 px hoch, damit der Link auch am Handy gut zu treffen ist.
                         <Link
                             href="/vorschau"
-                            className="font-bold underline underline-offset-4 focus-visible:outline-white"
+                            className="inline-flex min-h-11 items-center font-bold underline underline-offset-4 focus-visible:outline-white"
                         >
                             Alle Vorschau-Seiten
                         </Link>

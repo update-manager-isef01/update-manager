@@ -8,7 +8,7 @@ import { berechneStand, type Kopf } from "@/lib/stand";
 export const STICHTAG = "2026-11-15";
 
 export const haushaltName = "Familie Berger";
-export const einladungscode = "K7Q2M9XA";
+export const einladungscode = "3FA9C1D27B40";
 
 // Angemeldet ist Anna. Sie verwaltet den Haushalt.
 export const ichId = "u-anna";

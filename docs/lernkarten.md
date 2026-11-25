@@ -101,3 +101,36 @@ Vercel setzt die Umgebungsvariable `VERCEL`. Dann ruft `nurLokal()` in `src/app/
 Solange die Anmeldung läuft, ist `wartet` auf `true`. Der Knopf zeigt dann „Wird angemeldet …“ und lässt sich nicht noch einmal drücken, so wird niemand doppelt angemeldet. Bei einem Fehler setzt `setWartet(false)` den Knopf zurück. Deine übrige Logik (`email`, `passwort`, `meldung`, `signInWithPassword`, `router.push`) ist gleich geblieben und steht jetzt in `src/components/AnmeldenFormular.tsx`, damit Startseite und `/anmelden` dasselbe Formular benutzen.
 
 </details>
+
+## Schritt: BSI-Abgleich mit dem Bürger-CERT-Feed
+
+**Dateien:** `src/lib/bsi.ts`, `src/lib/abgleich.ts`, `src/lib/stand.ts`, `src/app/aktionen.ts`, `vercel.json`
+
+**Erklärung:** Die App liest jetzt den Feed des Bürger-CERT, wie in MS 1 beschrieben. Er reicht rund zehn Wochen zurück, der alte CERT-Bund-Feed nur einen Tag. Weil das BSI viele Geräte beim Betriebssystem nennt („Apple iOS“ statt „iPhone 15“), übersetzt `suchbegriffe()` häufige Geräte in diese Wörter, und pro Eintrag zählt nur eine Meldung, denn ein Update schließt auch alle älteren Lücken.
+
+**Frage 1:** Warum passt der „Smart TV“ von Samsung nicht mehr auf die Meldung „Juniper Session Smart Router“?
+
+<details>
+<summary>Antwort</summary>
+
+Das erste Wort des Modells („Smart“) zählt nur, wenn auch der Hersteller im Titel steht. „Samsung“ steht dort nicht, also gibt es keinen Treffer. Vorher reichte das erste Wort allein, und das war ein Fehlalarm.
+
+</details>
+
+**Frage 2:** Zu Chrome haben sich drei offene Warnungen gesammelt. Was zeigt die Übersicht, und was passiert bei „Update ist eingespielt“?
+
+<details>
+<summary>Antwort</summary>
+
+Die Übersicht zeigt für Chrome nur eine Aufgabe, die neueste: `aufgaben()` merkt sich in `schonDabei`, welcher Eintrag schon dran war. „Update ist eingespielt“ setzt alle offenen Warnungen und Rückfragen zu Chrome auf erledigt (`warnungBeantworten()`), weil das neueste Update auch die älteren Lücken schließt.
+
+</details>
+
+**Frage 3:** Was bewirkt `"regions": ["fra1"]` in `vercel.json`?
+
+<details>
+<summary>Antwort</summary>
+
+Die Server-Funktionen der App laufen in Frankfurt statt in Washington, wo Vercel sie sonst startet. Das passt zur Supabase-Datenbank in Frankfurt (kurze Wege) und zum Datenschutz-Teil von MS 1: Die Daten bleiben in der EU.
+
+</details>

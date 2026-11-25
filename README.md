@@ -52,13 +52,31 @@ Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
 
 ## Bereitstellen auf Vercel
 
-1. Das GitHub-Repository in Vercel importieren („Add New Project“). Framework: Next.js, sonst nichts ändern.
-2. Unter „Environment Variables“ alle Namen aus `.env.example` mit Werten anlegen. `SUPABASE_SECRET_KEY`,
-   `CRON_SECRET` und `RESEND_API_KEY` sind geheim und stehen nur dort, nie im Code.
+1. Das GitHub-Repository in Vercel importieren („Add New… → Project“). Framework: Next.js, sonst nichts ändern.
+2. Vor dem ersten Deploy unter „Environment Variables“ alle Namen aus `.env.example` mit Werten anlegen.
+   `SUPABASE_SECRET_KEY`, `CRON_SECRET` und `RESEND_API_KEY` sind geheim und stehen nur dort, nie im Code.
+   `APP_ADRESSE` ist die Adresse, die Vercel vergibt (zum Beispiel `https://update-manager.vercel.app`).
+   Nach jeder Änderung an den Variablen einmal neu deployen („Redeploy“), sonst gelten die alten Werte weiter.
 3. Die Funktionen laufen in Frankfurt (`"regions": ["fra1"]` in `vercel.json`), passend zur Supabase-Region.
-4. In Supabase unter „Authentication → URL Configuration“ die Vercel-Adresse als Site URL eintragen.
+4. In Supabase unter „Authentication → URL Configuration“ die Vercel-Adresse als Site URL eintragen und bei
+   „Redirect URLs“ zusätzlich `http://localhost:3000/**` erlauben.
 5. Der tägliche Abgleich (`vercel.json`, „crons“) läuft nur in der Production-Version, einmal am Tag zwischen 6 und 7 Uhr
-   UTC. Er braucht `CRON_SECRET`.
+   UTC. Vercel schickt dabei `CRON_SECRET` mit. Von Hand auslösen: in Vercel unter „Settings → Cron Jobs“ auf „Run“.
+
+## E-Mails über Resend
+
+Die App verschickt zwei Arten von E-Mails, beide über den Dienst Resend:
+
+- **Warnungen und Erinnerungen** aus dem täglichen Abgleich: über die Resend-API (`RESEND_API_KEY`, `MAIL_ABSENDER`,
+  Code in `src/lib/mail.ts`).
+- **Mails von Supabase selbst**, zum Beispiel „Passwort vergessen“: Der eingebaute Versand von Supabase schickt nur
+  wenige Mails pro Stunde und nur an Adressen aus dem eigenen Supabase-Team. Deshalb in Supabase unter
+  „Authentication → SMTP Settings“ Resend eintragen: Host `smtp.resend.com`, Port `465`, Benutzer `resend`,
+  Passwort = API-Key.
+
+Resend verschickt nur von einer eigenen, bestätigten Domain. Dafür bei Resend unter „Domains“ eine Subdomain anlegen
+(zum Beispiel `mail.eure-domain.de`, Region Irland) und die angezeigten DNS-Einträge beim Anbieter der Domain
+eintragen. `MAIL_ABSENDER` sieht dann so aus: `Update-Manager <hinweis@mail.eure-domain.de>`.
 
 ## Datenquelle
 
@@ -67,7 +85,9 @@ Die App liest die technischen Sicherheitshinweise des BSI für Verbraucher (Bür
 nennt Hersteller und Produkt im Titel, aber keine Versionen und keine Risikostufe. Weil viele Geräte dort beim
 Betriebssystem oder beim monatlichen Sammel-Update heißen („Apple iOS“, „Microsoft Patchday“), übersetzt
 `suchbegriffe()` in `src/lib/abgleich.ts` häufige Haushaltsgeräte in diese Begriffe. Pro Eintrag zählt nur die neueste
-passende Meldung, denn ein neues Update schließt auch die älteren Lücken.
+passende Meldung, denn ein neues Update schließt auch die älteren Lücken. Aus demselben Grund zeigt die Übersicht pro
+Eintrag nur eine Aufgabe, auch wenn sich über die Wochen mehrere Meldungen gesammelt haben, und „Update ist
+eingespielt“ erledigt alle offenen Warnungen dieses Eintrags auf einmal.
 
 ## Aufbau
 

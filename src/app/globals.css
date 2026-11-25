@@ -184,8 +184,10 @@
     button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
     :focus-visible { outline: 3px solid var(--tinte); outline-offset: 3px; }
 
-    /* Markierter Text: Tinte mit weißer Schrift. So sieht man die Markierung auf jedem Hintergrund. */
+    /* Markierter Text: Tinte mit weißer Schrift. Auf dunklen Flächen (Hauptknopf, Leiste der Vorschau)
+       ist es umgekehrt, sonst sähe man dort keine Markierung. */
     ::selection { background: var(--tinte); color: #fff; }
+    .bg-tinte::selection, .bg-tinte ::selection { background: #fff; color: var(--tinte); }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;

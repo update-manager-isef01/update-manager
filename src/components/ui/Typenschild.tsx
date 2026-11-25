@@ -35,7 +35,9 @@ export function Typenschild({ symbol, titel, unterzeile, zeilen }: TypenschildPr
                 {zeilen.map((zeile) => (
                     <div key={zeile.label} className="flex items-baseline justify-between gap-4 py-3 last:pb-1">
                         <dt className="text-sm text-tinte-2">{zeile.label}</dt>
-                        <dd className="text-right font-semibold">
+                        {/* min-w-0: Der Wert darf schmaler werden als sein längstes Wort. So bricht ein langer
+                            Name („Überwachungskamera“) in der Zeile um, statt über den Rahmen zu ragen. */}
+                        <dd className="min-w-0 text-right font-semibold">
                             {typeof zeile.wert === "string" ? mitZahlen(zeile.wert) : zeile.wert}
                         </dd>
                     </div>

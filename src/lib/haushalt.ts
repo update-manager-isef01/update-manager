@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Eintrag, Warnung } from "@/lib/typen";
+import type { Eintrag, Mitglied, Warnung } from "@/lib/typen";
 import { berechneStand, type Kopf, type Stand } from "@/lib/stand";
 
 // Eine Zeile aus household_members, mit dem Namen des Haushalts aus der Tabelle households.
@@ -90,6 +90,25 @@ export const holeStand = cache(async (): Promise<Stand> => {
 
     return berechneStand((e ?? []) as Eintrag[], (w ?? []) as Warnung[]);
 });
+
+// Die Mitglieder des eigenen Haushalts in der Reihenfolge, in der sie beigetreten sind.
+// Die Regeln in der Datenbank liefern automatisch nur den eigenen Haushalt.
+export async function holeMitglieder(): Promise<Mitglied[]> {
+    const { supabase } = await holeHaushalt();
+
+    const { data, error } = await supabase
+        .from("household_members")
+        .select("user_id, role, anzeigename")
+        .order("joined_at");
+
+    // Ein Fehler der Datenbank heißt nicht „keine Mitglieder“. Sonst fehlten auf einmal alle Namen
+    // bei „Wer kümmert sich darum?“. Dann lieber die Fehlerseite.
+    if (error) {
+        throw new Error("Die Mitglieder konnten nicht geladen werden: " + error.message);
+    }
+
+    return (data ?? []) as Mitglied[];
+}
 
 // Was der Kopf jeder Seite zeigt: "Anna · Familie Berger" und die Leuchte der Wortmarke.
 export function kopfVon(

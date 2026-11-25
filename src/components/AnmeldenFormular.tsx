@@ -28,6 +28,10 @@ export default function AnmeldenFormular() {
 
     async function anmelden(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
+        // Den Hinweis vom letzten Versuch entfernen. Kommt derselbe Fehler noch einmal, erscheint er neu
+        // und wird auch wieder vorgelesen.
+        setMeldung("");
+        setFalscheDaten(false);
         setWartet(true);
         const supabase = createClient();
 

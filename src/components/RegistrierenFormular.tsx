@@ -29,6 +29,8 @@ export default function RegistrierenFormular() {
 
     async function registrieren(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
+        // Den Hinweis vom letzten Versuch entfernen. Kommt derselbe Fehler noch einmal, erscheint er neu.
+        setMeldung("");
         setWartet(true);
 
         const supabase = createClient();

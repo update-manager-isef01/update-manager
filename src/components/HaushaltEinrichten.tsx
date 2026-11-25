@@ -48,6 +48,9 @@ export default function HaushaltEinrichten() {
     // Ruft die Datenbank-Funktion "haushalt_anlegen" auf.
     async function anlegen(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
+        // Den Hinweis vom letzten Versuch entfernen. Kommt derselbe Fehler noch einmal, erscheint er neu
+        // und wird auch wieder vorgelesen.
+        setMeldung("");
         setLegtAn(true);
         const supabase = createClient();
 
@@ -66,6 +69,7 @@ export default function HaushaltEinrichten() {
     // Ruft die Datenbank-Funktion "haushalt_beitreten" auf.
     async function beitreten(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
+        setMeldung("");
         setTrittBei(true);
         const supabase = createClient();
 
@@ -133,7 +137,7 @@ export default function HaushaltEinrichten() {
                                 hinweis="Den Code bekommst du von jemandem aus dem Haushalt."
                                 value={code}
                                 onChange={(e) => setCode(e.target.value)}
-                                maxLength={20}
+                                maxLength={40}
                                 autoComplete="off"
                                 autoCapitalize="characters"
                                 spellCheck={false}

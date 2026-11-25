@@ -1,11 +1,16 @@
 import type { Meldung } from "./typen";
 
-// Öffentlicher Feed des BSI mit den aktuellen Sicherheitshinweisen.
-const BSI_FEED = "https://wid.cert-bund.de/content/public/securityAdvisory/rss";
+// Öffentlicher Feed des BSI mit den technischen Sicherheitshinweisen für Verbraucher
+// (Bürger-CERT, über das WID-Portal). Er enthält die letzten 100 Hinweise, rund zehn Wochen.
+// Liste aller BSI-Feeds: https://www.bsi.bund.de/DE/Service-Navi/Abonnements/RSS/rss_node.html
+const BSI_FEED = "https://wid.cert-bund.de/content/public/buergercert/rss";
 
-// Wandelt Sonderzeichen aus dem Feed zurück ("&amp;" wird zu "&").
+// Wandelt Sonderzeichen aus dem Feed zurück, z. B. "&amp;" in "&" und "&#xD;" in einen Zeilenumbruch.
+// "&amp;" kommt zuletzt, sonst würde aus "&amp;lt;" fälschlich "<".
 function entschluessle(text: string) {
     return text
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&#(\d+);/g, (_, zahl: string) => String.fromCodePoint(parseInt(zahl, 10)))
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&quot;/g, '"')
@@ -22,6 +27,15 @@ function feld(block: string, name: string) {
     return entschluessle(fund[1].trim());
 }
 
+// Macht aus dem Datum des Feeds ("Tue, 24 Nov 2026 12:37:00 GMT") einen ISO-Zeitpunkt.
+function zuIso(text: string) {
+    const zeitpunkt = Date.parse(text);
+    if (Number.isNaN(zeitpunkt)) {
+        return "";
+    }
+    return new Date(zeitpunkt).toISOString();
+}
+
 // Liest die Meldungen aus dem Text des Feeds.
 export function leseMeldungen(xml: string) {
     const meldungen: Meldung[] = [];
@@ -30,8 +44,9 @@ export function leseMeldungen(xml: string) {
     for (const block of bloecke) {
         const titel = feld(block, "title");
         const link = feld(block, "link");
-        // Die Kennung steht am Ende des Links: "...?name=WID-SEC-2026-4571".
-        const id = link.split("name=")[1] ?? link;
+        // Die Kennung steht im Feld <id>, z. B. "WID-TW-2026-0379".
+        // Ältere BSI-Feeds hatten sie nur im Link ("...?name=WID-SEC-2026-4571").
+        const id = feld(block, "id") || link.split("name=")[1] || link;
 
         if (titel && link) {
             meldungen.push({
@@ -39,6 +54,7 @@ export function leseMeldungen(xml: string) {
                 titel: titel,
                 link: link,
                 risiko: feld(block, "category"),
+                datum: zuIso(feld(block, "pubDate")),
             });
         }
     }

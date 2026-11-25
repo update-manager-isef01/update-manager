@@ -16,7 +16,8 @@ function vereinfache(text: string) {
 }
 
 // Holt den Produktnamen aus dem Titel einer BSI-Meldung.
-// "[NEU] [hoch] Mozilla Firefox: Mehrere Schwachstellen" wird zu "Mozilla Firefox".
+// "Mozilla Firefox: Mehrere Schwachstellen" wird zu "Mozilla Firefox".
+// Ältere Titel hatten Marken davor ("[NEU] [hoch] ..."), die werden entfernt.
 export function produktAusTitel(titel: string) {
     const ohneMarken = titel.replace(/\[[^\]]*\]/g, "").trim();
     const doppelpunkt = ohneMarken.indexOf(":");
@@ -26,7 +27,7 @@ export function produktAusTitel(titel: string) {
     return ohneMarken.slice(0, doppelpunkt);
 }
 
-// Kommt das Wort als ganzes Wort im Text vor? Sehr kurze Wörter zählen nicht.
+// Kommt das Wort (oder die Wortgruppe) als Ganzes im Text vor? Sehr kurze Wörter zählen nicht.
 function enthaelt(text: string, wort: string) {
     const gesucht = vereinfache(wort);
     if (gesucht.trim().length < 3) {
@@ -35,35 +36,163 @@ function enthaelt(text: string, wort: string) {
     return vereinfache(text).includes(gesucht);
 }
 
-// Vergleicht alle Einträge mit allen Meldungen.
-// Regel:
-//   Modell passt und Hersteller passt  -> sicherer Treffer (Warnung)
-//   nur das Modell passt               -> unsicherer Treffer (Rückfrage)
-//   nur der Hersteller passt           -> kein Treffer (zu viele Fehlalarme)
+// Nennt der Eintrag (Hersteller, Modell oder Art) dieses Wort?
+function nennt(eintrag: Eintrag, wort: string) {
+    return vereinfache(`${eintrag.hersteller} ${eintrag.modell} ${eintrag.typ}`).includes(vereinfache(wort));
+}
+
+// Ist der Eintrag ein Handy oder Tablet?
+function istMobil(eintrag: Eintrag) {
+    return nennt(eintrag, "handy") || nennt(eintrag, "smartphone") || nennt(eintrag, "tablet");
+}
+
+// Ist der Eintrag ein Computer oder Laptop?
+function istComputer(eintrag: Eintrag) {
+    return nennt(eintrag, "computer") || nennt(eintrag, "laptop") || nennt(eintrag, "notebook");
+}
+
+// Ist der Eintrag ein Android-Gerät? Handys und Tablets, die nicht von Apple sind,
+// dazu alles mit "Galaxy" oder "Pixel" im Namen.
+function istAndroid(eintrag: Eintrag) {
+    if (nennt(eintrag, "galaxy") || nennt(eintrag, "pixel")) {
+        return true;
+    }
+    return istMobil(eintrag) && !nennt(eintrag, "apple");
+}
+
+// Ein zusätzlicher Suchbegriff für einen Eintrag.
+// begriff: muss im Produktteil des Titels stehen.
+// mit: muss zusätzlich drinstehen (meist der Hersteller), damit der Begriff eindeutig ist.
+type Suchbegriff = { begriff: string; mit?: string; sicher: boolean };
+
+// Das BSI nennt viele Geräte nicht beim Modellnamen, sondern beim Betriebssystem
+// oder beim monatlichen Sammel-Update. Für ein iPhone heißt die Meldung zum Beispiel
+// "Apple iOS, iPadOS und macOS", für Windows "Microsoft Patchday November 2026".
+// Diese Liste übersetzt häufige Haushaltsgeräte in die Begriffe des BSI.
+export function suchbegriffe(eintrag: Eintrag): Suchbegriff[] {
+    const liste: Suchbegriff[] = [];
+    const apple = nennt(eintrag, "apple");
+
+    if (nennt(eintrag, "iphone") || (apple && istMobil(eintrag) && !nennt(eintrag, "ipad"))) {
+        liste.push({ begriff: "iOS", mit: "Apple", sicher: true });
+    }
+    if (nennt(eintrag, "ipad") || (apple && nennt(eintrag, "tablet"))) {
+        liste.push({ begriff: "iPadOS", mit: "Apple", sicher: true });
+    }
+    if (nennt(eintrag, "mac") || nennt(eintrag, "macbook") || nennt(eintrag, "imac") || (apple && istComputer(eintrag))) {
+        liste.push({ begriff: "macOS", mit: "Apple", sicher: true });
+    }
+    if (istAndroid(eintrag)) {
+        // Das monatliche Android-Update gilt für alle Android-Geräte.
+        liste.push({ begriff: "Android Patchday", sicher: true });
+        // Dazu die Meldungen des Herstellers, z. B. "Samsung Android" oder "Google Android Pixel".
+        // Ohne Hersteller nicht: Sonst passt "Android" auch auf "VLC für Android".
+        if (eintrag.hersteller.trim()) {
+            liste.push({ begriff: "Android", mit: eintrag.hersteller, sicher: true });
+        }
+    }
+    if (nennt(eintrag, "pixel")) {
+        liste.push({ begriff: "Pixel Patchday", sicher: true });
+    }
+    if (nennt(eintrag, "windows")) {
+        liste.push({ begriff: "Microsoft Patchday", sicher: true });
+    }
+    if (nennt(eintrag, "office") || nennt(eintrag, "microsoft 365")) {
+        for (const programm of ["Word", "Excel", "PowerPoint", "Outlook", "OneNote"]) {
+            liste.push({ begriff: programm, mit: "Microsoft", sicher: true });
+        }
+    }
+    if (nennt(eintrag, "synology")) {
+        liste.push({ begriff: "DiskStation", mit: "Synology", sicher: true });
+    }
+    // BIOS- und Treiber-Meldungen gelten nur für manche Modelle: deshalb nur eine Rückfrage.
+    if (nennt(eintrag, "dell") && istComputer(eintrag)) {
+        liste.push({ begriff: "BIOS", mit: "Dell", sicher: false });
+    }
+    if (nennt(eintrag, "lenovo") && istComputer(eintrag)) {
+        liste.push({ begriff: "Computer", mit: "Lenovo", sicher: false });
+    }
+
+    return liste;
+}
+
+// Gilt die Meldung nur für die iOS- oder Android-Version eines Programms?
+// "Mozilla Firefox für iOS", "Mozilla Firefox (iOS)" oder "VLC für Android" geben "ios" bzw. "android" zurück.
+function plattformZusatz(produkt: string) {
+    const fund = produkt.trim().match(/(?:\bfür\s+|\bfor\s+|\(|\s)(ios|android)\)?$/i);
+    return fund ? fund[1].toLowerCase() : null;
+}
+
+// Prüft eine Meldung gegen einen Eintrag. Ergebnis: sicherer Treffer, unsicherer Treffer oder keiner.
+// Regeln:
+//   ganzes Modell passt und Hersteller passt          -> sicher (Warnung)
+//   ganzes Modell passt, Hersteller nicht             -> unsicher (Rückfrage)
+//   erstes Wort des Modells passt und Hersteller passt -> sicher ("FRITZ!Box" aus "FRITZ!Box 7590")
+//   erstes Wort des Modells passt, Hersteller nicht    -> kein Treffer (sonst passt "Smart" aus
+//                                                        "Smart TV" auf "Juniper Session Smart Router")
+//   nur der Hersteller passt                           -> kein Treffer (zu viele Fehlalarme)
+//   ein Suchbegriff aus suchbegriffe() passt           -> so sicher, wie die Liste es sagt
+function pruefe(eintrag: Eintrag, produkt: string): "sicher" | "unsicher" | null {
+    // Meldungen nur für die iOS- oder Android-Version passen nur, wenn der Eintrag diese Plattform nennt.
+    const plattform = plattformZusatz(produkt);
+    const plattformPasst = plattform === null || nennt(eintrag, plattform);
+
+    if (plattformPasst) {
+        const herstellerPasst = enthaelt(produkt, eintrag.hersteller);
+        const erstesWort = eintrag.modell.trim().split(/\s+/)[0] ?? "";
+
+        if (enthaelt(produkt, eintrag.modell)) {
+            return herstellerPasst ? "sicher" : "unsicher";
+        }
+        if (herstellerPasst && enthaelt(produkt, erstesWort)) {
+            return "sicher";
+        }
+    }
+
+    let ergebnis: "sicher" | "unsicher" | null = null;
+    for (const such of suchbegriffe(eintrag)) {
+        const passt = enthaelt(produkt, such.begriff) && (!such.mit || enthaelt(produkt, such.mit));
+        if (passt && such.sicher) {
+            return "sicher";
+        }
+        if (passt) {
+            ergebnis = "unsicher";
+        }
+    }
+    return ergebnis;
+}
+
+// Ein neues Update schließt auch alle älteren Lücken desselben Produkts.
+// Deshalb zählt pro Eintrag nur eine Meldung: sichere vor unsicheren, dann die neueste.
+function eineJeEintrag(treffer: Treffer[]) {
+    const besteJeEintrag = new Map<string, Treffer>();
+
+    for (const t of treffer) {
+        const bisher = besteJeEintrag.get(t.eintrag_id);
+        const besser =
+            !bisher ||
+            (t.sicher && !bisher.sicher) ||
+            (t.sicher === bisher.sicher && t.meldung.datum > bisher.meldung.datum);
+        if (besser) {
+            besteJeEintrag.set(t.eintrag_id, t);
+        }
+    }
+
+    return [...besteJeEintrag.values()];
+}
+
+// Vergleicht alle Einträge mit allen Meldungen und gibt pro Eintrag höchstens einen Treffer zurück.
 export function findeTreffer(eintraege: Eintrag[], meldungen: Meldung[]) {
     const treffer: Treffer[] = [];
 
     for (const eintrag of eintraege) {
-        // BSI-Titel nennen meist nur die Produktreihe, nicht die Modellnummer.
-        // Deshalb zählt auch das erste Wort des Modells ("FRITZ!Box" aus "FRITZ!Box 7590").
-        const erstesWort = eintrag.modell.trim().split(/\s+/)[0] ?? "";
-
         for (const meldung of meldungen) {
-            const produkt = produktAusTitel(meldung.titel);
-
-            const modellPasst =
-                enthaelt(produkt, eintrag.modell) || enthaelt(produkt, erstesWort);
-            const herstellerPasst = enthaelt(produkt, eintrag.hersteller);
-
-            if (modellPasst) {
-                treffer.push({
-                    eintrag_id: eintrag.id,
-                    meldung: meldung,
-                    sicher: herstellerPasst,
-                });
+            const ergebnis = pruefe(eintrag, produktAusTitel(meldung.titel));
+            if (ergebnis) {
+                treffer.push({ eintrag_id: eintrag.id, meldung: meldung, sicher: ergebnis === "sicher" });
             }
         }
     }
 
-    return treffer;
+    return eineJeEintrag(treffer);
 }

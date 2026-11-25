@@ -1,4 +1,5 @@
 // Automatische Tests für den BSI-Abgleich. Start: npm test
+// Die Titel stammen aus dem echten Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findeTreffer, produktAusTitel } from "./abgleich.ts";
@@ -6,12 +7,12 @@ import { leseMeldungen } from "./bsi.ts";
 import { istFaellig } from "./status.ts";
 import type { Eintrag, Meldung } from "./typen.ts";
 
-function eintrag(hersteller: string, modell: string): Eintrag {
+function eintrag(hersteller: string, modell: string, typ: string = "Router", id: string = "1"): Eintrag {
     return {
-        id: "1",
+        id: id,
         household_id: "h",
         art: "geraet",
-        typ: "Router",
+        typ: typ,
         hersteller: hersteller,
         modell: modell,
         version: "",
@@ -23,71 +24,184 @@ function eintrag(hersteller: string, modell: string): Eintrag {
     };
 }
 
-function meldung(titel: string): Meldung {
-    return { id: "WID-1", titel: titel, link: "https://example.org", risiko: "hoch" };
+function meldung(titel: string, datum: string = "2026-11-01T00:00:00.000Z", id: string = "WID-1"): Meldung {
+    return { id: id, titel: titel, link: "https://example.org", risiko: "", datum: datum };
 }
 
-test("Produktname wird aus dem Titel geholt", () => {
-    assert.equal(
-        produktAusTitel("[NEU] [hoch] Mozilla Firefox: Mehrere Schwachstellen"),
-        "Mozilla Firefox"
-    );
+// Kurzform: Gibt es einen Treffer, und ist er sicher?
+function ergebnis(e: Eintrag, titel: string) {
+    const treffer = findeTreffer([e], [meldung(titel)]);
+    if (treffer.length === 0) {
+        return "keiner";
+    }
+    return treffer[0].sicher ? "sicher" : "unsicher";
+}
+
+// --- Grundregeln ---
+
+test("Produktname wird aus dem Titel geholt (mit und ohne Marken)", () => {
+    assert.equal(produktAusTitel("Mozilla Firefox: Mehrere Schwachstellen"), "Mozilla Firefox");
+    assert.equal(produktAusTitel("[NEU] [hoch] Mozilla Firefox: Mehrere Schwachstellen"), "Mozilla Firefox");
 });
 
 test("Hersteller und Modell passen: sicherer Treffer", () => {
-    const treffer = findeTreffer(
-        [eintrag("AVM", "FRITZ!Box 7590")],
-        [meldung("[NEU] [hoch] AVM FRITZ!Box: Mehrere Schwachstellen")]
-    );
-    assert.equal(treffer.length, 1);
-    assert.equal(treffer[0].sicher, true);
+    assert.equal(ergebnis(eintrag("Mozilla", "Firefox", "Browser"), "Mozilla Firefox: Mehrere Schwachstellen"), "sicher");
 });
 
-test("Nur das Modell passt: unsicherer Treffer (Rückfrage)", () => {
-    const treffer = findeTreffer(
-        [eintrag("Unbekannt", "Firefox")],
-        [meldung("[NEU] [hoch] Mozilla Firefox: Mehrere Schwachstellen")]
-    );
-    assert.equal(treffer.length, 1);
-    assert.equal(treffer[0].sicher, false);
+test("Erstes Wort des Modells und Hersteller passen: sicherer Treffer", () => {
+    assert.equal(ergebnis(eintrag("AVM", "FRITZ!Box 7590"), "AVM FRITZ!Box: Mehrere Schwachstellen"), "sicher");
 });
 
-test("Nur der Hersteller passt: kein Treffer (kein Fehlalarm)", () => {
-    const treffer = findeTreffer(
-        [eintrag("Microsoft", "Surface Pro")],
-        [meldung("[NEU] [hoch] Microsoft OneNote: Schwachstelle")]
-    );
-    assert.equal(treffer.length, 0);
+test("Nur das ganze Modell passt: unsicherer Treffer (Rückfrage)", () => {
+    assert.equal(ergebnis(eintrag("Unbekannt", "Firefox", "Browser"), "Mozilla Firefox: Mehrere Schwachstellen"), "unsicher");
+});
+
+test("Nur das erste Wort passt, ohne Hersteller: kein Treffer", () => {
+    // Früher passte "Smart" aus "Smart TV" auf diesen Router.
+    assert.equal(ergebnis(eintrag("Samsung", "Smart TV", "Fernseher"), "Juniper Session Smart Router: Schwachstelle"), "keiner");
+});
+
+test("Nur der Hersteller passt: kein Treffer", () => {
+    assert.equal(ergebnis(eintrag("Microsoft", "Surface Pro", "Laptop"), "Microsoft OneNote: Schwachstelle ermöglicht Codeausführung"), "keiner");
 });
 
 test("Teilwörter zählen nicht: Box passt nicht auf Xbox", () => {
-    const treffer = findeTreffer(
-        [eintrag("Irgendwer", "Box")],
-        [meldung("[NEU] [mittel] Microsoft Xbox: Schwachstelle")]
-    );
-    assert.equal(treffer.length, 0);
+    assert.equal(ergebnis(eintrag("Irgendwer", "Box"), "Microsoft Xbox: Schwachstelle"), "keiner");
 });
 
 test("Leerer Bestand: keine Treffer, kein Fehler", () => {
-    assert.equal(findeTreffer([], [meldung("[NEU] [hoch] PostgreSQL: Lücke")]).length, 0);
+    assert.equal(findeTreffer([], [meldung("Google Chrome: Mehrere Schwachstellen")]).length, 0);
 });
 
-test("Feed wird gelesen: Titel, Kennung, Risiko", () => {
+// --- Plattform-Zusätze: Meldungen nur für die iOS- oder Android-Version ---
+
+test("Firefox am Computer passt nicht auf 'Firefox für iOS'", () => {
+    const firefox = eintrag("Mozilla", "Firefox", "Browser");
+    assert.equal(ergebnis(firefox, "Mozilla Firefox für iOS: Schwachstelle ermöglicht Täuschung"), "keiner");
+    assert.equal(ergebnis(firefox, "Mozilla Firefox (iOS): Schwachstelle"), "keiner");
+    assert.equal(ergebnis(firefox, "Mozilla Firefox iOS: Mehrere Schwachstellen"), "keiner");
+});
+
+test("VLC am Computer passt nicht auf 'VLC für Android', VLC für Android schon", () => {
+    assert.equal(ergebnis(eintrag("VideoLAN", "VLC", "Programm"), "VLC für Android: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("VideoLAN", "VLC für Android", "App"), "VLC für Android: Schwachstelle"), "unsicher");
+});
+
+// --- Suchbegriffe: Geräte, die das BSI beim Betriebssystem oder Patchday nennt ---
+
+test("iPhone passt auf die Apple-iOS-Meldung, aber nicht auf Firefox für iOS", () => {
+    const iphone = eintrag("Apple", "iPhone 15", "Handy");
+    assert.equal(ergebnis(iphone, "Apple iOS, iPadOS und macOS: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(iphone, "Mozilla Firefox für iOS: Schwachstelle"), "keiner");
+});
+
+test("MacBook passt auf die macOS-Meldung", () => {
+    assert.equal(ergebnis(eintrag("Apple", "MacBook Air", "Laptop"), "Apple iOS, iPadOS, macOS Tahoe und Sequoia: Mehrere Schwachstellen"), "sicher");
+});
+
+test("Samsung-Handy passt auf 'Samsung Android' und auf den Android Patchday", () => {
+    const galaxy = eintrag("Samsung", "Galaxy S23", "Handy");
+    assert.equal(ergebnis(galaxy, "Samsung Android: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(galaxy, "Android Patchday November 2026 (Google Android, Automotive OS and XR): Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(galaxy, "VLC für Android: Schwachstelle"), "keiner");
+});
+
+test("Pixel passt auf 'Pixel Patchday' und 'Google Android Pixel'", () => {
+    const pixel = eintrag("Google", "Pixel 8", "Handy");
+    assert.equal(ergebnis(pixel, "Pixel Patchday Oktober 2026: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(pixel, "Google Android Pixel: Mehrere Schwachstellen"), "sicher");
+});
+
+test("Windows passt auf den Microsoft Patchday, Office auf Outlook und PowerPoint", () => {
+    assert.equal(ergebnis(eintrag("Microsoft", "Windows 11", "Betriebssystem"), "Microsoft Patchday November 2026: Mehrere Schwachstellen"), "sicher");
+    const office = eintrag("Microsoft", "Office 2021", "Programm");
+    assert.equal(ergebnis(office, "Microsoft Outlook: Schwachstelle ermöglicht Codeausführung"), "sicher");
+    assert.equal(ergebnis(office, "Microsoft PowerPoint: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(office, "Microsoft Edge: Mehrere Schwachstellen"), "keiner");
+});
+
+test("Synology-NAS passt auf DiskStation Manager", () => {
+    assert.equal(ergebnis(eintrag("Synology", "DS220+", "Speicher"), "Synology DiskStation Manager: Mehrere Schwachstellen"), "sicher");
+});
+
+test("Dell-Laptop bekommt bei BIOS-Meldungen nur eine Rückfrage", () => {
+    assert.equal(ergebnis(eintrag("Dell", "XPS 13", "Laptop"), "Dell BIOS: Mehrere Schwachstellen"), "unsicher");
+});
+
+test("Browser 'Google Chrome / Microsoft Edge' trifft Chrome und Edge", () => {
+    const titel = "Google Chrome / Microsoft Edge: Mehrere Schwachstellen";
+    assert.equal(ergebnis(eintrag("Google", "Chrome", "Browser"), titel), "sicher");
+    assert.equal(ergebnis(eintrag("Microsoft", "Edge", "Browser"), titel), "sicher");
+});
+
+// --- Pro Eintrag nur eine Meldung ---
+
+test("Mehrere Meldungen zu Firefox: nur die neueste zählt", () => {
+    const firefox = eintrag("Mozilla", "Firefox", "Browser");
+    const treffer = findeTreffer(
+        [firefox],
+        [
+            meldung("Mozilla Firefox: Mehrere Schwachstellen", "2026-10-02T09:00:00.000Z", "alt"),
+            meldung("Mozilla Firefox und Thunderbird: Mehrere Schwachstellen", "2026-11-18T09:00:00.000Z", "neu"),
+            meldung("Mozilla Firefox, Firefox ESR, und Thunderbird: Mehrere Schwachstellen", "2026-10-21T09:00:00.000Z", "mitte"),
+        ]
+    );
+    assert.equal(treffer.length, 1);
+    assert.equal(treffer[0].meldung.id, "neu");
+});
+
+test("Sichere Meldung schlägt neuere unsichere Meldung", () => {
+    const dell = eintrag("Dell", "Chrome XPS", "Laptop");
+    const treffer = findeTreffer(
+        [dell],
+        [
+            meldung("Dell BIOS: Schwachstelle", "2026-11-20T09:00:00.000Z", "bios"),
+            meldung("Dell Chrome XPS: Schwachstelle", "2026-11-01T09:00:00.000Z", "geraet"),
+        ]
+    );
+    assert.equal(treffer.length, 1);
+    assert.equal(treffer[0].meldung.id, "geraet");
+    assert.equal(treffer[0].sicher, true);
+});
+
+// --- Feed lesen ---
+
+test("Bürger-CERT-Feed wird gelesen: Kennung aus <id>, Datum, kein Risiko", () => {
+    const xml = `<rss><channel><item>
+        <title>Mozilla Firefox und Thunderbird: Mehrere Schwachstellen</title>
+        <link>https://wid.cert-bund.de/portal/wid/buergercert/details?uuid=7b037493-e220-4bc9-b305-fbe9bb538c58</link>
+        <id>WID-TW-2026-0379</id>
+        <description>Zeile eins&#xD;
+&#xD;
+Zeile zwei &amp; drei</description>
+        <pubDate>Tue, 24 Nov 2026 12:37:00 GMT</pubDate>
+    </item></channel></rss>`;
+    const meldungen = leseMeldungen(xml);
+    assert.equal(meldungen.length, 1);
+    assert.equal(meldungen[0].id, "WID-TW-2026-0379");
+    assert.equal(meldungen[0].titel, "Mozilla Firefox und Thunderbird: Mehrere Schwachstellen");
+    assert.equal(meldungen[0].risiko, "");
+    assert.equal(meldungen[0].datum, "2026-11-24T12:37:00.000Z");
+});
+
+test("Älterer Feed ohne <id>: Kennung aus dem Link, Risiko aus <category>", () => {
     const xml = `<rss><channel><item>
         <title>[NEU] [hoch] Foo &amp; Bar: Lücke</title>
         <link>https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-0001</link>
         <category>hoch</category>
     </item></channel></rss>`;
     const meldungen = leseMeldungen(xml);
-    assert.equal(meldungen.length, 1);
     assert.equal(meldungen[0].id, "WID-SEC-2026-0001");
     assert.equal(meldungen[0].titel, "[NEU] [hoch] Foo & Bar: Lücke");
     assert.equal(meldungen[0].risiko, "hoch");
+    assert.equal(meldungen[0].datum, "");
 });
 
 test("Kaputter Feed: leere Liste statt Absturz", () => {
     assert.equal(leseMeldungen("das ist kein Feed").length, 0);
 });
+
+// --- Prüfung fällig ---
 
 test("Prüfung fällig: nie geprüft oder Intervall abgelaufen", () => {
     const nie = eintrag("AVM", "FRITZ!Box");

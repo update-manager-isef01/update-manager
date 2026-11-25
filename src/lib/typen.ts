@@ -32,7 +32,8 @@ export type Meldung = {
     id: string;
     titel: string;
     link: string;
-    risiko: string;
+    risiko: string; // im Bürger-CERT-Feed leer, der Feed nennt keine Risikostufe
+    datum: string; // veröffentlicht am, als ISO-Zeitpunkt; leer, wenn unbekannt
 };
 
 export type Mitglied = {

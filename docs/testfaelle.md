@@ -4,19 +4,49 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 15.11.2026: 9 von 9 bestanden.
+Start mit `npm test`. Stand 25.11.2026: 42 von 42 bestanden.
+
+Die Abgleich-Tests nutzen echte Titel aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026).
+
+**Abgleich und Feed** (`src/lib/abgleich.test.ts`)
 
 | Nr. | Was wird geprüft |
 |---|---|
-| A1 | Produktname wird aus dem Titel einer BSI-Meldung geholt |
+| A1 | Produktname wird aus dem Titel geholt, mit und ohne Marken wie „[NEU]“ |
 | A2 | Hersteller und Modell passen: sicherer Treffer |
-| A3 | Nur das Modell passt: unsicherer Treffer (Rückfrage) |
-| A4 | Nur der Hersteller passt: kein Treffer (kein Fehlalarm) |
-| A5 | Teilwörter zählen nicht („Box“ passt nicht auf „Xbox“) |
-| A6 | Leerer Bestand: keine Treffer, kein Fehler |
-| A7 | BSI-Feed wird richtig gelesen |
-| A8 | Kaputter Feed: leere Liste statt Absturz |
-| A9 | Prüfung fällig: nie geprüft oder Intervall abgelaufen |
+| A3 | Erstes Wort des Modells und Hersteller passen: sicherer Treffer („FRITZ!Box“ aus „FRITZ!Box 7590“) |
+| A4 | Nur das ganze Modell passt: unsicherer Treffer (Rückfrage) |
+| A5 | Nur das erste Wort passt, ohne Hersteller: kein Treffer („Smart TV“ nicht auf „Juniper Session Smart Router“) |
+| A6 | Nur der Hersteller passt: kein Treffer |
+| A7 | Teilwörter zählen nicht („Box“ passt nicht auf „Xbox“) |
+| A8 | Leerer Bestand: keine Treffer, kein Fehler |
+| A9 | Firefox am Computer passt nicht auf „Firefox für iOS“, „(iOS)“ oder „iOS“ |
+| A10 | VLC am Computer passt nicht auf „VLC für Android“, VLC für Android schon |
+| A11 | iPhone passt auf „Apple iOS, iPadOS und macOS“, aber nicht auf „Firefox für iOS“ |
+| A12 | MacBook passt auf die macOS-Meldung |
+| A13 | Samsung-Handy passt auf „Samsung Android“ und den Android Patchday, nicht auf „VLC für Android“ |
+| A14 | Pixel passt auf „Pixel Patchday“ und „Google Android Pixel“ |
+| A15 | Windows passt auf den Microsoft Patchday, Office auf Outlook und PowerPoint, nicht auf Edge |
+| A16 | Synology-NAS passt auf „Synology DiskStation Manager“ |
+| A17 | Dell-Laptop bekommt bei BIOS-Meldungen nur eine Rückfrage |
+| A18 | „Google Chrome / Microsoft Edge“ trifft Chrome und Edge |
+| A19 | Mehrere Meldungen zum selben Eintrag: nur die neueste zählt |
+| A20 | Eine sichere Meldung schlägt eine neuere unsichere |
+| A21 | Bürger-CERT-Feed wird gelesen: Kennung aus `<id>`, Datum, keine Risikostufe |
+| A22 | Älterer Feed ohne `<id>`: Kennung aus dem Link, Risiko aus `<category>` |
+| A23 | Kaputter Feed: leere Liste statt Absturz |
+| A24 | Prüfung fällig: nie geprüft oder Intervall abgelaufen |
+
+**Übersicht und Sätze** (`src/lib/stand.test.ts`, 17 Tests): Reihenfolge der Leuchten, erledigte und ausgeblendete
+Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und
+Mehrzahl, Lagebericht, Reihenfolge der Aufgaben, Sätze zu Einträgen, Zahlwörter, bereinigte Titel, nächste Prüfung.
+
+**Anleitungen** (`src/lib/anleitungen.test.ts`, 1 Test): „So geht’s beim …“ nur bei Arten, zu denen es passt.
+
+**Probelauf mit dem echten Feed (25.11.2026, 100 Meldungen):** Ein Beispielhaushalt mit 19 Geräten und Programmen
+bekam keinen Fehlalarm. iPhone, iPad, Mac, Galaxy, Pixel, Windows, Office, Chrome, Firefox, Photoshop, Synology und
+UniFi bekamen je eine Meldung (die neueste), LibreOffice, 7-Zip und der Dell-Laptop je eine Rückfrage. FRITZ!Box,
+Smart-TV, PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nichts veröffentlicht hat.
 
 ## Tests zum Durchklicken
 

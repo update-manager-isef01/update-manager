@@ -1,5 +1,6 @@
 // Beispieldaten für die Vorschau: der Haushalt „Familie Berger“ aus dem Entwurf.
 // So lässt sich das Design ohne Anmeldung prüfen. Gerechnet wird immer mit dem 15.11.2026.
+// Am Ende der Datei steht dazu ein großer Haushalt mit 30 Einträgen (Vorschau „viele Einträge“).
 
 import type { Eintrag, Mitglied, VerlaufZeile, Warnung } from "@/lib/typen";
 import { berechneStand, type Kopf } from "@/lib/stand";
@@ -216,3 +217,102 @@ export const verlauf: VerlaufZeile[] = [
         notiz: "Version geändert",
     },
 ];
+
+// ---------------------------------------------------------------------------
+// Ein großer Haushalt für die Vorschau „Übersicht mit vielen Einträgen“
+// ---------------------------------------------------------------------------
+
+// Hier hat die Kamera die Warnung. Ihr Name ist ein einziges langes Wort: Daran sieht man am Handy,
+// ob die große Überschrift umbricht oder über den Rand läuft.
+const kamera: Eintrag = {
+    id: "e-kamera",
+    household_id: "h-berger",
+    art: "geraet",
+    typ: "Kamera",
+    hersteller: "Reolink",
+    modell: "Überwachungskamera",
+    version: "3.1",
+    auto_update: false,
+    pruef_intervall_tage: 30,
+    zuletzt_geprueft_am: "2026-11-02",
+    erinnert_am: null,
+    zustaendig: null,
+};
+
+// Diese Meldung ist erfunden, der Link führt deshalb nur zur Übersicht des BSI.
+const warnungKamera: Warnung = {
+    id: "w-kamera",
+    household_id: "h-berger",
+    eintrag_id: "e-kamera",
+    meldung_id: "WID-TW-2026-0367",
+    titel: "Reolink Überwachungskameras: Schwachstelle ermöglicht Zugriff auf das Kamerabild",
+    link: "https://wid.cert-bund.de/portal/wid/buergercert/details",
+    risiko: "",
+    sicher: true,
+    status: "offen",
+};
+
+// Was sonst noch in einem großen Haushalt steht: Gerät oder Programm, Art, Hersteller, Name.
+const WEITERE: [Eintrag["art"], string, string, string][] = [
+    ["geraet", "Netzwerkspeicher", "Synology", "DiskStation DS220"],
+    ["geraet", "Spielkonsole", "Sony", "PlayStation 5"],
+    ["anwendung", "E-Mail-Programm", "Mozilla", "Thunderbird"],
+    ["geraet", "Lautsprecher", "Amazon", "Echo Dot"],
+    ["geraet", "Handy", "Apple", "iPhone 15"],
+    ["geraet", "Drucker", "Epson", "Multifunktionsdrucker"],
+    ["geraet", "Tablet", "Apple", "iPad Air"],
+    ["anwendung", "Browser", "Google", "Chrome"],
+    ["geraet", "Spielkonsole", "Nintendo", "Switch"],
+    ["geraet", "Laptop", "Lenovo", "ThinkPad E14"],
+    ["geraet", "Haushaltsgerät", "Miele", "Geschirrspülmaschine"],
+    ["anwendung", "Programm", "Adobe", "Acrobat Reader"],
+    ["geraet", "Fernseher", "LG", "OLED C3"],
+    ["geraet", "Smart Home", "Philips", "Hue Bridge"],
+    ["anwendung", "Programm", "VideoLAN", "VLC media player"],
+    ["geraet", "Drucker", "HP", "OfficeJet Pro 9010"],
+    ["geraet", "Saugroboter", "iRobot", "Roomba j7"],
+    ["anwendung", "Programm", "Microsoft", "Office 2021"],
+    ["geraet", "Uhr", "Apple", "Watch SE"],
+    ["geraet", "Repeater", "AVM", "FRITZ!Repeater 1200"],
+    ["anwendung", "Messenger", "Signal", "Signal"],
+    ["geraet", "Heizung", "tado", "Heizkörperthermostat"],
+    ["geraet", "Computer", "Dell", "OptiPlex 7010"],
+];
+
+// Alle 30 Einträge des großen Haushalts. Die ersten sieben bringen die Aufgaben mit:
+// eine Warnung, eine Rückfrage und zwei fällige Prüfungen. Alle weiteren sind frisch geprüft.
+const VIELE: Eintrag[] = [
+    kamera,
+    fritzbox,
+    drucker,
+    fernseher,
+    windows,
+    firefox,
+    handy,
+    ...WEITERE.map(([art, typ, hersteller, modell], nr) => ({
+        id: "e-viele-" + (nr + 1),
+        household_id: "h-berger",
+        art: art,
+        typ: typ,
+        hersteller: hersteller,
+        modell: modell,
+        version: "",
+        auto_update: false,
+        pruef_intervall_tage: 90,
+        zuletzt_geprueft_am: "2026-11-05",
+        erinnert_am: null,
+        zustaendig: null,
+    })),
+];
+
+// Der Stand eines großen Haushalts mit so vielen Einträgen wie gewünscht (höchstens alle 30),
+// sortiert nach Hersteller wie in holeStand().
+export function standViele(anzahl: number) {
+    const auswahl = VIELE.slice(0, Math.max(1, anzahl));
+    auswahl.sort((a, b) => a.hersteller.localeCompare(b.hersteller, "de"));
+
+    return berechneStand(auswahl, [warnungKamera, rueckfrageFernseher], STICHTAG);
+}
+
+// Alle 30 auf einmal. Darin findet die Vorschau „Gerät“ auch die Einträge des großen Haushalts.
+export const standGross = standViele(VIELE.length);

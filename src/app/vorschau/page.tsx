@@ -23,6 +23,11 @@ const VORSCHAUEN = [
         titel: "Übersicht, noch nichts eingetragen",
         text: "Ein neuer Haushalt ohne Geräte.",
     },
+    {
+        href: "/vorschau/viele",
+        titel: "Übersicht mit vielen Einträgen",
+        text: "Ein großer Haushalt mit 20 Geräten und Programmen.",
+    },
     { href: "/vorschau/bestand", titel: "Geräte und Programme", text: "Die Liste mit allen sechs Einträgen." },
     { href: "/vorschau/geraet", titel: "Seite eines Geräts", text: "Die FRITZ!Box mit Prüfung, Angaben und Verlauf." },
     { href: "/vorschau/neu", titel: "Neu eintragen", text: "Das Formular für ein neues Gerät oder Programm." },

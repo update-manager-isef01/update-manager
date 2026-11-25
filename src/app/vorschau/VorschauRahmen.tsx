@@ -8,8 +8,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Die drei Vorschauen der Übersicht. Wer dort auf „Übersicht“ klickt, bleibt, wo er ist.
-const UEBERSICHTEN = ["/vorschau/uebersicht", "/vorschau/alles-gut", "/vorschau/leer"];
+// Die vier Vorschauen der Übersicht. Wer dort auf „Übersicht“ klickt, bleibt, wo er ist.
+const UEBERSICHTEN = ["/vorschau/uebersicht", "/vorschau/alles-gut", "/vorschau/leer", "/vorschau/viele"];
 
 // Übersetzt eine echte Adresse in die Adresse der Vorschau.
 // null heißt: Der Link bleibt, wie er ist (Startseite, Anmelden, Konto anlegen, Meldung beim BSI).

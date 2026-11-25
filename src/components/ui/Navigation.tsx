@@ -16,7 +16,7 @@ const PUNKTE = [
         text: "Übersicht",
         kurz: "Übersicht",
         Symbol: LeisteSymbol,
-        vorschau: ["/vorschau/uebersicht", "/vorschau/alles-gut", "/vorschau/leer"],
+        vorschau: ["/vorschau/uebersicht", "/vorschau/alles-gut", "/vorschau/leer", "/vorschau/viele"],
     },
     {
         href: "/bestand",

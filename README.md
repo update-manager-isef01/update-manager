@@ -80,6 +80,9 @@ E-Mails kommen von zwei Stellen, beide über den Dienst Resend:
   eingebaute Versand von Supabase schickt nur wenige Mails pro Stunde und nur an Adressen aus dem eigenen
   Supabase-Team. Deshalb in Supabase unter „Authentication → SMTP Settings“ Resend eintragen: Host `smtp.resend.com`,
   Port `465`, Benutzer `resend`, Passwort = API-Key.
+  Die Vorlagen für diese Mails (Konto bestätigen, Passwort zurücksetzen) haben dasselbe Aussehen wie die Mails der App.
+  Sie entstehen mit `node scripts/supabase-mails.ts` in `supabase/mail-vorlagen/` und werden in Supabase unter
+  „Authentication → Emails → Templates“ eingefügt (Betreff steht oben in jeder Datei).
 
 Resend verschickt nur von einer eigenen, bestätigten Domain. Dafür bei Resend unter „Domains“ eine Subdomain anlegen
 (zum Beispiel `mail.eure-domain.de`, Region Irland) und die angezeigten DNS-Einträge beim Anbieter der Domain

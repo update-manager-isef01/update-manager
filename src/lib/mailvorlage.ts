@@ -23,7 +23,7 @@ const SCHRIFT = "'Segoe UI', Arial, Helvetica, sans-serif";
 const SCHRIFT_TITEL = "'Arial Narrow', 'Segoe UI', Arial, sans-serif";
 
 export type MailInhalt = {
-    art: "warnung" | "erinnerung";
+    art: "warnung" | "erinnerung" | "konto"; // konto: Mails von Supabase (Bestätigung, Passwort)
     betreff: string;
     vorschau: string; // kurzer Satz, den viele Mailprogramme neben dem Betreff zeigen
     titel: string; // große Überschrift, z. B. „Mozilla Firefox braucht ein Update.“
@@ -32,7 +32,12 @@ export type MailInhalt = {
     schritte?: string[];
     knopf?: { text: string; adresse: string }; // Link in die App
     quelle?: string; // Link zur Meldung des BSI
+    fusszeile?: string; // kleiner Text unter der Platte, sonst der Hinweis zu Warnungen und Erinnerungen
 };
+
+// Die Fußzeile der Warn- und Erinnerungsmails.
+const FUSSZEILE =
+    "Du bekommst diese Mail, weil du in einem Haushalt im Update-Manager bist. Pro Warnung kommt nur eine Mail, an fällige Prüfungen erinnern wir höchstens einmal pro Woche.";
 
 // Macht Text sicher für HTML: < > & " ' werden zu Zeichen, die nur angezeigt werden.
 export function maskiere(text: string) {
@@ -52,6 +57,10 @@ function sichereAdresse(adresse: string | undefined) {
 // Die Leuchte links neben der Überschrift: rot mit „!“ bei einer Warnung,
 // bei einer fälligen Prüfung hell mit Ocker-Rand und Kreispfeil (wie „fällig“ in der App).
 function leuchte(art: MailInhalt["art"]) {
+    if (art === "konto") {
+        return `<td width="44" valign="top" style="padding:4px 14px 0 0;">
+<div style="width:36px;height:36px;border-radius:6px;border:2px solid ${FARBE.tinte};background:#ffffff;color:${FARBE.tinte};font:700 20px/36px Georgia, serif;text-align:center;">i</div></td>`;
+    }
     if (art === "warnung") {
         return `<td width="44" valign="top" style="padding:4px 14px 0 0;">
 <div style="width:40px;height:40px;border-radius:6px;background:${FARBE.warnung};color:#ffffff;font:700 26px/40px ${SCHRIFT};text-align:center;">!</div></td>`;
@@ -61,9 +70,13 @@ function leuchte(art: MailInhalt["art"]) {
 }
 
 export function mailHtml(inhalt: MailInhalt) {
-    const balken = inhalt.art === "warnung" ? FARBE.warnung : FARBE.faelligMarke;
-    const status = inhalt.art === "warnung" ? "Warnung" : "Prüfung fällig";
-    const statusFarbe = inhalt.art === "warnung" ? FARBE.warnung : FARBE.faellig;
+    // Farbe und Wort oben in der Platte, je nach Art der Mail.
+    const AUSSEHEN = {
+        warnung: { balken: FARBE.warnung, status: "Warnung", statusFarbe: FARBE.warnung },
+        erinnerung: { balken: FARBE.faelligMarke, status: "Prüfung fällig", statusFarbe: FARBE.faellig },
+        konto: { balken: FARBE.tinte, status: "Dein Konto", statusFarbe: FARBE.tinte2 },
+    };
+    const { balken, status, statusFarbe } = AUSSEHEN[inhalt.art];
     const knopfAdresse = sichereAdresse(inhalt.knopf?.adresse);
     const quelle = sichereAdresse(inhalt.quelle);
 
@@ -135,8 +148,7 @@ ${anlage}
 </table></td></tr>
 
 <tr><td style="padding:18px 8px 0;font:13px/1.5 ${SCHRIFT};color:${FARBE.tinte3};">
-Du bekommst diese Mail, weil du in einem Haushalt im Update-Manager bist. Pro Warnung kommt nur eine Mail,
-an fällige Prüfungen erinnern wir höchstens einmal pro Woche.
+${maskiere(inhalt.fusszeile ?? FUSSZEILE)}
 </td></tr>
 
 </table></td></tr></table>

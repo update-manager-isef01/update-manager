@@ -4,7 +4,7 @@
 // Sie laufen auf dem Server. Jede (außer abmelden) prüft zuerst mit holeHaushalt(), wer anfragt.
 // Zusätzlich lässt die Datenbank (RLS) nur Zugriffe auf den eigenen Haushalt zu.
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { holeHaushalt } from "@/lib/haushalt";
@@ -137,6 +137,13 @@ export async function pruefungAbhaken(formData: FormData) {
         notiz: versionGeaendert ? "Update eingespielt" : "Geprüft, alles aktuell",
     });
 
+    // Mit einer neuen Version ist das Update eingespielt. Dann sind auch die offenen Warnungen und
+    // Rückfragen zu diesem Eintrag erledigt, genau wie beim Knopf „Update ist eingespielt“.
+    // Sonst stünde im Verlauf „Update eingespielt“, und die Leuchte bliebe trotzdem rot.
+    if (versionGeaendert) {
+        await supabase.from("warnungen").update({ status: "erledigt" }).eq("eintrag_id", id).eq("status", "offen");
+    }
+
     allesNeuLaden();
     redirect(`/bestand/${id}?meldung=geprueft`);
 }
@@ -184,8 +191,11 @@ export async function warnungBeantworten(formData: FormData) {
         .select("eintrag_id")
         .eq("id", id)
         .maybeSingle();
+    // Die Warnung gibt es nicht mehr, zum Beispiel weil jemand anderes aus dem Haushalt sie schon
+    // beantwortet hat. Dann zeigt die Übersicht nach dem Neuladen den Stand von jetzt.
     if (!warnung) {
-        redirect("/dashboard");
+        allesNeuLaden();
+        redirect("/dashboard", RedirectType.replace);
     }
 
     if (antwort === "ja") {
@@ -213,8 +223,9 @@ export async function warnungBeantworten(formData: FormData) {
 
     // Zurück zur Übersicht ohne Zusätze in der Adresse. Sonst bliebe nach einem Abgleich der Hinweis
     // „Abgleich fertig: 1 neue Warnung.“ stehen, obwohl die Warnung schon beantwortet ist.
+    // replace: Die saubere Adresse ersetzt die alte, auch der Zurück-Pfeil bringt den Hinweis nicht wieder.
     allesNeuLaden();
-    redirect("/dashboard");
+    redirect("/dashboard", RedirectType.replace);
 }
 
 // Knopf "Abmelden". Läuft auf dem Server, damit die Cookies der Anmeldung dort gelöscht werden.
@@ -235,8 +246,13 @@ export async function abmelden() {
 export async function nameSpeichern(formData: FormData) {
     const { supabase } = await holeHaushalt();
 
-    await supabase.rpc("anzeigename_setzen", { neuer_name: text(formData, "anzeigename", 40) });
+    const { error } = await supabase.rpc("anzeigename_setzen", { neuer_name: text(formData, "anzeigename", 40) });
+
+    if (error) {
+        redirect("/haushalt?meldung=fehler");
+    }
 
     // Der Name steht auf vielen Seiten (Kopfleiste, „… kümmert sich darum“), nicht nur auf „Haushalt“.
     allesNeuLaden();
+    redirect("/haushalt?meldung=gespeichert");
 }

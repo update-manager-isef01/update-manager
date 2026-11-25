@@ -4,7 +4,7 @@ import { nameSpeichern } from "@/app/aktionen";
 import { Einladungscode } from "@/components/ui/Einladungscode";
 import { Feld } from "@/components/ui/Feld";
 import { Initiale } from "@/components/ui/Initiale";
-import { Karte, Platte } from "@/components/ui/Karte";
+import { Hinweis, Karte, Platte } from "@/components/ui/Karte";
 import { Knopf } from "@/components/ui/Knopf";
 import { Leer } from "@/components/ui/Leer";
 import { Liste } from "@/components/ui/Liste";
@@ -25,9 +25,17 @@ type HaushaltAnsichtProps = {
     einladungscode: string; // z. B. „K7Q2M9XA“
     mitglieder: Mitglied[]; // in der Reihenfolge, in der sie beigetreten sind
     ichId: string; // user_id der angemeldeten Person: Sie bekommt „(du)“
+    meldung?: { art: "gut" | "warnung"; text: string }; // Rückmeldung nach „Namen speichern“, z. B. „Gespeichert.“
 };
 
-export default function HaushaltAnsicht({ kopf, haushaltName, einladungscode, mitglieder, ichId }: HaushaltAnsichtProps) {
+export default function HaushaltAnsicht({
+    kopf,
+    haushaltName,
+    einladungscode,
+    mitglieder,
+    ichId,
+    meldung,
+}: HaushaltAnsichtProps) {
     // Die angemeldete Person. Ihr Name steht schon im Feld „Name“.
     const ich = mitglieder.find((mitglied) => mitglied.user_id === ichId);
 
@@ -35,7 +43,12 @@ export default function HaushaltAnsicht({ kopf, haushaltName, einladungscode, mi
     const anzahl = mitglieder.length === 1 ? "1 Mitglied" : `${mitglieder.length} Mitglieder`;
 
     return (
-        <Seite kopf={kopf} titel={haushaltName} untertitel={anzahl}>
+        <Seite
+            kopf={kopf}
+            titel={haushaltName}
+            untertitel={anzahl}
+            hinweis={meldung && <Hinweis art={meldung.art}>{meldung.text}</Hinweis>}
+        >
             {/* Ab 1024 px ein Raster mit 12 Spalten: links Mitglieder und Name (7), rechts der Code (5).
                 Die Reihenfolge im Code ist die Lesereihenfolge: Mitglieder, Code, Name. */}
             <div className="lg:grid lg:grid-cols-12 lg:gap-x-10 lg:gap-y-14">
@@ -91,7 +104,9 @@ export default function HaushaltAnsicht({ kopf, haushaltName, einladungscode, mi
                     <Karte titel="Dein Name im Haushalt">
                         <form action={nameSpeichern} className="flex max-w-[34rem] flex-col gap-5">
                             {/* autoComplete: Das Feld fragt nach dem eigenen Vornamen. So kann der Browser ihn
-                                vorschlagen, und Hilfsprogramme erkennen den Zweck (WCAG 1.3.5). */}
+                                vorschlagen, und Hilfsprogramme erkennen den Zweck (WCAG 1.3.5).
+                                pattern: Mindestens ein Zeichen, das kein Leerzeichen ist. Sonst ginge ein Name
+                                aus lauter Leerzeichen durch und würde ohne Meldung verworfen. */}
                             <Feld
                                 label="Name"
                                 name="anzeigename"
@@ -99,6 +114,8 @@ export default function HaushaltAnsicht({ kopf, haushaltName, einladungscode, mi
                                 hinweis="Ein Vorname reicht. So erkennen dich die anderen."
                                 maxLength={40}
                                 autoComplete="given-name"
+                                pattern=".*\S.*"
+                                title="Bitte trag hier etwas ein."
                                 required
                             />
                             {/* Das div hält den Knopf ab 640 px so schmal wie seinen Text. */}

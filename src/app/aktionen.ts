@@ -25,6 +25,14 @@ function allesNeuLaden() {
     revalidatePath("/", "layout");
 }
 
+// Hängt eine wechselnde Zahl an die Adresse, für Aktionen, die auf ihre eigene Seite zurückführen.
+// Ohne die Zahl ist die Adresse beim zweiten Mal dieselbe wie vorher („Namen speichern“ zweimal
+// hintereinander). Next.js springt dann nicht mehr nach oben, und die Rückmeldung ganz oben auf der
+// Seite bliebe am Handy außerhalb des Bildschirms. Die Seiten selbst lesen „nr“ nicht aus.
+function mitZaehler(adresse: string) {
+    return `${adresse}&nr=${Date.now()}`;
+}
+
 // Legt einen Eintrag an oder ändert ihn (wenn eine id mitkommt).
 export async function eintragSpeichern(formData: FormData) {
     const { supabase } = await holeHaushalt();
@@ -144,8 +152,9 @@ export async function pruefungAbhaken(formData: FormData) {
         await supabase.from("warnungen").update({ status: "erledigt" }).eq("eintrag_id", id).eq("status", "offen");
     }
 
+    // replace: Die neue Adresse ersetzt die alte. So wächst der Verlauf des Browsers nicht mit jedem Klick.
     allesNeuLaden();
-    redirect(`/bestand/${id}?meldung=geprueft`);
+    redirect(mitZaehler(`/bestand/${id}?meldung=geprueft`), RedirectType.replace);
 }
 
 // Knopf "Abgleich jetzt starten".
@@ -158,7 +167,7 @@ export async function abgleichStarten() {
     try {
         meldungen = await ladeMeldungen();
     } catch {
-        redirect("/dashboard?abgleich=fehler");
+        redirect(mitZaehler("/dashboard?abgleich=fehler"), RedirectType.replace);
     }
 
     // Fehlerfall 2: Das Speichern klappt nicht. Das soll nicht so aussehen, als läge es am BSI.
@@ -173,7 +182,7 @@ export async function abgleichStarten() {
         // ziel bleibt die Fehlermeldung
     }
 
-    redirect(ziel);
+    redirect(mitZaehler(ziel), RedirectType.replace);
 }
 
 // Antwort auf eine Warnung:
@@ -186,13 +195,16 @@ export async function warnungBeantworten(formData: FormData) {
     const antwort = text(formData, "antwort");
 
     // Zu welchem Eintrag gehört die Warnung? Die Datenbank zeigt nur Warnungen des eigenen Haushalts.
+    // Nur offene zählen: Eine schon beantwortete Warnung wird nicht noch einmal beantwortet.
     const { data: warnung } = await supabase
         .from("warnungen")
         .select("eintrag_id")
         .eq("id", id)
+        .eq("status", "offen")
         .maybeSingle();
-    // Die Warnung gibt es nicht mehr, zum Beispiel weil jemand anderes aus dem Haushalt sie schon
-    // beantwortet hat. Dann zeigt die Übersicht nach dem Neuladen den Stand von jetzt.
+    // Die Warnung ist nicht mehr offen (jemand anderes aus dem Haushalt hat sie schon beantwortet)
+    // oder es gibt sie nicht mehr (der Eintrag wurde gelöscht). Dann ändert der Klick nichts, und die
+    // Übersicht zeigt nach dem Neuladen den Stand von jetzt.
     if (!warnung) {
         allesNeuLaden();
         redirect("/dashboard", RedirectType.replace);
@@ -249,10 +261,10 @@ export async function nameSpeichern(formData: FormData) {
     const { error } = await supabase.rpc("anzeigename_setzen", { neuer_name: text(formData, "anzeigename", 40) });
 
     if (error) {
-        redirect("/haushalt?meldung=fehler");
+        redirect(mitZaehler("/haushalt?meldung=fehler"), RedirectType.replace);
     }
 
     // Der Name steht auf vielen Seiten (Kopfleiste, „… kümmert sich darum“), nicht nur auf „Haushalt“.
     allesNeuLaden();
-    redirect("/haushalt?meldung=gespeichert");
+    redirect(mitZaehler("/haushalt?meldung=gespeichert"), RedirectType.replace);
 }

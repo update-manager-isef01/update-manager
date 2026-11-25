@@ -1,34 +1,36 @@
 import type { Eintrag } from "./typen";
 
-// Arten, zu denen „beim“ passt (der Router, das Handy, ...). Kleingeschrieben zum Vergleichen.
+// Arten, zu denen „beim“ passt (der Router, das Handy, ...), so geschrieben, wie sie in der Überschrift stehen.
 const ARTEN_MIT_BEIM = [
-    "router",
-    "handy",
-    "tablet",
-    "computer",
-    "laptop",
-    "fernseher",
-    "drucker",
-    "smart-home-gerät",
-    "betriebssystem",
-    "browser",
-    "programm",
+    "Router",
+    "Handy",
+    "Tablet",
+    "Computer",
+    "Laptop",
+    "Fernseher",
+    "Drucker",
+    "Smart-Home-Gerät",
+    "Betriebssystem",
+    "Browser",
+    "Programm",
 ];
 
 // Überschrift über den Schritten, z. B. "So geht’s beim Router".
 // Bei anderen Arten ("Spielkonsole", "App" oder selbst geschrieben) wäre "beim" oft falsch,
 // deshalb steht dort nur "So geht’s".
+// Verglichen wird ohne Groß und Klein: Wer "router" tippt, liest trotzdem "beim Router".
 export function schritteTitel(eintrag: Eintrag) {
-    const typ = eintrag.typ.trim();
-    if (ARTEN_MIT_BEIM.includes(typ.toLowerCase())) {
-        return `So geht’s beim ${typ}`;
+    const typ = eintrag.typ.trim().toLowerCase();
+    const art = ARTEN_MIT_BEIM.find((name) => name.toLowerCase() === typ);
+    if (art) {
+        return `So geht’s beim ${art}`;
     }
     return "So geht’s";
 }
 
 // "Was heißt das für mich?" Zwei einfache Sätze zu einer Warnung.
-export function erklaerung(eintrag: Eintrag) {
-    const name = `${eintrag.hersteller} ${eintrag.modell}`;
+// name: nur für E-Mails, dort steht der bereinigte Name aus mailName().
+export function erklaerung(eintrag: Eintrag, name: string = `${eintrag.hersteller} ${eintrag.modell}`) {
     return (
         `Für ${name} wurde eine Sicherheitslücke gemeldet. ` +
         `Installiere das neueste Update, dann ist die Lücke geschlossen.`
@@ -44,6 +46,16 @@ export function schritte(eintrag: Eintrag) {
             "Öffne die Oberfläche deines Routers im Browser (bei der FRITZ!Box: fritz.box).",
             "Suche den Punkt „Update“ oder „Firmware“.",
             "Klicke auf „Neues Update suchen“ und folge den Anweisungen.",
+        ];
+    }
+
+    // Eine App auf dem Handy oder Tablet hat kein Menü „Hilfe“. Sie wird im Store aktualisiert.
+    // \bapp\b: nur das ganze Wort „App“, nicht etwa „Apparat“.
+    if (/\bapp\b/.test(typ)) {
+        return [
+            "Öffne den App Store (iPhone, iPad) oder den Play Store (Android).",
+            "Suche die App und tippe auf „Aktualisieren“.",
+            "Steht dort „Öffnen“, ist die App schon auf dem neuesten Stand.",
         ];
     }
 
@@ -71,7 +83,8 @@ export function schritte(eintrag: Eintrag) {
         ];
     }
 
-    if (eintrag.art === "anwendung") {
+    // Programme. Auch ein „Browser“ oder „Programm“, das versehentlich als Gerät eingetragen ist.
+    if (eintrag.art === "anwendung" || typ.includes("browser") || typ.includes("programm")) {
         return [
             "Öffne das Programm.",
             "Suche im Menü den Punkt „Hilfe“ oder „Über“ und dort „Nach Updates suchen“.",

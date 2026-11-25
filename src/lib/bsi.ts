@@ -5,6 +5,12 @@ import type { Meldung } from "./typen";
 // Liste aller BSI-Feeds: https://www.bsi.bund.de/DE/Service-Navi/Abonnements/RSS/rss_node.html
 const BSI_FEED = "https://wid.cert-bund.de/content/public/buergercert/rss";
 
+// Führt diese Adresse zum BSI? Der Link einer Warnung steht in der Datenbank. Nur wenn er wirklich
+// zum BSI führt, zeigt die App ihn als „Meldung des BSI ansehen“ und schreibt ihn in E-Mails.
+export function istSeiteDesBsi(adresse: string) {
+    return adresse.startsWith("https://wid.cert-bund.de/") || adresse.startsWith("https://www.bsi.bund.de/");
+}
+
 // Das Zeichen zu einer Nummer, z. B. 13 für einen Zeilenumbruch.
 // Eine Nummer, die es nicht gibt (größer als 0x10FFFF), ergibt nichts statt eines Absturzes.
 function zeichen(nummer: number) {
@@ -91,5 +97,13 @@ export async function ladeMeldungen() {
         throw new Error("Das BSI ist gerade nicht erreichbar.");
     }
 
-    return leseMeldungen(await antwort.text());
+    const meldungen = leseMeldungen(await antwort.text());
+
+    // Der Feed enthält sonst immer 100 Meldungen. Keine einzige heißt: Die Antwort war kein Feed
+    // (z. B. eine Wartungsseite). Das soll nicht wie "keine neuen Warnungen" aussehen.
+    if (meldungen.length === 0) {
+        throw new Error("Das BSI hat keine Meldungen geliefert.");
+    }
+
+    return meldungen;
 }

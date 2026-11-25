@@ -10,8 +10,9 @@ export type Treffer = {
 // Macht Text vergleichbar: Kleinbuchstaben, Sonderzeichen werden zu Leerzeichen.
 // Die Leerzeichen am Rand sorgen dafür, dass nur ganze Wörter passen
 // ("box" passt dann nicht auf "xbox").
+// Das Ausrufezeichen fällt ersatzlos weg: So ist "FRITZ!Box" dasselbe Wort wie "Fritzbox".
 function vereinfache(text: string) {
-    const klein = text.toLowerCase().replace(/[^a-z0-9äöüß!+#.]+/g, " ").trim();
+    const klein = text.toLowerCase().replace(/!/g, "").replace(/[^a-z0-9äöüß+#.]+/g, " ").trim();
     return " " + klein + " ";
 }
 
@@ -27,10 +28,11 @@ export function produktAusTitel(titel: string) {
     return ohneMarken.slice(0, doppelpunkt);
 }
 
-// Kommt das Wort (oder die Wortgruppe) als Ganzes im Text vor? Sehr kurze Wörter zählen nicht.
-function enthaelt(text: string, wort: string) {
+// Kommt das Wort (oder die Wortgruppe) als Ganzes im Text vor? Sehr kurze Wörter zählen nicht,
+// sie stehen zu oft zufällig in einem Titel. mindestens: so viele Zeichen muss das Wort haben.
+function enthaelt(text: string, wort: string, mindestens: number = 3) {
     const gesucht = vereinfache(wort);
-    if (gesucht.trim().length < 3) {
+    if (gesucht.trim().length < mindestens) {
         return false;
     }
     return vereinfache(text).includes(gesucht);
@@ -51,13 +53,28 @@ function istComputer(eintrag: Eintrag) {
     return nennt(eintrag, "computer") || nennt(eintrag, "laptop") || nennt(eintrag, "notebook");
 }
 
-// Ist der Eintrag ein Android-Gerät? Handys und Tablets, die nicht von Apple sind,
-// dazu alles mit "Galaxy" oder "Pixel" im Namen.
+// Ist der Eintrag ein Android-Gerät? Alles mit "Galaxy" oder "Pixel" im Namen, dazu Handys und
+// Tablets, die erkennbar nichts anderes sind. Ein iPhone, iPad oder Windows-Tablet ist kein
+// Android-Gerät, auch wenn beim Hersteller nicht "Apple" steht.
 function istAndroid(eintrag: Eintrag) {
     if (nennt(eintrag, "galaxy") || nennt(eintrag, "pixel")) {
         return true;
     }
-    return istMobil(eintrag) && !nennt(eintrag, "apple");
+    const anderesSystem = ["apple", "iphone", "ipad", "windows", "surface"].some((wort) => nennt(eintrag, wort));
+    return istMobil(eintrag) && !anderesSystem;
+}
+
+// Meint der Eintrag das Betriebssystem selbst oder ein Gerät damit, und nicht ein Programm
+// "für Windows" oder "für Mac"? Das gilt für Geräte, für die Art "Betriebssystem" und wenn
+// der Name mit dem Wort beginnt ("Windows 11", "macOS Sequoia").
+function meintSystem(eintrag: Eintrag, wort: string) {
+    if (!nennt(eintrag, wort)) {
+        return false;
+    }
+    if (eintrag.art === "geraet" || vereinfache(eintrag.typ).includes(" betriebssystem ")) {
+        return true;
+    }
+    return vereinfache(eintrag.modell).startsWith(vereinfache(wort));
 }
 
 // Ein zusätzlicher Suchbegriff für einen Eintrag.
@@ -79,7 +96,8 @@ export function suchbegriffe(eintrag: Eintrag): Suchbegriff[] {
     if (nennt(eintrag, "ipad") || (apple && nennt(eintrag, "tablet"))) {
         liste.push({ begriff: "iPadOS", mit: "Apple", sicher: true });
     }
-    if (nennt(eintrag, "mac") || nennt(eintrag, "macbook") || nennt(eintrag, "imac") || (apple && istComputer(eintrag))) {
+    const mac = ["mac", "macbook", "imac", "macos"].some((wort) => meintSystem(eintrag, wort));
+    if (mac || (apple && istComputer(eintrag))) {
         liste.push({ begriff: "macOS", mit: "Apple", sicher: true });
     }
     if (istAndroid(eintrag)) {
@@ -94,13 +112,19 @@ export function suchbegriffe(eintrag: Eintrag): Suchbegriff[] {
     if (nennt(eintrag, "pixel")) {
         liste.push({ begriff: "Pixel Patchday", sicher: true });
     }
-    if (nennt(eintrag, "windows")) {
+    if (meintSystem(eintrag, "windows")) {
         liste.push({ begriff: "Microsoft Patchday", sicher: true });
     }
-    if (nennt(eintrag, "office") || nennt(eintrag, "microsoft 365")) {
+    // "Office" allein reicht nicht: Sonst bekäme auch "Open Office" oder ein "Office Jet"-Drucker
+    // die Meldungen zu Word und Outlook.
+    if ((nennt(eintrag, "office") && nennt(eintrag, "microsoft")) || nennt(eintrag, "microsoft 365")) {
         for (const programm of ["Word", "Excel", "PowerPoint", "Outlook", "OneNote"]) {
             liste.push({ begriff: programm, mit: "Microsoft", sicher: true });
         }
+    }
+    // Die FRITZ!Box wird oft anders geschrieben: "Fritzbox", "Fritz Box" oder "Fritz-Box".
+    if (nennt(eintrag, "fritzbox") || (nennt(eintrag, "fritz") && nennt(eintrag, "box"))) {
+        liste.push({ begriff: "FRITZ!Box", mit: "AVM", sicher: true });
     }
     if (nennt(eintrag, "synology")) {
         liste.push({ begriff: "DiskStation", mit: "Synology", sicher: true });
@@ -123,6 +147,19 @@ function plattformZusatz(produkt: string) {
     return fund ? fund[1].toLowerCase() : null;
 }
 
+// Das erste Wort des Modells, z. B. "FRITZ!Box" aus "FRITZ!Box 7590".
+// Steht vorn noch einmal der Hersteller ("Microsoft 365" von Microsoft, "Google Chrome" von Google),
+// zählt das Wort danach. Sonst passte jede Meldung dieses Herstellers auf den Eintrag.
+function erstesWort(eintrag: Eintrag) {
+    const hersteller = eintrag.hersteller.trim().toLowerCase();
+    let modell = eintrag.modell.trim();
+
+    if (hersteller && modell.toLowerCase().startsWith(hersteller + " ")) {
+        modell = modell.slice(hersteller.length).trim();
+    }
+    return modell.split(/\s+/)[0] ?? "";
+}
+
 // Prüft eine Meldung gegen einen Eintrag. Ergebnis: sicherer Treffer, unsicherer Treffer oder keiner.
 // Regeln:
 //   ganzes Modell passt und Hersteller passt          -> sicher (Warnung)
@@ -137,14 +174,18 @@ function pruefe(eintrag: Eintrag, produkt: string): "sicher" | "unsicher" | null
     const plattform = plattformZusatz(produkt);
     const plattformPasst = plattform === null || nennt(eintrag, plattform);
 
-    if (plattformPasst) {
-        const herstellerPasst = enthaelt(produkt, eintrag.hersteller);
-        const erstesWort = eintrag.modell.trim().split(/\s+/)[0] ?? "";
+    // Steht als Modell nur noch einmal der Hersteller da ("Apple" von Apple), sagt der Eintrag zu wenig:
+    // Dann gelten die Regeln mit dem Modell nicht, sonst passte jede Meldung dieses Herstellers.
+    const modellIstHersteller = vereinfache(eintrag.modell) === vereinfache(eintrag.hersteller);
+
+    if (plattformPasst && !modellIstHersteller) {
+        // Beim Hersteller reichen zwei Buchstaben ("HP", "LG").
+        const herstellerPasst = enthaelt(produkt, eintrag.hersteller, 2);
 
         if (enthaelt(produkt, eintrag.modell)) {
             return herstellerPasst ? "sicher" : "unsicher";
         }
-        if (herstellerPasst && enthaelt(produkt, erstesWort)) {
+        if (herstellerPasst && enthaelt(produkt, erstesWort(eintrag))) {
             return "sicher";
         }
     }

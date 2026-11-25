@@ -1,9 +1,9 @@
 // Automatische Tests für den BSI-Abgleich. Start: npm test
-// Die Titel stammen aus dem echten Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026).
+// Viele Titel stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die Gegenbeispiele sind ausgedacht.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findeTreffer, produktAusTitel } from "./abgleich.ts";
-import { leseMeldungen } from "./bsi.ts";
+import { istSeiteDesBsi, leseMeldungen } from "./bsi.ts";
 import { istFaellig } from "./status.ts";
 import type { Eintrag, Meldung } from "./typen.ts";
 
@@ -22,6 +22,11 @@ function eintrag(hersteller: string, modell: string, typ: string = "Router", id:
         erinnert_am: null,
         zustaendig: null,
     };
+}
+
+// Dasselbe als Programm statt als Gerät.
+function programm(hersteller: string, modell: string, typ: string = "Programm"): Eintrag {
+    return { ...eintrag(hersteller, modell, typ), art: "anwendung" };
 }
 
 function meldung(titel: string, datum: string = "2026-11-01T00:00:00.000Z", id: string = "WID-1"): Meldung {
@@ -73,6 +78,38 @@ test("Leerer Bestand: keine Treffer, kein Fehler", () => {
     assert.equal(findeTreffer([], [meldung("Google Chrome: Mehrere Schwachstellen")]).length, 0);
 });
 
+test("Hersteller steht noch einmal im Namen: Es zählt das Wort danach", () => {
+    // Ohne diese Regel passte jede Meldung von Microsoft auf "Microsoft 365".
+    const m365 = programm("Microsoft", "Microsoft 365");
+    assert.equal(ergebnis(m365, "Microsoft Edge: Mehrere Schwachstellen"), "keiner");
+    assert.equal(ergebnis(m365, "Microsoft 365 Apps: Mehrere Schwachstellen"), "sicher");
+
+    const firefox = programm("Mozilla", "Mozilla Firefox", "Browser");
+    assert.equal(ergebnis(firefox, "Mozilla Thunderbird: Mehrere Schwachstellen"), "keiner");
+    assert.equal(ergebnis(firefox, "Mozilla Firefox: Mehrere Schwachstellen"), "sicher");
+
+    assert.equal(ergebnis(eintrag("Apple", "Apple TV", "Fernseher"), "Apple Safari: Mehrere Schwachstellen"), "keiner");
+    assert.equal(ergebnis(eintrag("Samsung", "Samsung QLED 55", "Fernseher"), "Samsung Exynos: Schwachstelle"), "keiner");
+    // Steht als Name nur der Hersteller da, passt gar nichts.
+    assert.equal(ergebnis(eintrag("Apple", "Apple", "Handy"), "Apple Safari: Mehrere Schwachstellen"), "keiner");
+});
+
+test("Hersteller mit zwei Buchstaben zählt (HP, LG)", () => {
+    const drucker = eintrag("HP", "LaserJet Pro M404dn", "Drucker");
+    assert.equal(ergebnis(drucker, "HP LaserJet: Mehrere Schwachstellen ermöglichen Codeausführung"), "sicher");
+    assert.equal(ergebnis(eintrag("LG", "webOS TV", "Fernseher"), "LG webOS: Schwachstelle"), "sicher");
+    // Ein Buchstabe reicht nicht.
+    assert.equal(ergebnis(eintrag("X", "LaserJet Pro", "Drucker"), "HP LaserJet: Mehrere Schwachstellen"), "keiner");
+});
+
+test("FRITZ!Box in jeder Schreibweise", () => {
+    const titel = "AVM FRITZ!Box: Mehrere Schwachstellen";
+    assert.equal(ergebnis(eintrag("AVM", "FRITZ!Box 7590"), titel), "sicher");
+    assert.equal(ergebnis(eintrag("AVM", "Fritzbox 7590"), titel), "sicher");
+    assert.equal(ergebnis(eintrag("AVM", "Fritz Box 7590"), titel), "sicher");
+    assert.equal(ergebnis(eintrag("AVM", "Fritz-Box 7590"), titel), "sicher");
+});
+
 // --- Plattform-Zusätze: Meldungen nur für die iOS- oder Android-Version ---
 
 test("Firefox am Computer passt nicht auf 'Firefox für iOS'", () => {
@@ -118,6 +155,36 @@ test("Windows passt auf den Microsoft Patchday, Office auf Outlook und PowerPoin
     assert.equal(ergebnis(office, "Microsoft Outlook: Schwachstelle ermöglicht Codeausführung"), "sicher");
     assert.equal(ergebnis(office, "Microsoft PowerPoint: Mehrere Schwachstellen"), "sicher");
     assert.equal(ergebnis(office, "Microsoft Edge: Mehrere Schwachstellen"), "keiner");
+});
+
+test("Office, Mac und Windows nur, wenn das Produkt selbst gemeint ist", () => {
+    const outlook = "Microsoft Outlook: Schwachstelle ermöglicht Codeausführung";
+    const macos = "Apple macOS: Mehrere Schwachstellen";
+    const patchday = "Microsoft Patchday November 2026: Mehrere Schwachstellen";
+
+    // "Office" allein ist nicht Microsoft Office.
+    assert.equal(ergebnis(programm("Apache", "Open Office"), outlook), "keiner");
+    assert.equal(ergebnis(eintrag("HP", "Office Jet 3830", "Drucker"), outlook), "keiner");
+
+    // Ein Programm "für Mac" oder "für Windows" ist nicht das Betriebssystem.
+    const officeMac = programm("Microsoft", "Office 2021 für Mac");
+    assert.equal(ergebnis(officeMac, outlook), "sicher");
+    assert.equal(ergebnis(officeMac, macos), "keiner");
+    assert.equal(ergebnis(programm("Apple", "iTunes für Windows"), patchday), "keiner");
+
+    // Das Betriebssystem selbst passt, egal ob als Betriebssystem oder als Programm eingetragen.
+    assert.equal(ergebnis(programm("Microsoft", "Windows 11", "Betriebssystem"), patchday), "sicher");
+    assert.equal(ergebnis(programm("Microsoft", "Windows 11"), patchday), "sicher");
+    assert.equal(ergebnis(programm("Apple", "macOS Sequoia", "Betriebssystem"), macos), "sicher");
+});
+
+test("Ein iPhone oder Windows-Tablet ist kein Android-Gerät", () => {
+    const android = "Android Patchday November 2026 (Google Android, Automotive OS and XR): Mehrere Schwachstellen";
+    // Tippfehler beim Hersteller: Am Namen ist das iPhone trotzdem zu erkennen.
+    const iphone = eintrag("Appel", "iPhone 13", "Handy");
+    assert.equal(ergebnis(iphone, android), "keiner");
+    assert.equal(ergebnis(iphone, "Apple iOS und iPadOS: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(eintrag("Microsoft", "Surface Go 3", "Tablet"), android), "keiner");
 });
 
 test("Synology-NAS passt auf DiskStation Manager", () => {
@@ -210,6 +277,15 @@ test("Nur Meldungen mit https-Link zählen", () => {
     const meldungen = leseMeldungen(xml);
     assert.equal(meldungen.length, 1);
     assert.equal(meldungen[0].id, "C");
+});
+
+test("Nur Adressen des BSI gelten als Meldung des BSI", () => {
+    assert.equal(istSeiteDesBsi("https://wid.cert-bund.de/portal/wid/buergercert/details?uuid=1"), true);
+    assert.equal(istSeiteDesBsi("https://www.bsi.bund.de/DE/Home/home_node.html"), true);
+    // Sieht ähnlich aus, gehört aber jemand anderem.
+    assert.equal(istSeiteDesBsi("https://wid.cert-bund.de.evil.example/x"), false);
+    assert.equal(istSeiteDesBsi("https://evil.example/https://wid.cert-bund.de/"), false);
+    assert.equal(istSeiteDesBsi("javascript:alert(1)"), false);
 });
 
 test("Titel in CDATA und Zeichen-Nummern, die es nicht gibt", () => {

@@ -57,7 +57,8 @@ function istComputer(eintrag: Eintrag) {
 // Tablets, die erkennbar nichts anderes sind. Ein iPhone, iPad oder Windows-Tablet ist kein
 // Android-Gerät, auch wenn beim Hersteller nicht "Apple" steht.
 function istAndroid(eintrag: Eintrag) {
-    if (nennt(eintrag, "galaxy") || nennt(eintrag, "pixel")) {
+    // Ein Laptop wie das "Galaxy Book" läuft mit Windows und ist kein Android-Gerät.
+    if ((nennt(eintrag, "galaxy") || nennt(eintrag, "pixel")) && !istComputer(eintrag)) {
         return true;
     }
     const anderesSystem = ["apple", "iphone", "ipad", "windows", "surface"].some((wort) => nennt(eintrag, wort));
@@ -74,7 +75,8 @@ function meintSystem(eintrag: Eintrag, wort: string) {
     if (eintrag.art === "geraet" || vereinfache(eintrag.typ).includes(" betriebssystem ")) {
         return true;
     }
-    return vereinfache(eintrag.modell).startsWith(vereinfache(wort));
+    // erstesWort() überspringt einen vorangestellten Hersteller: "Microsoft Windows 11" beginnt mit "Windows".
+    return vereinfache(erstesWort(eintrag)).startsWith(vereinfache(wort));
 }
 
 // Ein zusätzlicher Suchbegriff für einen Eintrag.
@@ -192,7 +194,8 @@ function pruefe(eintrag: Eintrag, produkt: string): "sicher" | "unsicher" | null
 
     let ergebnis: "sicher" | "unsicher" | null = null;
     for (const such of suchbegriffe(eintrag)) {
-        const passt = enthaelt(produkt, such.begriff) && (!such.mit || enthaelt(produkt, such.mit));
+        // "mit" ist oft der Hersteller, und der darf auch nur zwei Buchstaben haben ("LG").
+        const passt = enthaelt(produkt, such.begriff) && (!such.mit || enthaelt(produkt, such.mit, 2));
         if (passt && such.sicher) {
             return "sicher";
         }

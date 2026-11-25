@@ -98,6 +98,8 @@ test("Hersteller mit zwei Buchstaben zählt (HP, LG)", () => {
     const drucker = eintrag("HP", "LaserJet Pro M404dn", "Drucker");
     assert.equal(ergebnis(drucker, "HP LaserJet: Mehrere Schwachstellen ermöglichen Codeausführung"), "sicher");
     assert.equal(ergebnis(eintrag("LG", "webOS TV", "Fernseher"), "LG webOS: Schwachstelle"), "sicher");
+    // Auch bei den Suchbegriffen: ein Handy von LG passt auf "LG Android".
+    assert.equal(ergebnis(eintrag("LG", "Velvet", "Handy"), "LG Android: Mehrere Schwachstellen"), "sicher");
     // Ein Buchstabe reicht nicht.
     assert.equal(ergebnis(eintrag("X", "LaserJet Pro", "Drucker"), "HP LaserJet: Mehrere Schwachstellen"), "keiner");
 });
@@ -175,6 +177,7 @@ test("Office, Mac und Windows nur, wenn das Produkt selbst gemeint ist", () => {
     // Das Betriebssystem selbst passt, egal ob als Betriebssystem oder als Programm eingetragen.
     assert.equal(ergebnis(programm("Microsoft", "Windows 11", "Betriebssystem"), patchday), "sicher");
     assert.equal(ergebnis(programm("Microsoft", "Windows 11"), patchday), "sicher");
+    assert.equal(ergebnis(programm("Microsoft", "Microsoft Windows 11"), patchday), "sicher");
     assert.equal(ergebnis(programm("Apple", "macOS Sequoia", "Betriebssystem"), macos), "sicher");
 });
 
@@ -185,6 +188,9 @@ test("Ein iPhone oder Windows-Tablet ist kein Android-Gerät", () => {
     assert.equal(ergebnis(iphone, android), "keiner");
     assert.equal(ergebnis(iphone, "Apple iOS und iPadOS: Mehrere Schwachstellen"), "sicher");
     assert.equal(ergebnis(eintrag("Microsoft", "Surface Go 3", "Tablet"), android), "keiner");
+    // Das "Galaxy Book" ist ein Laptop mit Windows, das "Galaxy Tab" ein Android-Tablet.
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy Book 4", "Laptop"), android), "keiner");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy Tab S9", "Tablet"), android), "sicher");
 });
 
 test("Synology-NAS passt auf DiskStation Manager", () => {

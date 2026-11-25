@@ -212,3 +212,12 @@ Bei so vielen Einträgen sind die Namen unter der Leiste nur noch für Screenrea
 Ein Wort, das allein nicht in die Zeile passt, bricht um, statt über den Rand zu laufen, zum Beispiel „Überwachungskamera“ in der großen Überschrift am Handy. Mit `anywhere` dürfte der Browser beim Verteilen des Platzes jedes Wort als beliebig teilbar ansehen. Im Typenschild wären dann kurze Wörter wie „Hersteller“ mitten im Wort umbrochen worden, sobald der Wert daneben lang ist. `break-word` greift erst, wenn es wirklich nicht anders geht.
 
 </details>
+
+**Frage 9:** Nach „Namen speichern“ steht in der Adresse `…?meldung=gespeichert&nr=1795…`. Wozu ist die Zahl da?
+
+<details>
+<summary>Antwort</summary>
+
+Die Aktion leitet auf ihre eigene Seite zurück. Beim ersten Speichern ändert sich dabei die Adresse, Next.js springt nach oben, und man sieht den Hinweis „Gespeichert.“ Beim zweiten Speichern wäre die Adresse dieselbe wie vorher. Next.js hält das für dieselbe Seite und springt nicht mehr; am Handy bliebe der Hinweis oben außerhalb des Bildschirms. `mitZaehler()` in `src/app/aktionen.ts` hängt deshalb die Uhrzeit als Zahl an, so ist jede Weiterleitung eine neue Adresse. `RedirectType.replace` ersetzt dabei den letzten Eintrag im Verlauf des Browsers, damit er nicht mit jedem Klick wächst. Dasselbe gilt für „Ich habe geprüft“ und „Abgleich jetzt starten“.
+
+</details>

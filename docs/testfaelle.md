@@ -81,13 +81,13 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M4 | Mit falschem Passwort anmelden | Meldung „E-Mail oder Passwort stimmt nicht.“ | |
 | M5 | Haushalt mit Namen anlegen | Weiterleitung auf die Übersicht | |
 | M6 | Seite „Haushalt“ öffnen | Name, Einladungscode und man selbst als Verwalter | |
-| M7 | Zweites Konto: mit dem Code beitreten, einmal ohne Leerzeichen, einmal mit den Leerzeichen, wie er angezeigt wird, und einmal von der Seite „Haushalt“ kopiert und eingefügt | Zweites Konto steht in der Mitgliederliste | |
+| M7 | Je ein neues Konto (ein Konto kann nur einmal beitreten): mit dem Code beitreten, einmal ohne Leerzeichen, einmal mit den Leerzeichen, wie er angezeigt wird, und einmal von der Seite „Haushalt“ kopiert und eingefügt | Jedes dieser Konten steht in der Mitgliederliste | |
 | M8 | Mit falschem Code beitreten | Meldung „Diesen Code gibt es nicht.“ | |
 | M9 | Drittes Konto mit eigenem Haushalt: Sieht es Daten des ersten Haushalts? | Nein, weder Mitglieder noch Geräte | |
 | M10 | Abmelden, danach im Browser „Zurück“ drücken | Weiterleitung auf die Anmeldeseite; `/dashboard` ist nicht mehr erreichbar, auch „Zurück“ zeigt keine Daten des Haushalts | |
 | M29 | Angemeldet die Startseite `/` aufrufen | Weiterleitung auf die Übersicht statt Anmeldeformular | |
 | M30 | Eine Adresse aufrufen, die es nicht gibt, z. B. `/abc` | Seite „Diese Seite gibt es nicht.“ mit Knopf „Zur Übersicht“ | |
-| M33 | Auf „Haushalt“ den eigenen Namen ändern und „Namen speichern“ drücken | Oben steht der Hinweis „Gespeichert.“, der neue Name steht in der Mitgliederliste. Ein Name nur aus Leerzeichen wird vom Browser abgelehnt | |
+| M33 | Auf „Haushalt“ den eigenen Namen ändern und „Namen speichern“ drücken, am Handy danach gleich noch einmal | Oben steht der Hinweis „Gespeichert.“, der neue Name steht in der Mitgliederliste. Auch beim zweiten Mal springt die Seite nach oben zum Hinweis. Ein Name nur aus Leerzeichen wird vom Browser abgelehnt | |
 
 ### Bestand und Aktualisierung
 
@@ -116,7 +116,8 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M24 | Neuer Eintrag ohne Prüfdatum | Leuchte in der Haushaltsleiste gelb schraffiert mit „fällig“; Eintrag steht als Aufgabe auf der Übersicht | |
 | M25 | Leuchten bei: alles aktuell / Prüfung fällig / Warnung offen (F7) | Jeder Eintrag als Leuchte in der Haushaltsleiste: grün mit Haken / gelb schraffiert / rot mit „!“. Mit offenen Aufgaben stimmt der Satz „x von y … sind aktuell.“; ist alles aktuell, steht dort (ab zwei Einträgen) „Alle y Geräte und Programme sind auf dem neuesten Stand.“ Die Wortmarke zeigt die dringendste Leuchte | |
 | M32 | In „Geräte und Programme“ einen Eintrag mit Warnung anklicken | Die Seite des Eintrags öffnet sich, oben der Hinweis „Für dieses … gibt es eine Warnung.“ mit Link „Zur Übersicht“; Ändern und Löschen sind möglich | |
-| M35 | Am Handy (oder mit schmalem Fenster, 320 bis 375 px) die Vorschau `/vorschau/viele` und dort den Eintrag „Überwachungskamera“ öffnen | Die Seite lässt sich nicht seitlich schieben. Das lange Wort bricht um, nichts ist abgeschnitten. Die Leiste zeigt 20 Leuchten ohne Namen | |
+| M35 | Am Handy (oder mit schmalem Fenster, 320 bis 375 px) auf der Startseite der Vorschau (`/vorschau`) „Übersicht mit vielen Einträgen“ öffnen, danach „Seite eines Geräts mit langem Namen“ | Beide Seiten lassen sich nicht seitlich schieben. Das lange Wort „Überwachungskamera“ bricht um, nichts ist abgeschnitten. Die Leiste der Übersicht zeigt 20 Leuchten ohne Namen | |
+| M36 | Zwei Mitglieder haben die Übersicht mit derselben Rückfrage offen. Das erste antwortet „Nein“, danach drückt das zweite auf seiner alten Seite „Ja“ | Beim zweiten ändert sich nichts mehr an der Rückfrage: Die Übersicht lädt neu und zeigt den Stand von jetzt (die Rückfrage ist weg) | |
 
 ### Täglicher Abruf und E-Mail (erst nach dem Deployment)
 

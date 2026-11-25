@@ -1,0 +1,98 @@
+// Das Formular „Konto anlegen“ in der Platte der Seite /registrieren.
+// Logik aus registrieren/page.tsx übernommen. Neu ist nur das Aussehen (Feld, Knopf, Hinweis).
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import { Feld } from "@/components/ui/Feld";
+import { Knopf } from "@/components/ui/Knopf";
+import { Hinweis } from "@/components/ui/Karte";
+
+// Der Link unter der Haarlinie: unterstrichen und 44 px hoch, damit er gut zu treffen ist.
+const LINK = [
+    "inline-flex min-h-11 items-center font-semibold text-tinte underline decoration-[1.5px]",
+    "underline-offset-4 hover:decoration-[2.5px]",
+].join(" ");
+
+export default function RegistrierenFormular() {
+    const [email, setEmail] = useState("");
+    const [passwort, setPasswort] = useState("");
+    const [meldung, setMeldung] = useState("");
+    // Läuft die Anfrage gerade? Dann zeigt der Knopf „Konto wird angelegt …“ und lässt sich nicht noch einmal drücken.
+    const [wartet, setWartet] = useState(false);
+    const router = useRouter();
+
+    async function registrieren(e: React.SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setWartet(true);
+
+        const supabase = createClient();
+
+        const { error } = await supabase.auth.signUp({
+            email: email,
+            password: passwort,
+        });
+
+        if (error) {
+            // Die Meldungen von Supabase sind englisch. Die häufigsten übersetzen wir.
+            if (error.message.includes("already registered")) {
+                setMeldung("Mit dieser E-Mail-Adresse gibt es schon ein Konto.");
+            } else if (error.message.includes("Password")) {
+                setMeldung("Das Passwort ist zu kurz. Nimm mindestens 6 Zeichen.");
+            } else {
+                setMeldung("Das hat nicht geklappt. Bitte versuche es noch einmal.");
+            }
+            setWartet(false);
+        } else {
+            // Die E-Mail-Bestätigung ist ausgeschaltet: Man ist sofort angemeldet.
+            // Der Knopf wartet weiter, bis die Übersicht da ist.
+            router.push("/dashboard");
+        }
+    }
+
+    // Das Aussehen kommt aus den Bausteinen in src/components/ui.
+    // Die Platte mit der Überschrift „Konto anlegen“ baut SchmaleSeite, hier steht nur ihr Inhalt.
+    return (
+        <>
+            <form onSubmit={registrieren} className="flex flex-col gap-5">
+                <Feld
+                    label="E-Mail-Adresse"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                />
+                <Feld
+                    label="Passwort"
+                    name="passwort"
+                    type="password"
+                    autoComplete="new-password"
+                    hinweis="Mindestens 6 Zeichen."
+                    value={passwort}
+                    onChange={(e) => setPasswort(e.target.value)}
+                    minLength={6}
+                    required
+                />
+
+                {/* Der Fehler steht über dem Knopf. Sein Text sagt schon, welches Feld gemeint ist. */}
+                {meldung && <Hinweis art="warnung">{meldung}</Hinweis>}
+
+                <Knopf type="submit" voll wartet={wartet} wartenText="Konto wird angelegt …" className="mt-1">
+                    Konto anlegen
+                </Knopf>
+            </form>
+
+            <p className="mt-5 border-t border-linie pt-3 text-tinte-2">
+                Schon ein Konto?{" "}
+                <Link href="/anmelden" className={LINK}>
+                    Anmelden
+                </Link>
+            </p>
+        </>
+    );
+}

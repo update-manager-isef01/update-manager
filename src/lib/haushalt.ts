@@ -1,0 +1,80 @@
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import type { Eintrag, Warnung } from "@/lib/typen";
+import { berechneStand, type Kopf, type Stand } from "@/lib/stand";
+
+// Eine Zeile aus household_members, mit dem Namen des Haushalts aus der Tabelle households.
+// Ohne erzeugte Datenbank-Typen hält Supabase "households" für eine Liste.
+// Es ist aber genau ein Haushalt (jedes Mitglied gehört zu einem), deshalb steht die Form hier.
+type MitgliedZeile = {
+    household_id: string;
+    role: "admin" | "member";
+    anzeigename: string;
+    households: { name: string } | null;
+};
+
+// Steht am Anfang jeder geschützten Seite und jeder Aktion.
+// Prüft: Ist jemand angemeldet? Gehört er zu einem Haushalt?
+// Wenn nicht, wird er auf die passende Seite geschickt.
+// cache(): Während eine Seite gebaut wird, läuft die Abfrage nur einmal,
+// auch wenn mehrere Teile der Seite sie aufrufen. In Aktionen läuft sie bei jedem Aufruf.
+export const holeHaushalt = cache(async () => {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+
+    if (!data.user) {
+        redirect("/anmelden");
+    }
+
+    // households(name) holt den Namen des Haushalts aus der verknüpften Tabelle mit.
+    const { data: mitglied } = await supabase
+        .from("household_members")
+        .select("household_id, role, anzeigename, households(name)")
+        .eq("user_id", data.user.id)
+        .maybeSingle()
+        .overrideTypes<MitgliedZeile, { merge: false }>();
+
+    if (!mitglied) {
+        redirect("/haushalt/einrichten");
+    }
+
+    return {
+        supabase: supabase,
+        user: data.user,
+        haushaltId: mitglied.household_id,
+        rolle: mitglied.role,
+        anzeigename: mitglied.anzeigename,
+        haushaltName: mitglied.households?.name ?? "Haushalt",
+    };
+});
+
+// Lädt alle Einträge und alle offenen Warnungen (sichere und unsichere)
+// und rechnet daraus den Stand aus: Leuchten, Aufgaben, Sätze (siehe stand.ts).
+// Dank cache() nur einmal pro Seitenaufruf, auch wenn Seite und Kopf ihn beide brauchen.
+export const holeStand = cache(async (): Promise<Stand> => {
+    const { supabase } = await holeHaushalt();
+
+    const { data: e } = await supabase.from("eintraege").select("*").order("hersteller");
+
+    // Die neueste Warnung zuerst: Bei gleichem Risiko behält aufgaben() diese Reihenfolge.
+    const { data: w } = await supabase
+        .from("warnungen")
+        .select("*")
+        .eq("status", "offen")
+        .order("created_at", { ascending: false });
+
+    return berechneStand((e ?? []) as Eintrag[], (w ?? []) as Warnung[]);
+});
+
+// Was der Kopf jeder Seite zeigt: "Anna · Familie Berger" und die Leuchte der Wortmarke.
+export function kopfVon(
+    haushalt: { anzeigename: string; haushaltName: string },
+    stand: Stand
+): Kopf {
+    return {
+        name: haushalt.anzeigename,
+        haushalt: haushalt.haushaltName,
+        stufe: stand.haushaltStufe,
+    };
+}

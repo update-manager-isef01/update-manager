@@ -1,0 +1,116 @@
+// ANSICHT: Die Seite „Haushalt“ (/haushalt): Mitglieder, Einladungscode und der eigene Name.
+// Sie lädt selbst nichts. Alle Daten kommen von außen: von der Seite /haushalt oder aus der Vorschau.
+import { nameSpeichern } from "@/app/aktionen";
+import { Einladungscode } from "@/components/ui/Einladungscode";
+import { Feld } from "@/components/ui/Feld";
+import { Initiale } from "@/components/ui/Initiale";
+import { Karte, Platte } from "@/components/ui/Karte";
+import { Knopf } from "@/components/ui/Knopf";
+import { Leer } from "@/components/ui/Leer";
+import { Liste } from "@/components/ui/Liste";
+import Seite from "@/components/ui/Seite";
+import type { Kopf } from "@/lib/stand";
+import type { Mitglied } from "@/lib/typen";
+
+// Die Platte mit dem Code: mobil unter den Mitgliedern, ab 1024 px rechts daneben
+// (5 von 12 Spalten, über die Zeilen von „Mitglieder“ und „Dein Name im Haushalt“).
+const CODE_PLATTE = [
+    "mt-12 p-5 sm:p-7",
+    "lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start",
+].join(" ");
+
+type HaushaltAnsichtProps = {
+    kopf: Kopf; // Kopfleiste: „Anna · Familie Berger“ und die Leuchte der Wortmarke
+    haushaltName: string; // Überschrift der Seite, z. B. „Familie Berger“
+    einladungscode: string; // z. B. „K7Q2M9XA“
+    mitglieder: Mitglied[]; // in der Reihenfolge, in der sie beigetreten sind
+    ichId: string; // user_id der angemeldeten Person: Sie bekommt „(du)“
+};
+
+export default function HaushaltAnsicht({ kopf, haushaltName, einladungscode, mitglieder, ichId }: HaushaltAnsichtProps) {
+    // Die angemeldete Person. Ihr Name steht schon im Feld „Name“.
+    const ich = mitglieder.find((mitglied) => mitglied.user_id === ichId);
+
+    // Einzahl und Mehrzahl. Seite setzt die Zahl in die Ziffernschrift.
+    const anzahl = mitglieder.length === 1 ? "1 Mitglied" : `${mitglieder.length} Mitglieder`;
+
+    return (
+        <Seite kopf={kopf} titel={haushaltName} untertitel={anzahl}>
+            {/* Ab 1024 px ein Raster mit 12 Spalten: links Mitglieder und Name (7), rechts der Code (5).
+                Die Reihenfolge im Code ist die Lesereihenfolge: Mitglieder, Code, Name. */}
+            <div className="lg:grid lg:grid-cols-12 lg:gap-x-10 lg:gap-y-14">
+                <div className="lg:col-span-7 lg:row-start-1">
+                    <Karte titel="Mitglieder">
+                        {mitglieder.length === 0 ? (
+                            <Leer text="Noch keine Mitglieder." />
+                        ) : (
+                            <Liste>
+                                {mitglieder.map((mitglied) => {
+                                    const istIch = mitglied.user_id === ichId;
+
+                                    return (
+                                        <li
+                                            key={mitglied.user_id}
+                                            className="flex items-center gap-4 border-b border-linie py-4"
+                                        >
+                                            <Initiale name={mitglied.anzeigename} du={istIch} groesse="l" />
+                                            <div className="min-w-0">
+                                                <p className="font-display text-xl font-semibold leading-tight">
+                                                    {mitglied.anzeigename}
+                                                    {istIch && (
+                                                        <span className="font-sans text-base font-normal text-tinte-2"> (du)</span>
+                                                    )}
+                                                </p>
+                                                <p className="text-sm text-tinte-2">
+                                                    {mitglied.role === "admin" ? "Verwaltet den Haushalt" : "Mitglied"}
+                                                </p>
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </Liste>
+                        )}
+                    </Karte>
+                </div>
+
+                {/* Die eine weiße Platte dieser Seite: Hier wird gehandelt (Code weitergeben). */}
+                <Platte titelId="einladungscode-titel" className={CODE_PLATTE}>
+                    <h2 id="einladungscode-titel" className="font-display text-3xl font-semibold leading-tight">
+                        Einladungscode
+                    </h2>
+                    <p className="mt-2 text-tinte-2">Gib diesen Code an alle weiter, die zu deinem Haushalt gehören:</p>
+                    <div className="mt-5">
+                        <Einladungscode code={einladungscode} />
+                    </div>
+                    <p className="mt-5 border-t border-linie pt-4 text-sm text-tinte-2">
+                        So kommen die anderen dazu: Konto anlegen, dann „Mit Code beitreten“ wählen und den Code eingeben.
+                    </p>
+                </Platte>
+
+                <div className="mt-14 lg:col-span-7 lg:mt-0">
+                    <Karte titel="Dein Name im Haushalt">
+                        <form action={nameSpeichern} className="flex max-w-[34rem] flex-col gap-5">
+                            {/* autoComplete: Das Feld fragt nach dem eigenen Vornamen. So kann der Browser ihn
+                                vorschlagen, und Hilfsprogramme erkennen den Zweck (WCAG 1.3.5). */}
+                            <Feld
+                                label="Name"
+                                name="anzeigename"
+                                defaultValue={ich?.anzeigename ?? ""}
+                                hinweis="Ein Vorname reicht. So erkennen dich die anderen."
+                                maxLength={40}
+                                autoComplete="given-name"
+                                required
+                            />
+                            {/* Das div hält den Knopf ab 640 px so schmal wie seinen Text. */}
+                            <div>
+                                <Knopf art="neben" breit wartenText="Wird gespeichert …">
+                                    Namen speichern
+                                </Knopf>
+                            </div>
+                        </form>
+                    </Karte>
+                </div>
+            </div>
+        </Seite>
+    );
+}

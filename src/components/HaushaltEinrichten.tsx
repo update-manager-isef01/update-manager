@@ -1,0 +1,152 @@
+// Seite „Haushalt einrichten“ (Entwurf #einrichten): einen neuen Haushalt anlegen oder mit Code beitreten.
+// Läuft im Browser, weil die Formulare direkt die Datenbank-Funktionen aufrufen.
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { Feld } from "@/components/ui/Feld";
+import { Hinweis } from "@/components/ui/Karte";
+import { Knopf } from "@/components/ui/Knopf";
+import { SchmaleSeite } from "@/components/ui/SchmaleSeite";
+import { ZweiWege } from "@/components/ui/ZweiWege";
+
+// Überschrift (H2) über jedem der zwei Wege.
+const WEG_TITEL = "font-display text-3xl font-semibold leading-tight";
+
+// Das Feld für den Einladungscode: große Schrift mit Abstand zwischen den Zeichen, damit man beim Tippen
+// jedes Zeichen gut erkennt. uppercase zeigt Großbuchstaben, auch wenn man klein tippt
+// (die Datenbank wandelt den Code ohnehin in Großbuchstaben um).
+const CODE_FELD = "font-display text-2xl font-semibold uppercase tracking-[0.18em] sm:w-72";
+
+// Übersetzt Fehler der Datenbank in einfache Sätze.
+function fehlertext(error: { code?: string; message: string }) {
+    // P0001 = unsere eigenen Meldungen aus "raise exception" in der Datenbank.
+    // Sie enden ohne Punkt („Diesen Code gibt es nicht“); als Satz im Hinweis bekommen sie einen.
+    if (error.code === "P0001") {
+        if (error.message.endsWith(".")) {
+            return error.message;
+        }
+        return error.message + ".";
+    }
+    // 23505 = "unique" verletzt: Der Nutzer ist schon in einem Haushalt.
+    if (error.code === "23505") {
+        return "Du bist schon in einem Haushalt.";
+    }
+    return "Das hat nicht geklappt. Bitte versuche es noch einmal.";
+}
+
+export default function HaushaltEinrichten() {
+    const [name, setName] = useState("");
+    const [code, setCode] = useState("");
+    const [meldung, setMeldung] = useState("");
+    // Läuft eine Anfrage gerade? Dann wartet ihr Knopf und lässt sich nicht noch einmal drücken.
+    const [legtAn, setLegtAn] = useState(false);
+    const [trittBei, setTrittBei] = useState(false);
+    const router = useRouter();
+
+    // Ruft die Datenbank-Funktion "haushalt_anlegen" auf.
+    async function anlegen(e: React.SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setLegtAn(true);
+        const supabase = createClient();
+
+        const { error } = await supabase.rpc("haushalt_anlegen", {
+            haushalt_name: name,
+        });
+
+        if (error) {
+            setMeldung(fehlertext(error));
+            setLegtAn(false);
+        } else {
+            router.push("/dashboard");
+        }
+    }
+
+    // Ruft die Datenbank-Funktion "haushalt_beitreten" auf.
+    async function beitreten(e: React.SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setTrittBei(true);
+        const supabase = createClient();
+
+        const { error } = await supabase.rpc("haushalt_beitreten", {
+            einladungscode: code,
+        });
+
+        if (error) {
+            setMeldung(fehlertext(error));
+            setTrittBei(false);
+        } else {
+            router.push("/dashboard");
+        }
+    }
+
+    // Das Aussehen kommt aus den Bausteinen in src/components/ui:
+    // SchmaleSeite (Rahmen ohne Navigation) und ZweiWege (eine Platte, zwei Wege, dazwischen „oder“).
+    return (
+        <SchmaleSeite
+            titel="Dein Haushalt"
+            einleitung="Lege einen neuen Haushalt an oder tritt einem bestehenden bei."
+            abmelden
+        >
+            {/* Ein Fehler steht über den zwei Wegen und wird sofort vorgelesen. */}
+            {meldung && <Hinweis art="warnung">{meldung}</Hinweis>}
+
+            <ZweiWege
+                links={
+                    <section aria-labelledby="anlegen-titel">
+                        <h2 id="anlegen-titel" className={WEG_TITEL}>
+                            Neuen Haushalt anlegen
+                        </h2>
+                        <p className="mt-2 text-tinte-2">Für dich und alle, die bei dir wohnen.</p>
+                        <form onSubmit={anlegen} className="mt-6 flex flex-col gap-5">
+                            <Feld
+                                label="Name"
+                                name="name"
+                                hinweis="Zum Beispiel Familie Müller."
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                maxLength={60}
+                                required
+                            />
+                            {/* Das div hält den Knopf ab 640 px so schmal wie seinen Text. */}
+                            <div>
+                                <Knopf breit wartet={legtAn} wartenText="Wird angelegt …">
+                                    Haushalt anlegen
+                                </Knopf>
+                            </div>
+                        </form>
+                    </section>
+                }
+                rechts={
+                    <section aria-labelledby="beitreten-titel">
+                        <h2 id="beitreten-titel" className={WEG_TITEL}>
+                            Mit Code beitreten
+                        </h2>
+                        <p className="mt-2 text-tinte-2">Jemand aus deinem Haushalt hat schon einen angelegt?</p>
+                        <form onSubmit={beitreten} className="mt-6 flex flex-col gap-5">
+                            <Feld
+                                label="Einladungscode"
+                                name="code"
+                                hinweis="Den Code bekommst du von jemandem aus dem Haushalt."
+                                value={code}
+                                onChange={(e) => setCode(e.target.value)}
+                                maxLength={8}
+                                autoComplete="off"
+                                autoCapitalize="characters"
+                                spellCheck={false}
+                                required
+                                className={CODE_FELD}
+                            />
+                            <div>
+                                <Knopf art="neben" breit wartet={trittBei}>
+                                    Beitreten
+                                </Knopf>
+                            </div>
+                        </form>
+                    </section>
+                }
+            />
+        </SchmaleSeite>
+    );
+}

@@ -4,7 +4,7 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 25.11.2026: 42 von 42 bestanden.
+Start mit `npm test`. Stand 25.11.2026: 43 von 43 bestanden.
 
 Die Abgleich-Tests nutzen echte Titel aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026).
 
@@ -37,9 +37,10 @@ Die Abgleich-Tests nutzen echte Titel aus dem Bürger-CERT-Feed des BSI (abgeruf
 | A23 | Kaputter Feed: leere Liste statt Absturz |
 | A24 | Prüfung fällig: nie geprüft oder Intervall abgelaufen |
 
-**Übersicht und Sätze** (`src/lib/stand.test.ts`, 17 Tests): Reihenfolge der Leuchten, erledigte und ausgeblendete
+**Übersicht und Sätze** (`src/lib/stand.test.ts`, 18 Tests): Reihenfolge der Leuchten, erledigte und ausgeblendete
 Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und
-Mehrzahl, Lagebericht, Reihenfolge der Aufgaben, Sätze zu Einträgen, Zahlwörter, bereinigte Titel, nächste Prüfung.
+Mehrzahl, Lagebericht, Reihenfolge der Aufgaben, nur eine Aufgabe je Eintrag (auch wenn sich über die Wochen mehrere
+Meldungen gesammelt haben), Sätze zu Einträgen, Zahlwörter, bereinigte Titel, nächste Prüfung.
 
 **Anleitungen** (`src/lib/anleitungen.test.ts`, 1 Test): „So geht’s beim …“ nur bei Arten, zu denen es passt.
 
@@ -86,7 +87,7 @@ Smart-TV, PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Ze
 | M20 | Mit Eintrag „Unbekannt / Chrome“: Abgleich starten | Rückfrage „Betrifft dich das?“ | |
 | M21 | Rückfrage mit „Nein“ beantworten, Abgleich erneut starten | Die Rückfrage kommt nicht wieder | |
 | M22 | Rückfrage mit „Ja“ beantworten | Sie erscheint jetzt unter „Warnungen“ | |
-| M23 | Bei einer Warnung „Update ist eingespielt“ | Warnung verschwindet, Ampel ändert sich | |
+| M23 | Bei einer Warnung „Update ist eingespielt“ | Alle offenen Warnungen und Rückfragen zu diesem Eintrag verschwinden, Ampel ändert sich | |
 | M24 | Neuer Eintrag ohne Prüfdatum | Leuchte in der Haushaltsleiste gelb schraffiert mit „fällig“; Eintrag steht als Aufgabe auf der Übersicht | |
 | M25 | Leuchten bei: alles aktuell / Prüfung fällig / Warnung offen (F7) | Jeder Eintrag als Leuchte in der Haushaltsleiste: grün mit Haken / gelb schraffiert / rot mit „!“; Satz „x von y … sind aktuell.“ stimmt; Wortmarke zeigt die dringendste Leuchte | |
 

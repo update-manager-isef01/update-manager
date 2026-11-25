@@ -153,14 +153,37 @@ export async function warnungBeantworten(formData: FormData) {
     const id = text(formData, "id");
     const antwort = text(formData, "antwort");
 
+    // Zu welchem Eintrag gehört die Warnung? Die Datenbank zeigt nur Warnungen des eigenen Haushalts.
+    const { data: warnung } = await supabase
+        .from("warnungen")
+        .select("eintrag_id")
+        .eq("id", id)
+        .maybeSingle();
+    if (!warnung) {
+        return;
+    }
+
     if (antwort === "ja") {
         await supabase.from("warnungen").update({ sicher: true }).eq("id", id);
     }
+    // "Betrifft mich nicht" gilt auch für ältere offene Rückfragen zu diesem Eintrag.
+    // Sonst käme nach jeder Antwort gleich die nächste Frage zum selben Gerät.
     if (antwort === "nein") {
-        await supabase.from("warnungen").update({ status: "betrifft_nicht" }).eq("id", id);
+        await supabase
+            .from("warnungen")
+            .update({ status: "betrifft_nicht" })
+            .eq("eintrag_id", warnung.eintrag_id)
+            .eq("status", "offen")
+            .eq("sicher", false);
     }
+    // Das neueste Update schließt auch alle älteren Lücken.
+    // Deshalb sind damit alle offenen Warnungen und Rückfragen zu diesem Eintrag erledigt.
     if (antwort === "erledigt") {
-        await supabase.from("warnungen").update({ status: "erledigt" }).eq("id", id);
+        await supabase
+            .from("warnungen")
+            .update({ status: "erledigt" })
+            .eq("eintrag_id", warnung.eintrag_id)
+            .eq("status", "offen");
     }
 
     revalidatePath("/dashboard");

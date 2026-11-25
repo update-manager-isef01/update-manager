@@ -146,9 +146,14 @@ function nachLetzterPruefung(a: Eintrag, b: Eintrag) {
 //   3. Fällige Prüfungen: nie geprüft zuerst, dann die älteste Prüfung
 // "Die neueste zuerst" ist die Reihenfolge, in der holeStand() die Warnungen lädt.
 // sort() ändert bei gleichem Risiko nichts an dieser Reihenfolge.
+// Pro Eintrag gibt es höchstens eine Aufgabe, und zwar die erste in dieser Reihenfolge.
+// Über die Tage kommen zu einem Eintrag oft mehrere Meldungen zusammen (Chrome fast jede
+// Woche). Ein Update schließt aber auch die älteren Lücken, also reicht eine Aufgabe.
 export function aufgaben(stand: Stand): Aufgabe[] {
     const eintragNachId = new Map(stand.eintraege.map((eintrag) => [eintrag.id, eintrag]));
     const liste: Aufgabe[] = [];
+    // IDs der Einträge, die schon eine Aufgabe in der Liste haben.
+    const schonDabei = new Set<string>();
 
     // 1. Warnungen (filter macht eine neue Liste, sort ändert also nicht stand.warnungen)
     const sichere = stand.warnungen
@@ -157,15 +162,18 @@ export function aufgaben(stand: Stand): Aufgabe[] {
 
     for (const warnung of sichere) {
         const eintrag = eintragNachId.get(warnung.eintrag_id);
-        if (eintrag) {
+        if (eintrag && !schonDabei.has(eintrag.id)) {
+            schonDabei.add(eintrag.id);
             liste.push({ art: "warnung", eintrag: eintrag, warnung: warnung });
         }
     }
 
-    // 2. Rückfragen
+    // 2. Rückfragen. Hat ein Eintrag schon eine Warnung, fällt seine Rückfrage weg:
+    //    "Update ist eingespielt" erledigt sie mit (siehe warnungBeantworten in aktionen.ts).
     for (const warnung of stand.warnungen) {
         const eintrag = eintragNachId.get(warnung.eintrag_id);
-        if (!warnung.sicher && eintrag) {
+        if (!warnung.sicher && eintrag && !schonDabei.has(eintrag.id)) {
+            schonDabei.add(eintrag.id);
             liste.push({ art: "frage", eintrag: eintrag, warnung: warnung });
         }
     }

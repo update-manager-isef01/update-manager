@@ -237,32 +237,38 @@ test("Nur ein Eintrag: kein „1 von 1“", () => {
             "Die App schaut jeden Tag von selbst nach, ob das BSI vor neuen Lücken warnt."
     );
 
-    // Satz 1 fällt weg, die Frage kommt dazu.
+    // Satz 1 fällt weg. Die Rückfrage zum selben Eintrag ist keine eigene Aufgabe
+    // (das Update erledigt sie mit), also bleibt der Lagebericht leer.
     const mitWarnung = berechneStand(
         [eintrag("1", { modell: "Firefox" })],
         [warnung("a", "1"), warnung("b", "1", { sicher: false })],
         STICHTAG
     );
     assert.equal(lagesatz(mitWarnung), "Firefox braucht ein Update.");
-    assert.equal(lagebericht(mitWarnung), "Eine Frage wartet auf dich.");
+    assert.equal(lagebericht(mitWarnung), "");
 });
 
 test("Aufgaben: Warnungen nach Risiko, dann Rückfragen, dann fällige Prüfungen", () => {
     const eintraege = [
         eintrag("router"),
         eintrag("handy"),
+        eintrag("tablet"),
+        eintrag("nas"),
+        eintrag("kamera"),
+        eintrag("konsole"),
         eintrag("drucker", { zuletzt_geprueft_am: "2026-01-10" }),
         eintrag("fernseher", { zuletzt_geprueft_am: null }),
         eintrag("laptop", { zuletzt_geprueft_am: "2025-12-01" }),
     ];
-    // Reihenfolge wie aus der Datenbank: die neueste Warnung zuerst.
+    // Reihenfolge wie aus der Datenbank: die neueste Warnung zuerst. Jede gehört zu einem
+    // anderen Eintrag (pro Eintrag gibt es nur eine Aufgabe, siehe nächster Test).
     const warnungen = [
         warnung("neu-hoch", "router", { risiko: "hoch" }),
-        warnung("frage-neu", "handy", { sicher: false }),
+        warnung("frage-neu", "kamera", { sicher: false }),
         warnung("alt-kritisch", "handy", { risiko: "kritisch" }),
-        warnung("alt-hoch", "handy", { risiko: "Hoch" }),
-        warnung("niedrig", "router", { risiko: "niedrig" }),
-        warnung("frage-alt", "router", { sicher: false }),
+        warnung("alt-hoch", "tablet", { risiko: "Hoch" }),
+        warnung("niedrig", "nas", { risiko: "niedrig" }),
+        warnung("frage-alt", "konsole", { sicher: false }),
     ];
     const liste = aufgaben(berechneStand(eintraege, warnungen, STICHTAG));
 
@@ -281,6 +287,32 @@ test("Aufgaben: Warnungen nach Risiko, dann Rückfragen, dann fällige Prüfunge
         ]
     );
     assert.equal(liste[0].art, "warnung");
+});
+
+test("Aufgaben: pro Eintrag nur eine, die erste in der Reihenfolge", () => {
+    // Chrome hat über die Wochen drei Warnungen und eine Rückfrage gesammelt,
+    // der Router zwei Rückfragen. Reihenfolge wie aus der Datenbank: die neueste zuerst.
+    const stand = berechneStand(
+        [eintrag("chrome", { modell: "Chrome" }), eintrag("router")],
+        [
+            warnung("neu", "chrome"),
+            warnung("frage", "chrome", { sicher: false }),
+            warnung("mitte", "chrome"),
+            warnung("alt", "chrome"),
+            warnung("router-neu", "router", { sicher: false }),
+            warnung("router-alt", "router", { sicher: false }),
+        ],
+        STICHTAG
+    );
+    assert.deepEqual(
+        aufgaben(stand).map((aufgabe) => (aufgabe.art === "faellig" ? aufgabe.eintrag.id : aufgabe.warnung.id)),
+        ["neu", "router-neu"]
+    );
+    assert.equal(lagesatz(stand), "Chrome braucht ein Update.");
+    assert.equal(
+        lagebericht(stand),
+        "0 von 2 Geräten und Programmen sind aktuell. Eine Frage wartet auf dich."
+    );
 });
 
 test("Fällige Prüfung bei einem Eintrag mit Warnung steht nicht doppelt da", () => {

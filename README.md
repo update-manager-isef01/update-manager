@@ -117,7 +117,7 @@ src/app                    Seiten. Jeder Ordner ist eine Adresse. Eine Seite lä
 src/proxy.ts               Läuft vor jedem Seitenaufruf und verlängert die Anmeldung (Next.js 16: proxy statt middleware)
 
 src/lib                    Logik ohne Oberfläche
-  haushalt.ts              Prüft Anmeldung und Haushalt (holeHaushalt) und lädt den Stand (holeStand)
+  haushalt.ts              Prüft Anmeldung und Haushalt (holeHaushalt), lädt den Stand (holeStand) und die Mitglieder
   stand.ts                 Leuchte je Eintrag, Aufgaben und Sätze der Übersicht (ohne Datenbank, mit Tests)
   bsi.ts                   Ruft die Meldungen des BSI ab
   abgleich.ts              Vergleicht Bestand und Meldungen
@@ -216,7 +216,9 @@ angepasst. Solange die Namen und Props der Bausteine gleich bleiben, muss keine 
 
 Mit `npm run dev` und `http://localhost:3000/vorschau` lassen sich alle Seiten ohne Anmeldung ansehen, gefüllt mit den
 Beispieldaten von „Familie Berger“ (Stand 15.11.2026, in `src/app/vorschau/beispiel.ts`). Die Vorschau-Seiten
-benutzen dieselben Ansichten wie die echten Seiten, nur die Daten sind andere.
+benutzen dieselben Ansichten wie die echten Seiten, nur die Daten sind andere. `/vorschau/viele` zeigt die Übersicht
+eines großen Haushalts mit 20 Einträgen; mit `?anzahl=12` lässt sich die Zahl ändern (1 bis 30). Daran sieht man, wie
+die Leiste mit vielen Leuchten aussieht und ob lange Namen am Handy umbrechen.
 
 Auf Vercel gibt es die Vorschau nicht. Vercel setzt die Umgebungsvariable `VERCEL`; dann antworten alle Adressen unter
 `/vorschau` mit „nicht gefunden“ (404). Die Prüfung steht in `src/app/vorschau/nur-lokal.ts` und wird im Layout und in

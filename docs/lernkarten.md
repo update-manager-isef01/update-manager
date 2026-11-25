@@ -137,7 +137,7 @@ Die Server-Funktionen der App laufen in Frankfurt statt in Washington, wo Vercel
 
 ## Schritt: Fehlersuche vor dem ersten Hochladen
 
-**Dateien:** `src/app/aktionen.ts`, `src/app/api/cron/abgleich/route.ts`, `src/lib/abgleich.ts`, `src/lib/status.ts`, `src/lib/mail.ts`, `supabase/migrations/0005_nachbesserungen.sql`
+**Dateien:** `src/app/aktionen.ts`, `src/app/api/cron/abgleich/route.ts`, `src/lib/abgleich.ts`, `src/lib/status.ts`, `src/lib/mail.ts`, `src/components/ui/Haushaltsleiste.tsx`, `src/app/globals.css`, `supabase/migrations/0005_nachbesserungen.sql`
 
 **Erklärung:** Vor dem ersten Hochladen wurde das ganze Programm Bereich für Bereich durchgesehen: Anmeldung, Datenbank, Aktionen, Abgleich, Übersicht, Oberfläche, Sicherheit und Doku. Die meisten Fehler waren keine Abstürze, sondern Stellen, an denen die App etwas Falsches behauptet hat, zum Beispiel „E-Mail oder Passwort stimmt nicht“, obwohl nur das Netz weg war. Jede Korrektur hat einen Test bekommen, wo das ohne Datenbank und Browser geht.
 
@@ -192,5 +192,23 @@ Die Regel „Hersteller passt und erstes Wort des Namens passt“ nahm als erste
 <summary>Antwort</summary>
 
 Beide Felder tippt ein Nutzer frei ein, und die Mail geht auch an andere. Jemand könnte dort einen Link oder einen ganzen Satz hineinschreiben, und die App würde ihn mit ihrer Absender-Adresse verschicken. `mailName()` lässt deshalb nur Buchstaben, Ziffern und wenige Zeichen durch und kürzt auf 60 Zeichen.
+
+</details>
+
+**Frage 7:** Ab 17 Einträgen ließ sich die Übersicht am Handy seitlich schieben. Woran lag das?
+
+<details>
+<summary>Antwort</summary>
+
+Bei so vielen Einträgen sind die Namen unter der Leiste nur noch für Screenreader da (`sr-only`, 1 px breit). Die übernommene Partition Bar gibt denselben Texten aber `w-fit`, und im fertigen CSS steht `.w-fit` hinter `.sr-only`. Die spätere Regel gewinnt: Die unsichtbaren Texte waren so breit wie ihr Inhalt und ragten rechts aus dem Fenster. Mit `sr-only w-px` ersetzt `tailwind-merge` das `w-fit`, und die Texte sind wieder 1 px breit. Merke: Stehen zwei Klassen für dieselbe Eigenschaft am Element, entscheidet die Reihenfolge im CSS, nicht die im `className`.
+
+</details>
+
+**Frage 8:** Was bewirkt `overflow-wrap: break-word` am `body`, und warum nicht `anywhere`?
+
+<details>
+<summary>Antwort</summary>
+
+Ein Wort, das allein nicht in die Zeile passt, bricht um, statt über den Rand zu laufen, zum Beispiel „Überwachungskamera“ in der großen Überschrift am Handy. Mit `anywhere` dürfte der Browser beim Verteilen des Platzes jedes Wort als beliebig teilbar ansehen. Im Typenschild wären dann kurze Wörter wie „Hersteller“ mitten im Wort umbrochen worden, sobald der Wert daneben lang ist. `break-word` greift erst, wenn es wirklich nicht anders geht.
 
 </details>

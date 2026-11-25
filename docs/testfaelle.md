@@ -81,12 +81,13 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M4 | Mit falschem Passwort anmelden | Meldung „E-Mail oder Passwort stimmt nicht.“ | |
 | M5 | Haushalt mit Namen anlegen | Weiterleitung auf die Übersicht | |
 | M6 | Seite „Haushalt“ öffnen | Name, Einladungscode und man selbst als Verwalter | |
-| M7 | Zweites Konto: mit dem Code beitreten, einmal ohne und einmal mit den Leerzeichen, wie er angezeigt wird | Zweites Konto steht in der Mitgliederliste | |
+| M7 | Zweites Konto: mit dem Code beitreten, einmal ohne Leerzeichen, einmal mit den Leerzeichen, wie er angezeigt wird, und einmal von der Seite „Haushalt“ kopiert und eingefügt | Zweites Konto steht in der Mitgliederliste | |
 | M8 | Mit falschem Code beitreten | Meldung „Diesen Code gibt es nicht.“ | |
 | M9 | Drittes Konto mit eigenem Haushalt: Sieht es Daten des ersten Haushalts? | Nein, weder Mitglieder noch Geräte | |
 | M10 | Abmelden, danach im Browser „Zurück“ drücken | Weiterleitung auf die Anmeldeseite; `/dashboard` ist nicht mehr erreichbar, auch „Zurück“ zeigt keine Daten des Haushalts | |
 | M29 | Angemeldet die Startseite `/` aufrufen | Weiterleitung auf die Übersicht statt Anmeldeformular | |
 | M30 | Eine Adresse aufrufen, die es nicht gibt, z. B. `/abc` | Seite „Diese Seite gibt es nicht.“ mit Knopf „Zur Übersicht“ | |
+| M33 | Auf „Haushalt“ den eigenen Namen ändern und „Namen speichern“ drücken | Oben steht der Hinweis „Gespeichert.“, der neue Name steht in der Mitgliederliste. Ein Name nur aus Leerzeichen wird vom Browser abgelehnt | |
 
 ### Bestand und Aktualisierung
 
@@ -97,10 +98,11 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M13 | Programm eintragen (Browser, Mozilla, Firefox) | Steht in der Liste unter „Programme und Apps“ | |
 | M14 | Beim Feld „Art“ tippen | Vorschläge erscheinen | |
 | M15 | Eintrag öffnen, „Ich habe geprüft“ ohne neue Version | Prüfdatum ist heute, Verlauf: „Geprüft, alles aktuell“ | |
-| M16 | „Ich habe geprüft“ mit neuer Version | Version ist geändert, Verlauf zeigt „Update eingespielt“ und alt → neu | |
+| M16 | „Ich habe geprüft“ mit neuer Version | Version ist geändert, Verlauf zeigt „Update eingespielt“ und alt → neu. Gab es zu dem Eintrag eine Warnung, ist sie damit erledigt (Leuchte nicht mehr rot) | |
 | M17 | Angaben ändern und speichern | Änderung steht in der Liste | |
 | M18 | Eintrag löschen: erst ohne Häkchen auf „Endgültig löschen“, dann mit Häkchen | Ohne Häkchen passiert nichts; mit Häkchen ist der Eintrag aus der Liste verschwunden | |
 | M31 | Beim Eintragen im Feld „Hersteller“ nur Leerzeichen eingeben und speichern | Der Browser meldet „Bitte trag hier etwas ein.“, die anderen Eingaben bleiben stehen | |
+| M34 | Zwei Einträge in zwei Tabs des Browsers öffnen | Jeder Tab zeigt Hersteller und Name des Eintrags im Titel, z. B. „AVM FRITZ!Box 7590 – Update-Manager“ | |
 
 ### Warnungen und Erinnerungen
 
@@ -112,8 +114,9 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M22 | Rückfrage mit „Ja“ beantworten | Der Eintrag steht jetzt als Warnung (rote Leuchte) mit Schritten unter „Als Nächstes“ oder „Weitere Aufgaben“ | |
 | M23 | Bei einer Warnung „Update ist eingespielt“ | Alle offenen Warnungen und Rückfragen zu diesem Eintrag verschwinden; die Leuchte des Eintrags und die der Wortmarke ändern sich; der Hinweis „Abgleich fertig …“ steht nicht mehr da | |
 | M24 | Neuer Eintrag ohne Prüfdatum | Leuchte in der Haushaltsleiste gelb schraffiert mit „fällig“; Eintrag steht als Aufgabe auf der Übersicht | |
-| M25 | Leuchten bei: alles aktuell / Prüfung fällig / Warnung offen (F7) | Jeder Eintrag als Leuchte in der Haushaltsleiste: grün mit Haken / gelb schraffiert / rot mit „!“. Mit offenen Aufgaben stimmt der Satz „x von y … sind aktuell.“; ist alles aktuell, steht dort „Alle y Geräte und Programme sind auf dem neuesten Stand.“ Die Wortmarke zeigt die dringendste Leuchte | |
+| M25 | Leuchten bei: alles aktuell / Prüfung fällig / Warnung offen (F7) | Jeder Eintrag als Leuchte in der Haushaltsleiste: grün mit Haken / gelb schraffiert / rot mit „!“. Mit offenen Aufgaben stimmt der Satz „x von y … sind aktuell.“; ist alles aktuell, steht dort (ab zwei Einträgen) „Alle y Geräte und Programme sind auf dem neuesten Stand.“ Die Wortmarke zeigt die dringendste Leuchte | |
 | M32 | In „Geräte und Programme“ einen Eintrag mit Warnung anklicken | Die Seite des Eintrags öffnet sich, oben der Hinweis „Für dieses … gibt es eine Warnung.“ mit Link „Zur Übersicht“; Ändern und Löschen sind möglich | |
+| M35 | Am Handy (oder mit schmalem Fenster, 320 bis 375 px) die Vorschau `/vorschau/viele` und dort den Eintrag „Überwachungskamera“ öffnen | Die Seite lässt sich nicht seitlich schieben. Das lange Wort bricht um, nichts ist abgeschnitten. Die Leiste zeigt 20 Leuchten ohne Namen | |
 
 ### Täglicher Abruf und E-Mail (erst nach dem Deployment)
 

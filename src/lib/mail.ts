@@ -1,4 +1,6 @@
-// Verschickt eine E-Mail über den Dienst Resend.
+const RESEND = "https://api.resend.com/emails";
+
+// Verschickt eine E-Mail über den Dienst Resend. Gibt zurück, ob Resend sie angenommen hat.
 // Ohne RESEND_API_KEY wird nichts verschickt, die App läuft trotzdem weiter.
 export async function sendeMail(an: string, betreff: string, text: string) {
     const schluessel = process.env.RESEND_API_KEY;
@@ -9,19 +11,41 @@ export async function sendeMail(an: string, betreff: string, text: string) {
         return false;
     }
 
-    const antwort = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${schluessel}`,
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-            from: absender,
-            to: an,
-            subject: betreff,
-            text: text,
-        }),
-    });
+    // Jeder Versuch bekommt seine eigene Stoppuhr: Nach 10 Sekunden ohne Antwort ist Schluss.
+    function schicke() {
+        return fetch(RESEND, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${schluessel}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                from: absender,
+                to: an,
+                subject: betreff,
+                text: text,
+            }),
+            signal: AbortSignal.timeout(10000),
+        });
+    }
 
-    return antwort.ok;
+    try {
+        let antwort = await schicke();
+
+        // Resend nimmt nur wenige Mails pro Sekunde an und antwortet sonst mit 429 („zu viele Anfragen“).
+        // Dann kurz warten und es genau ein zweites Mal versuchen.
+        if (antwort.status === 429) {
+            await new Promise((weiter) => setTimeout(weiter, 1100));
+            antwort = await schicke();
+        }
+
+        if (!antwort.ok) {
+            console.error("E-Mail nicht verschickt. Resend antwortet mit", antwort.status);
+        }
+        return antwort.ok;
+    } catch {
+        // Resend ist nicht erreichbar oder antwortet nicht rechtzeitig.
+        console.error("E-Mail nicht verschickt. Resend ist nicht erreichbar.");
+        return false;
+    }
 }

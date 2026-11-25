@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { istSeiteDesBsi, ladeMeldungen } from "@/lib/bsi";
+import { ladeMeldungen } from "@/lib/bsi";
 import { gleicheAb } from "@/lib/abgleich-ausfuehren";
-import { mailName, sendeMail } from "@/lib/mail";
-import { erklaerung } from "@/lib/anleitungen";
+import { sendeMail } from "@/lib/mail";
+import { erinnerungsMail, warnMail } from "@/lib/mailinhalte";
+import type { MailInhalt } from "@/lib/mailvorlage";
 import { heute, istFaellig, tageSeit } from "@/lib/status";
 import type { Eintrag, Meldung } from "@/lib/typen";
 
@@ -118,7 +119,7 @@ async function bearbeiteHaushalt(
 
     // Schickt eine Mail an die zuständige Person, sonst an alle im Haushalt.
     // Gibt zurück, ob mindestens eine Mail angenommen wurde.
-    async function benachrichtige(eintrag: Eintrag, betreff: string, text: string) {
+    async function benachrichtige(eintrag: Eintrag, inhalt: MailInhalt) {
         const zustaendig = eintrag.zustaendig ? mailVon.get(eintrag.zustaendig) : undefined;
         const empfaenger = zustaendig ? [zustaendig] : [...mailVon.values()];
 
@@ -128,7 +129,7 @@ async function bearbeiteHaushalt(
                 break;
             }
             mails = mails + 1;
-            if (await sendeMail(an, betreff, text)) {
+            if (await sendeMail(an, inhalt)) {
                 verschickt = true;
             }
         }
@@ -175,18 +176,7 @@ async function bearbeiteHaushalt(
         // Pro Eintrag nur eine Mail (zur neuesten Meldung), auch wenn sich mehrere angesammelt haben.
         let verschickt = gemeldet.has(eintrag.id);
         if (!verschickt) {
-            const name = mailName(eintrag);
-            const schritte = adresse
-                ? `So geht es: ${adresse}/dashboard`
-                : "Die Schritte stehen in der App auf der Übersicht.";
-            // Der Link kommt aus der Datenbank. In die Mail kommt er nur, wenn er wirklich zum BSI führt.
-            const quelle = istSeiteDesBsi(warnung.link) ? `\n\nMeldung des BSI: ${warnung.link}` : "";
-
-            verschickt = await benachrichtige(
-                eintrag,
-                `Wichtiges Update für ${name}`,
-                `${erklaerung(eintrag, name)}\n\n${schritte}${quelle}`
-            );
+            verschickt = await benachrichtige(eintrag, warnMail(eintrag, adresse, warnung.link));
         }
 
         // Nur wenn wirklich eine Mail rausging, gilt die Warnung als gemeldet.
@@ -204,15 +194,7 @@ async function bearbeiteHaushalt(
             continue;
         }
 
-        const name = mailName(eintrag);
-        const abhaken = adresse
-            ? `Danach kannst du die Prüfung hier abhaken: ${adresse}/bestand/${eintrag.id}`
-            : "Danach kannst du die Prüfung in der App abhaken.";
-        const verschickt = await benachrichtige(
-            eintrag,
-            `Bitte prüfen: ${name}`,
-            `Schau bitte nach, ob ${name} auf dem neuesten Stand ist.\n\n${abhaken}`
-        );
+        const verschickt = await benachrichtige(eintrag, erinnerungsMail(eintrag, adresse));
 
         // Nur wenn wirklich eine Mail rausging, gilt die Erinnerung als erledigt.
         // Sonst versucht es der Abruf am nächsten Tag noch einmal.

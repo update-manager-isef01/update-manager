@@ -1,3 +1,5 @@
+import { mailHtml, mailText, type MailInhalt } from "./mailvorlage.ts";
+
 const RESEND = "https://api.resend.com/emails";
 
 // Der Name eines Eintrags für eine E-Mail, z. B. „AVM FRITZ!Box 7590“.
@@ -13,11 +15,13 @@ export function mailName(eintrag: { hersteller: string; modell: string }) {
         .slice(0, 60);
 }
 
-// Verschickt eine E-Mail über den Dienst Resend. Gibt zurück, ob Resend sie angenommen hat.
+// Verschickt eine E-Mail über den Dienst Resend, als HTML und zusätzlich als reiner Text.
+// Gibt zurück, ob Resend sie angenommen hat.
 // Ohne RESEND_API_KEY wird nichts verschickt, die App läuft trotzdem weiter.
-export async function sendeMail(an: string, betreff: string, text: string) {
+export async function sendeMail(an: string, inhalt: MailInhalt) {
     const schluessel = process.env.RESEND_API_KEY;
     const absender = process.env.MAIL_ABSENDER;
+    const betreff = inhalt.betreff;
 
     if (!schluessel || !absender) {
         console.log("E-Mail nicht verschickt (kein Maildienst eingerichtet):", betreff);
@@ -36,7 +40,8 @@ export async function sendeMail(an: string, betreff: string, text: string) {
                 from: absender,
                 to: an,
                 subject: betreff,
-                text: text,
+                html: mailHtml(inhalt),
+                text: mailText(inhalt),
             }),
             signal: AbortSignal.timeout(10000),
         });

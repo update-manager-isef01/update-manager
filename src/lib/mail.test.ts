@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mailName } from "./mail.ts";
+import { mailHtml } from "./mailvorlage.ts";
 
 test("Name für E-Mails: normale Namen bleiben, wie sie sind", () => {
     assert.equal(mailName({ hersteller: "AVM", modell: "FRITZ!Box 7590" }), "AVM FRITZ!Box 7590");
@@ -22,4 +23,22 @@ test("Name für E-Mails: kein Link, kein Zeilenumbruch, kein langer Text", () =>
 
     // Ein Zeilenumbruch im Betreff könnte der Mail fremde Kopfzeilen unterschieben.
     assert.equal(mailName({ hersteller: "A\nB", modell: "C\r\nD" }), "A B C D");
+});
+
+test("Vorlage: Text wird maskiert, Links nur mit https", () => {
+    const html = mailHtml({
+        art: "warnung",
+        betreff: "Test",
+        vorschau: "Test",
+        titel: "<script>alert(1)</script> braucht ein Update.",
+        text: "A & B",
+        knopf: { text: "Zur Übersicht", adresse: "javascript:alert(1)" },
+        quelle: "http://example.org",
+    });
+    assert.equal(html.includes("<script>"), false);
+    assert.equal(html.includes("&lt;script&gt;"), true);
+    assert.equal(html.includes("A &amp; B"), true);
+    // Ein Link ohne https kommt gar nicht in die Mail.
+    assert.equal(html.includes("javascript:"), false);
+    assert.equal(html.includes("http://example.org"), false);
 });

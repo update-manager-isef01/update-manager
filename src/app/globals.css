@@ -1,26 +1,279 @@
 @import "tailwindcss";
 
+/*
+    DESIGN „Klartext mit Kontrollleuchten“. Alle Farben, Größen und die Leuchte stehen hier.
+    Regel: Farbe zeigt immer einen Zustand (gut, fällig, frage, warnung). Bedienung ist Tinte.
+    Die unveränderten 21st.dev-Kopien lesen ihre Farben aus den shadcn-Namen unten.
+    Achtung: text-xs/sm/base sind bewusst größer als in der Tailwind-Doku (16/17/19 px statt 12/14/16 px),
+    damit auch die Kopien nie unter 16 px fallen.
+*/
+
+/*
+    Nur hell: Einige 21st.dev-Kopien bringen dark:-Klassen mit. Hier hängt dark: an einer Klasse
+    .dark, die es in der App nie gibt. So greifen diese Klassen nie, auch nicht im Dunkelmodus des Geräts.
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+    Niedriges Fenster: höchstens 512 px hoch, z. B. ein Handy quer oder eine starke Vergrößerung
+    (400 % Zoom). Dann kleben Kopf- und Tab-Leiste nicht (niedrig:static in Seite.tsx und
+    Navigation.tsx), sonst bliebe für den Inhalt kaum Platz.
+*/
+@custom-variant niedrig (@media (max-height: 32rem));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    color-scheme: light;
+
+    /* Grund, Platte, Tinte */
+    --grund: #f3f2ee;        /* Seitenhintergrund */
+    --weiss: #ffffff;        /* Platten, Felder, Kopf- und Tab-Leiste */
+    --flaeche: #eae8e2;      /* Hover, gewählte Karte, aktiver Tab, Initialen */
+    --tinte: #18191c;        /* Text, Hauptknopf, Kopflinien, Fokus */
+    --tinte-2: #4a4c51;      /* zweite Textebene */
+    --tinte-3: #62646a;      /* dritte Ebene, Kleingedrucktes, Pfeile */
+    --tinte-hover: #2f3136;  /* Hover Hauptknopf */
+    --linie: #dcdad3;        /* Haarlinien, nur Schmuck */
+    --rahmen: #84868b;       /* Rahmen von Feldern und Karten, Schalter aus (>= 3:1) */
+
+    /* Zustandsfarben: nur Leuchten, Statuswörter, Plattenbalken, Rückfrage-Fläche */
+    --gut: #2c7a45;
+    --faellig: #8a5300;        /* Text */
+    --faellig-marke: #b5730c;  /* Schraffur und Rand */
+    --warnung: #b3261e;
+    --warnung-hell: #fbe7e4;   /* nur Fehler-Hinweis */
+    --frage: #3949a8;
+    --frage-hell: #e8eaf7;     /* nur Rückfrage-Fläche */
+
+    /* shadcn-Namen für die 21st.dev-Kopien */
+    --background: var(--grund);
+    --foreground: var(--tinte);
+    --card: var(--weiss);
+    --card-foreground: var(--tinte);
+    --popover: var(--weiss);
+    --popover-foreground: var(--tinte);
+    --muted: var(--flaeche);
+    --muted-foreground: var(--tinte-2);
+    --border: var(--linie);
+    --input: var(--rahmen);
+    --ring: var(--tinte);
+    --primary: var(--tinte);
+    --primary-foreground: #ffffff;
+    --secondary: var(--flaeche);
+    --secondary-foreground: var(--tinte);
+    --accent: var(--flaeche);
+    --accent-foreground: var(--tinte);
+    --destructive: var(--warnung);
+    --destructive-foreground: #ffffff;
+
+    /* Zeichen in den Leuchten (Masken, Dateien in public/leuchte) */
+    --glyph-haken: url("/leuchte/haken.svg");
+    --glyph-ausruf: url("/leuchte/ausruf.svg");
+    --glyph-frage: url("/leuchte/frage.svg");
+    --glyph-info: url("/leuchte/info.svg");
 }
 
+/* Farben und Schriften als Tailwind-Klassen (bg-tinte, text-gut, font-display, ...) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-grund: var(--grund);
+    --color-weiss: var(--weiss);
+    --color-flaeche: var(--flaeche);
+    --color-tinte: var(--tinte);
+    --color-tinte-2: var(--tinte-2);
+    --color-tinte-3: var(--tinte-3);
+    --color-tinte-hover: var(--tinte-hover);
+    --color-linie: var(--linie);
+    --color-rahmen: var(--rahmen);
+    --color-gut: var(--gut);
+    --color-faellig: var(--faellig);
+    --color-faellig-marke: var(--faellig-marke);
+    --color-warnung: var(--warnung);
+    --color-warnung-hell: var(--warnung-hell);
+    --color-frage: var(--frage);
+    --color-frage-hell: var(--frage-hell);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --font-sans: var(--font-atkinson), "Segoe UI", Arial, sans-serif;
+    --font-display: var(--font-barlow), "Arial Narrow", Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Größen unter Standardnamen. Nichts unter 16 px. */
+@theme {
+    --text-xs: 1rem;          --text-xs--line-height: 1.5;      /* 16 px: Hinweise, Kleingedrucktes, Tab-Labels */
+    --text-sm: 1.0625rem;     --text-sm--line-height: 1.5;      /* 17 px: Labels, Status, Sätze in Zeilen */
+    --text-base: 1.1875rem;   --text-base--line-height: 1.55;   /* 19 px: Fließtext, Knöpfe, Felder */
+    --text-lg: 1.375rem;      --text-lg--line-height: 1.45;     /* 22 px: Lagebericht, Untertitel ab lg */
+    --text-xl: 1.5rem;        --text-xl--line-height: 1.2;      /* 24 px: Zeilentitel (Display) */
+    --text-2xl: 1.75rem;      --text-2xl--line-height: 1.12;    /* 28 px: H2 mobil, Plattentitel */
+    --text-3xl: 2rem;         --text-3xl--line-height: 1.08;    /* 32 px: H2 ab lg */
+    --text-4xl: 2.5rem;       --text-4xl--line-height: 1.04;    /* 40 px: H1 Unterseiten mobil */
+    --text-5xl: 3.25rem;      --text-5xl--line-height: 1.02;    /* 52 px: H1 Unterseiten ab lg */
+    --text-6xl: 4rem;         --text-6xl--line-height: 1;       /* 64 px: Lagesatz ab lg */
+    --text-7xl: 4.75rem;      --text-7xl--line-height: 0.98;    /* 76 px: Startseite ab lg */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --ease-ruhig: cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-einblenden: einblenden 200ms var(--ease-ruhig) both;
+    --animate-fuellen: fuellen 480ms var(--ease-ruhig) both;
+    @keyframes einblenden { from { opacity: 0; transform: translateY(-4px); } }
+    @keyframes fuellen { from { transform: scaleX(0); } }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+    * { border-color: var(--linie); }
+
+    /*
+        scrollbar-gutter: Der Platz für die Scrollleiste bleibt immer frei. So steht die Kopfleiste auf
+        kurzen und langen Seiten an derselben Stelle und springt beim Seitenwechsel nicht (Windows).
+        scroll-padding: Springt der Fokus mit der Tab-Taste weiter, hält der Browser Abstand zu den
+        klebenden Leisten. So verdecken sie nie das Element mit dem Fokus (WCAG 2.4.11).
+        Handy und Tablet: Kopfleiste 65 px und Tab-Leiste 69 px, dazu 6 px Fokusrahmen und etwas Luft.
+    */
+    html {
+        -webkit-text-size-adjust: 100%;
+        scrollbar-gutter: stable;
+        scroll-padding-top: 4.75rem;
+        scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    /* Ab 1024 px: Kopfleiste 73 px, keine Tab-Leiste. */
+    @media (width >= 64rem) {
+        html {
+            scroll-padding-top: 5.25rem;
+            scroll-padding-bottom: 1rem;
+        }
+    }
+
+    /* Niedriges Fenster: Die Leisten kleben dann nicht (siehe niedrig oben), wenig Abstand reicht. */
+    @media (max-height: 32rem) {
+        html { scroll-padding-block: 0.5rem; }
+    }
+
+    body {
+        background: var(--grund);
+        color: var(--tinte);
+        font-family: var(--font-sans);
+        font-size: var(--text-base);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3 { text-wrap: balance; }
+    p, li, dd { text-wrap: pretty; }
+    button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--tinte); outline-offset: 3px; }
+    ::selection { background: var(--flaeche); color: var(--tinte); }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* Behälter: max. 1280 px, Rand 16 / 24 / 40 px */
+@utility rand {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    @variant sm { padding-inline: 1.5rem; }
+    @variant lg { padding-inline: 2.5rem; }
+}
+
+/* Ziffern ohne durchgestrichene Null: Datum, Version, Anzahl, Kennungen */
+@utility zahl {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.05em;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: 0.01em;
+
+    /* In fetter Schrift (strong, font-bold, font-semibold) sind auch die Ziffern kräftig,
+       z. B. „1 neue Warnung.“ oder die Version im Typenschild. 600 ist der stärkste geladene Schnitt. */
+    :where(strong, b, .font-bold, .font-semibold) > & {
+        font-weight: 600;
+    }
+}
+
+/* DIE LEUCHTE: ein Baustein, vier Zustände, drei Größen (Wortmarke, Status, Segment).
+   Größe und Radius kommen immer aus Wrapper-Klassen (size-*, h-*, rounded-*), nie von hier. */
+@utility leuchte {
+    position: relative;
+    box-shadow: inset 0 0 0 2px var(--leuchte-rand, transparent);
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: var(--glyph, 0.875rem);
+        height: var(--glyph, 0.875rem);
+        background-color: var(--leuchte-zeichen, transparent);
+        -webkit-mask: var(--leuchte-glyph, none) center / contain no-repeat;
+        mask: var(--leuchte-glyph, none) center / contain no-repeat;
+    }
+}
+@utility leuchte-gut { background-color: var(--gut); --leuchte-zeichen: #fff; --leuchte-glyph: var(--glyph-haken); }
+@utility leuchte-warnung { background-color: var(--warnung); --leuchte-zeichen: #fff; --leuchte-glyph: var(--glyph-ausruf); }
+@utility leuchte-faellig {
+    background-color: #fff;
+    background-image: repeating-linear-gradient(
+        135deg,
+        var(--faellig-marke) 0 var(--streifen, 3px),
+        transparent var(--streifen, 3px) calc(2 * var(--streifen, 3px))
+    );
+    --leuchte-rand: var(--faellig-marke);
+}
+@utility leuchte-frage {
+    background-color: #fff;
+    --leuchte-rand: var(--frage);
+    --leuchte-zeichen: var(--frage);
+    --leuchte-glyph: var(--glyph-frage);
+}
+@utility leuchte-info {
+    background-color: #fff;
+    --leuchte-rand: var(--tinte);
+    --leuchte-zeichen: var(--tinte);
+    --leuchte-glyph: var(--glyph-info);
+}
+@utility leuchte-aus { background-color: transparent; outline: 2px dashed var(--rahmen); outline-offset: -2px; }
+
+/* Piktogramme: 1,5-px-Tintenlinie in jeder Größe, Lampe über --lampe / --lampe-rand */
+@utility piktogramm {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--strich, 1.5);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+    & * { vector-effect: non-scaling-stroke; }
+}
+
+/* Nieten des Typenschilds */
+@utility niete {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--grund);
+    box-shadow: inset 0 0 0 1px var(--rahmen);
 }

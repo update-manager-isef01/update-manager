@@ -1,0 +1,2 @@
+<!-- Maske für die Leuchte „Info“: kleines i. Schwarz = sichtbar, die Farbe kommt aus globals.css. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="5.3" r="2.1"/><path d="M12 10.5v9" stroke="#000" stroke-width="3.4" stroke-linecap="round"/></svg>

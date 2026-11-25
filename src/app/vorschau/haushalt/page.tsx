@@ -1,5 +1,5 @@
 // Vorschau der Seite „Haushalt“ (Familie Berger: Anna, Jonas und Helga, Code K7Q2M9XA). Angemeldet ist Anna.
-// Achtung: Das Formular „Dein Name im Haushalt“ ist echt. Wer angemeldet ist und speichert, ändert seinen Namen.
+// Das Formular „Dein Name im Haushalt“ wird in der Vorschau nicht abgeschickt (siehe VorschauRahmen.tsx).
 import type { Metadata } from "next";
 import { einladungscode, haushaltName, ichId, kopfOffen, mitglieder } from "@/app/vorschau/beispiel";
 import { nurLokal } from "@/app/vorschau/nur-lokal";

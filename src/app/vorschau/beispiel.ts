@@ -125,28 +125,32 @@ const eintraege: Eintrag[] = [fritzbox, drucker, windows, firefox, handy, fernse
 // Offene Warnungen, die neueste zuerst (wie in holeStand())
 // ---------------------------------------------------------------------------
 
-// Sicherer Treffer: eine Warnung.
+// Die Warnungen sehen aus wie im Bürger-CERT-Feed des BSI: Kennung „WID-TW-…“, Titel ohne Marken
+// und kein Risiko (der Feed nennt keins).
+
+// Sicherer Treffer: eine Warnung. Diese Meldung gibt es wirklich (Feed vom 25.11.2026).
 const warnungFirefox: Warnung = {
     id: "w-firefox",
     household_id: "h-berger",
     eintrag_id: "e-firefox",
-    meldung_id: "WID-SEC-2026-4515",
-    titel: "[UPDATE] [hoch] Mozilla Firefox und Thunderbird: Mehrere Schwachstellen",
-    link: "https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4515",
-    risiko: "hoch",
+    meldung_id: "WID-TW-2026-0380",
+    titel: "Mozilla Firefox, Firefox ESR und Thunderbird: Mehrere Schwachstellen",
+    link: "https://wid.cert-bund.de/portal/wid/buergercert/details?uuid=45337592-a9cc-4622-9824-2b8d981c0b60",
+    risiko: "",
     sicher: true,
     status: "offen",
 };
 
-// Unsicherer Treffer: eine Rückfrage.
+// Unsicherer Treffer: eine Rückfrage. Das Modell „Smart TV“ steht im Titel, der Hersteller nicht.
+// Diese Meldung ist erfunden, der Link führt deshalb nur zur Übersicht des BSI.
 const rueckfrageFernseher: Warnung = {
     id: "w-fernseher",
     household_id: "h-berger",
     eintrag_id: "e-fernseher",
-    meldung_id: "WID-SEC-2026-4467",
-    titel: "[NEU] [mittel] Samsung SmartThings: Schwachstelle ermöglicht Codeausführung",
-    link: "https://wid.cert-bund.de/portal/wid/securityadvisory?name=WID-SEC-2026-4467",
-    risiko: "mittel",
+    meldung_id: "WID-TW-2026-0352",
+    titel: "Smart TV verschiedener Hersteller: Schwachstelle ermöglicht Codeausführung",
+    link: "https://wid.cert-bund.de/portal/wid/buergercert/details",
+    risiko: "",
     sicher: false,
     status: "offen",
 };

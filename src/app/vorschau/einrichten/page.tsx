@@ -1,5 +1,5 @@
 // Vorschau der Seite „Haushalt einrichten“: zeigt die echte Komponente, ohne die Anmeldung zu prüfen.
-// Achtung: Die Formulare sind echt. Ohne Anmeldung zeigt Absenden die Fehlermeldung (so lässt sie sich prüfen).
+// Die Formulare werden in der Vorschau nicht abgeschickt (siehe VorschauRahmen.tsx).
 import type { Metadata } from "next";
 import { nurLokal } from "@/app/vorschau/nur-lokal";
 import HaushaltEinrichten from "@/components/HaushaltEinrichten";

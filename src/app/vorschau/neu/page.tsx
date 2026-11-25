@@ -1,5 +1,5 @@
 // Vorschau „Neu eintragen“ (Entwurf #neu) mit den Mitgliedern von „Familie Berger“.
-// Achtung: Das Formular ist echt. Wer angemeldet ist und speichert, legt einen echten Eintrag an.
+// Das Formular wird in der Vorschau nicht abgeschickt (siehe VorschauRahmen.tsx).
 import type { Metadata } from "next";
 import { ichId, kopfOffen, mitglieder } from "@/app/vorschau/beispiel";
 import { nurLokal } from "@/app/vorschau/nur-lokal";

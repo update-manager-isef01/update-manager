@@ -14,6 +14,8 @@ Next.js 16 (App Router, TypeScript), Tailwind CSS, Supabase (Anmeldung und Postg
 
 ## Einrichten
 
+Voraussetzung ist Node.js 22.18 oder neuer (entwickelt mit Node 24). Mit älteren Versionen starten die Tests nicht.
+
 1. Pakete installieren:
 
    ```bash
@@ -22,9 +24,9 @@ Next.js 16 (App Router, TypeScript), Tailwind CSS, Supabase (Anmeldung und Postg
 
 2. `.env.example` nach `.env.local` kopieren und die Werte eintragen. Für den Start reichen die ersten zwei (Supabase-Adresse und Publishable Key).
 
-3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0004`.
+3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0005`.
 
-4. In Supabase unter „Authentication → Sign In / Providers → Email“ die Option „Confirm email“ ausschalten (Vereinfachung für den Prototyp).
+4. E-Mail-Bestätigung: Für den ersten Start ohne eigenen Mailversand in Supabase unter „Authentication → Sign In / Providers → Email“ die Option „Confirm email“ ausschalten. Sobald der Mailversand über Resend eingerichtet ist (siehe unten), die Option wieder einschalten. Die App kommt mit beiden Einstellungen zurecht: Mit Bestätigung zeigt sie nach der Registrierung den Hinweis, dass eine E-Mail unterwegs ist.
 
 5. Starten:
 
@@ -55,7 +57,8 @@ Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
 1. Das GitHub-Repository in Vercel importieren („Add New… → Project“). Framework: Next.js, sonst nichts ändern.
 2. Vor dem ersten Deploy unter „Environment Variables“ alle Namen aus `.env.example` mit Werten anlegen.
    `SUPABASE_SECRET_KEY`, `CRON_SECRET` und `RESEND_API_KEY` sind geheim und stehen nur dort, nie im Code.
-   `APP_ADRESSE` ist die Adresse, die Vercel vergibt (zum Beispiel `https://update-manager.vercel.app`).
+   `APP_ADRESSE` ist die Adresse der App für die Links in den E-Mails (zum Beispiel
+   `https://update-manager.vercel.app`). Auf Vercel darf sie fehlen, dann nimmt die App die Adresse des Projekts.
    Nach jeder Änderung an den Variablen einmal neu deployen („Redeploy“), sonst gelten die alten Werte weiter.
 3. Die Funktionen laufen in Frankfurt (`"regions": ["fra1"]` in `vercel.json`), passend zur Supabase-Region.
 4. In Supabase unter „Authentication → URL Configuration“ die Vercel-Adresse als Site URL eintragen und bei
@@ -65,14 +68,16 @@ Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
 
 ## E-Mails über Resend
 
-Die App verschickt zwei Arten von E-Mails, beide über den Dienst Resend:
+E-Mails kommen von zwei Stellen, beide über den Dienst Resend:
 
-- **Warnungen und Erinnerungen** aus dem täglichen Abgleich: über die Resend-API (`RESEND_API_KEY`, `MAIL_ABSENDER`,
-  Code in `src/lib/mail.ts`).
-- **Mails von Supabase selbst**, zum Beispiel „Passwort vergessen“: Der eingebaute Versand von Supabase schickt nur
-  wenige Mails pro Stunde und nur an Adressen aus dem eigenen Supabase-Team. Deshalb in Supabase unter
-  „Authentication → SMTP Settings“ Resend eintragen: Host `smtp.resend.com`, Port `465`, Benutzer `resend`,
-  Passwort = API-Key.
+- **Warnungen und Erinnerungen** verschickt die App selbst im täglichen Abruf, über die Resend-API (`RESEND_API_KEY`,
+  `MAIL_ABSENDER`, Code in `src/lib/mail.ts`). Zu jeder Warnung geht genau eine Mail raus, auch wenn sie über den
+  Knopf „Abgleich jetzt starten“ gefunden wurde; scheitert der Versand, versucht es der Abruf am nächsten Tag wieder.
+  Pro Haushalt und Tag sind es höchstens 20 Mails.
+- **Die Bestätigungsmail nach der Registrierung** verschickt Supabase, sobald „Confirm email“ eingeschaltet ist. Der
+  eingebaute Versand von Supabase schickt nur wenige Mails pro Stunde und nur an Adressen aus dem eigenen
+  Supabase-Team. Deshalb in Supabase unter „Authentication → SMTP Settings“ Resend eintragen: Host `smtp.resend.com`,
+  Port `465`, Benutzer `resend`, Passwort = API-Key.
 
 Resend verschickt nur von einer eigenen, bestätigten Domain. Dafür bei Resend unter „Domains“ eine Subdomain anlegen
 (zum Beispiel `mail.eure-domain.de`, Region Irland) und die angezeigten DNS-Einträge beim Anbieter der Domain
@@ -104,7 +109,12 @@ src/app                    Seiten. Jeder Ordner ist eine Adresse. Eine Seite lä
   aktionen.ts              Alles, was Formulare und Knöpfe auslösen
   api/cron/abgleich/       Täglicher Abruf (BSI-Abgleich und E-Mails)
   layout.tsx               Rahmen jeder Seite: Sprache, Schriften
+  not-found.tsx            Seite „nicht gefunden“ (404) auf Deutsch
+  error.tsx                Fehlerseite auf Deutsch mit „Noch einmal versuchen“
+  icon.svg                 Symbol im Browser-Tab (die grüne Leuchte)
   globals.css              Das ganze Design: Farben, Größen, die Leuchte
+
+src/proxy.ts               Läuft vor jedem Seitenaufruf und verlängert die Anmeldung (Next.js 16: proxy statt middleware)
 
 src/lib                    Logik ohne Oberfläche
   haushalt.ts              Prüft Anmeldung und Haushalt (holeHaushalt) und lädt den Stand (holeStand)
@@ -117,6 +127,7 @@ src/lib                    Logik ohne Oberfläche
   meldungen.ts             Texte für die Rückmeldung nach einer Aktion
   typen.ts                 Formen der Daten aus der Datenbank und die vier Zustände der Leuchte
   mail.ts                  E-Mail-Versand
+  utils.ts                 cn(): setzt Klassennamen zusammen (gehört zu den 21st.dev-Komponenten)
   supabase/                Verbindungen zur Datenbank (Browser, Server, Admin)
   *.test.ts                Automatische Tests (npm test)
 
@@ -125,7 +136,7 @@ src/components             Formulare mit eigener Logik: Anmelden, Konto anlegen,
 src/components/ansichten   Eine Ansicht je Seite: bekommt alle Daten von außen und zeigt sie an
 src/components/ui          Das Design: Bausteine und die Komponenten von 21st.dev
 supabase/migrations        Die Datenbank als SQL, durchnummeriert
-docs                       Projekttagebuch, Fehlerprotokoll, Lernkarten, Testfälle
+docs                       Testfälle, Lernkarten, Fehlerprotokoll
 ```
 
 ## Design austauschen
@@ -211,18 +222,25 @@ Auf Vercel gibt es die Vorschau nicht. Vercel setzt die Umgebungsvariable `VERCE
 `/vorschau` mit „nicht gefunden“ (404). Die Prüfung steht in `src/app/vorschau/nur-lokal.ts` und wird im Layout und in
 jeder Vorschau-Seite aufgerufen.
 
-Achtung: Die Formulare in der Vorschau sind echt. Wer lokal angemeldet ist und dort speichert, ändert echte Daten.
+In der Vorschau wird nichts gespeichert und niemand abgemeldet. `src/app/vorschau/VorschauRahmen.tsx` fängt jedes
+Formular ab und zeigt nur einen Hinweis. Links zu echten Seiten führen zur passenden Vorschau-Seite, zum Beispiel vom
+Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach `/vorschau/geraet?id=…`.
 
 ## Sicherheit und Datenschutz
 
 - **Nur der eigene Haushalt:** Jede Tabelle hat Row Level Security. Die Datenbank selbst gibt nur Zeilen des eigenen Haushalts heraus, unabhängig vom Code der App.
 - **Rollen legt die Datenbank fest:** Haushalt anlegen und beitreten läuft über geprüfte Funktionen, nicht über direktes Schreiben.
-- **Wenig Daten:** Gespeichert werden E-Mail-Adresse, ein frei gewählter Anzeigename und die Geräteliste. Keine Adressen, keine Nachnamen.
+- **Wenig Daten:** Gespeichert werden die E-Mail-Adresse, der Name des Haushalts, ein frei gewählter Anzeigename und die Geräteliste mit Verlauf und Warnungen. Keine Adressen.
 - **Geheime Schlüssel** stehen nur in `.env.local` beziehungsweise in den Einstellungen von Vercel, nie im Repository.
+- **E-Mails:** Hersteller und Name eines Geräts tippen Nutzer selbst ein. In E-Mails steht davon nur ein bereinigter, kurzer Name ohne Links (`mailName()` in `src/lib/mail.ts`). Der Link zur Meldung steht nur darin, wenn er zum BSI führt.
+- **Abmelden** löscht die Anmeldung auf dem Server und leert die im Browser gemerkten Seiten. Der Zurück-Pfeil zeigt danach keine Daten des Haushalts mehr.
 
 ## Bekannte Grenzen
 
 - Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Bei unsicheren Treffern fragt die App nach, statt zu warnen.
 - Das BSI meldet vor allem Programme und Betriebssysteme. Für viele Haushaltsgeräte (Fernseher, Drucker) gibt es selten Meldungen. Deshalb gibt es zusätzlich die regelmäßige Prüf-Erinnerung.
-- Die E-Mail-Bestätigung bei der Registrierung ist für den Prototyp ausgeschaltet.
+- Die Liste der Suchbegriffe (`suchbegriffe()` in `src/lib/abgleich.ts`) kennt nur häufige Geräte. Für andere gilt nur der Vergleich von Hersteller und Name.
+- Solange in Supabase „Confirm email“ ausgeschaltet ist, prüft niemand, ob eine E-Mail-Adresse der Person gehört, die sich registriert. In diesem Zustand nur mit eigenen Testadressen arbeiten.
+- Der Einladungscode läuft nicht ab und lässt sich nicht erneuern. Wer ihn kennt, kann dem Haushalt beitreten, und ein Mitglied lässt sich nicht wieder entfernen.
+- Die Zahl der Einträge je Haushalt ist nicht begrenzt.
 - `cacheComponents` von Next.js ist bewusst ausgeschaltet (Begründung in `next.config.ts`).

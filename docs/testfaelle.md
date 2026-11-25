@@ -4,11 +4,12 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 25.11.2026: 43 von 43 bestanden.
+Start mit `npm test`. Stand 25.11.2026: 59 von 59 bestanden.
 
-Die Abgleich-Tests nutzen echte Titel aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026).
+Viele Titel in den Abgleich-Tests stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die
+Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrome XPS“ oder „Foo & Bar“.
 
-**Abgleich und Feed** (`src/lib/abgleich.test.ts`)
+**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 32 Tests)
 
 | Nr. | Was wird geprüft |
 |---|---|
@@ -20,34 +21,53 @@ Die Abgleich-Tests nutzen echte Titel aus dem Bürger-CERT-Feed des BSI (abgeruf
 | A6 | Nur der Hersteller passt: kein Treffer |
 | A7 | Teilwörter zählen nicht („Box“ passt nicht auf „Xbox“) |
 | A8 | Leerer Bestand: keine Treffer, kein Fehler |
-| A9 | Firefox am Computer passt nicht auf „Firefox für iOS“, „(iOS)“ oder „iOS“ |
-| A10 | VLC am Computer passt nicht auf „VLC für Android“, VLC für Android schon |
-| A11 | iPhone passt auf „Apple iOS, iPadOS und macOS“, aber nicht auf „Firefox für iOS“ |
-| A12 | MacBook passt auf die macOS-Meldung |
-| A13 | Samsung-Handy passt auf „Samsung Android“ und den Android Patchday, nicht auf „VLC für Android“ |
-| A14 | Pixel passt auf „Pixel Patchday“ und „Google Android Pixel“ |
-| A15 | Windows passt auf den Microsoft Patchday, Office auf Outlook und PowerPoint, nicht auf Edge |
-| A16 | Synology-NAS passt auf „Synology DiskStation Manager“ |
-| A17 | Dell-Laptop bekommt bei BIOS-Meldungen nur eine Rückfrage |
-| A18 | „Google Chrome / Microsoft Edge“ trifft Chrome und Edge |
-| A19 | Mehrere Meldungen zum selben Eintrag: nur die neueste zählt |
-| A20 | Eine sichere Meldung schlägt eine neuere unsichere |
-| A21 | Bürger-CERT-Feed wird gelesen: Kennung aus `<id>`, Datum, keine Risikostufe |
-| A22 | Älterer Feed ohne `<id>`: Kennung aus dem Link, Risiko aus `<category>` |
-| A23 | Kaputter Feed: leere Liste statt Absturz |
-| A24 | Prüfung fällig: nie geprüft oder Intervall abgelaufen |
+| A9 | Hersteller steht noch einmal im Namen („Microsoft 365“ von Microsoft): Es zählt das Wort danach, nicht jede Meldung des Herstellers passt |
+| A10 | Hersteller mit zwei Buchstaben zählt (HP, LG) |
+| A11 | FRITZ!Box in jeder Schreibweise („Fritzbox“, „Fritz Box“, „Fritz-Box“) |
+| A12 | Firefox am Computer passt nicht auf „Firefox für iOS“, „(iOS)“ oder „iOS“ |
+| A13 | VLC am Computer passt nicht auf „VLC für Android“, VLC für Android schon |
+| A14 | iPhone passt auf „Apple iOS, iPadOS und macOS“, aber nicht auf „Firefox für iOS“ |
+| A15 | MacBook passt auf die macOS-Meldung |
+| A16 | Samsung-Handy passt auf „Samsung Android“ und den Android Patchday, nicht auf „VLC für Android“ |
+| A17 | Pixel passt auf „Pixel Patchday“ und „Google Android Pixel“ |
+| A18 | Windows passt auf den Microsoft Patchday, Office auf Outlook und PowerPoint, nicht auf Edge |
+| A19 | Office, Mac und Windows nur, wenn das Produkt selbst gemeint ist („Open Office“ bekommt nichts von Outlook, „iTunes für Windows“ nichts vom Patchday) |
+| A20 | Ein iPhone oder Windows-Tablet ist kein Android-Gerät, auch bei falsch geschriebenem Hersteller |
+| A21 | Synology-NAS passt auf „Synology DiskStation Manager“ |
+| A22 | Dell-Laptop bekommt bei BIOS-Meldungen nur eine Rückfrage |
+| A23 | „Google Chrome / Microsoft Edge“ trifft Chrome und Edge |
+| A24 | Mehrere Meldungen zum selben Eintrag: nur die neueste zählt |
+| A25 | Eine sichere Meldung schlägt eine neuere unsichere |
+| A26 | Bürger-CERT-Feed wird gelesen: Kennung aus `<id>`, Datum, keine Risikostufe |
+| A27 | Älterer Feed ohne `<id>`: Kennung aus dem Link, Risiko aus `<category>` |
+| A28 | Kaputter Feed: leere Liste statt Absturz |
+| A29 | Nur Meldungen mit https-Link zählen |
+| A30 | Nur Adressen des BSI gelten als „Meldung des BSI“ |
+| A31 | Titel in CDATA und Zeichen-Nummern, die es nicht gibt |
+| A32 | Prüfung fällig: nie geprüft oder Intervall abgelaufen |
 
 **Übersicht und Sätze** (`src/lib/stand.test.ts`, 18 Tests): Reihenfolge der Leuchten, erledigte und ausgeblendete
 Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und
 Mehrzahl, Lagebericht, Reihenfolge der Aufgaben, nur eine Aufgabe je Eintrag (auch wenn sich über die Wochen mehrere
 Meldungen gesammelt haben), Sätze zu Einträgen, Zahlwörter, bereinigte Titel, nächste Prüfung.
 
-**Anleitungen** (`src/lib/anleitungen.test.ts`, 1 Test): „So geht’s beim …“ nur bei Arten, zu denen es passt.
+**Datum** (`src/lib/status.test.ts`, 3 Tests): „Heute“ ist der Tag in Deutschland, auch kurz nach Mitternacht und in
+der Sommerzeit; Tage zwischen zwei Daten; Datum zum Lesen, im Verlauf in deutscher Zeit.
 
-**Probelauf mit dem echten Feed (25.11.2026, 100 Meldungen):** Ein Beispielhaushalt mit 19 Geräten und Programmen
-bekam keinen Fehlalarm. iPhone, iPad, Mac, Galaxy, Pixel, Windows, Office, Chrome, Firefox, Photoshop, Synology und
-UniFi bekamen je eine Meldung (die neueste), LibreOffice, 7-Zip und der Dell-Laptop je eine Rückfrage. FRITZ!Box,
-Smart-TV, PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nichts veröffentlicht hat.
+**Anleitungen** (`src/lib/anleitungen.test.ts`, 2 Tests): „So geht’s beim …“ nur bei Arten, zu denen es passt, auch
+klein getippt; die Schritte passen zur Art (App im Store, Programm im Menü, Gerät in den Einstellungen).
+
+**Rückmeldungen** (`src/lib/meldungen.test.ts`, 2 Tests): Bekannte Kürzel werden zu Sätzen; unbekannte Kürzel in der
+Adresse (auch „constructor“) ergeben keine Rückmeldung.
+
+**E-Mails** (`src/lib/mail.test.ts`, 2 Tests): Der Name eines Eintrags in E-Mails: normale Namen bleiben, wie sie
+sind; Links, Zeilenumbrüche und lange Texte kommen nicht durch.
+
+**Probelauf mit dem echten Feed (25.11.2026, 100 Meldungen):** Ein Beispielhaushalt mit 25 Geräten und Programmen
+bekam keinen Fehlalarm. Firefox, Chrome, iPhone, iPad, MacBook, Galaxy, Pixel, Windows 11, Microsoft 365, Photoshop
+und Synology bekamen je eine Warnung (die neueste Meldung), LibreOffice, 7-Zip und der Dell-Laptop je eine Rückfrage.
+„Open Office“, „iTunes für Windows“ und ein „Office Jet“-Drucker bekamen zu Recht nichts. FRITZ!Box, Smart-TV,
+PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nichts veröffentlicht hat.
 
 ## Tests zum Durchklicken
 
@@ -56,15 +76,17 @@ Smart-TV, PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Ze
 | Nr. | Schritte | Erwartet | Ergebnis |
 |---|---|---|---|
 | M1 | Ohne Anmeldung `/dashboard` aufrufen | Weiterleitung auf die Anmeldeseite | |
-| M2 | Mit neuer E-Mail-Adresse registrieren | Weiterleitung auf „Dein Haushalt“ | |
-| M3 | Mit schon benutzter Adresse registrieren | Meldung „Mit dieser E-Mail-Adresse gibt es schon ein Konto.“ | |
+| M2 | Mit neuer E-Mail-Adresse registrieren | Weiterleitung auf „Dein Haushalt“. Ist in Supabase „Confirm email“ eingeschaltet: Hinweis „Fast geschafft: Wir haben dir eine E-Mail geschickt …“, nach dem Klick auf den Link anmelden | |
+| M3 | Mit schon benutzter Adresse registrieren | Meldung „Mit dieser E-Mail-Adresse gibt es schon ein Konto.“ (mit „Confirm email“ erscheint stattdessen der Hinweis auf die E-Mail) | |
 | M4 | Mit falschem Passwort anmelden | Meldung „E-Mail oder Passwort stimmt nicht.“ | |
 | M5 | Haushalt mit Namen anlegen | Weiterleitung auf die Übersicht | |
 | M6 | Seite „Haushalt“ öffnen | Name, Einladungscode und man selbst als Verwalter | |
-| M7 | Zweites Konto: mit dem Code beitreten | Zweites Konto steht in der Mitgliederliste | |
-| M8 | Mit falschem Code beitreten | Meldung „Diesen Code gibt es nicht“ | |
+| M7 | Zweites Konto: mit dem Code beitreten, einmal ohne und einmal mit den Leerzeichen, wie er angezeigt wird | Zweites Konto steht in der Mitgliederliste | |
+| M8 | Mit falschem Code beitreten | Meldung „Diesen Code gibt es nicht.“ | |
 | M9 | Drittes Konto mit eigenem Haushalt: Sieht es Daten des ersten Haushalts? | Nein, weder Mitglieder noch Geräte | |
-| M10 | Abmelden | Weiterleitung auf die Anmeldeseite, `/dashboard` nicht mehr erreichbar | |
+| M10 | Abmelden, danach im Browser „Zurück“ drücken | Weiterleitung auf die Anmeldeseite; `/dashboard` ist nicht mehr erreichbar, auch „Zurück“ zeigt keine Daten des Haushalts | |
+| M29 | Angemeldet die Startseite `/` aufrufen | Weiterleitung auf die Übersicht statt Anmeldeformular | |
+| M30 | Eine Adresse aufrufen, die es nicht gibt, z. B. `/abc` | Seite „Diese Seite gibt es nicht.“ mit Knopf „Zur Übersicht“ | |
 
 ### Bestand und Aktualisierung
 
@@ -75,9 +97,10 @@ Smart-TV, PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Ze
 | M13 | Programm eintragen (Browser, Mozilla, Firefox) | Steht in der Liste unter „Programme und Apps“ | |
 | M14 | Beim Feld „Art“ tippen | Vorschläge erscheinen | |
 | M15 | Eintrag öffnen, „Ich habe geprüft“ ohne neue Version | Prüfdatum ist heute, Verlauf: „Geprüft, alles aktuell“ | |
-| M16 | „Ich habe geprüft“ mit neuer Version | Version ist geändert, Verlauf zeigt alt → neu | |
+| M16 | „Ich habe geprüft“ mit neuer Version | Version ist geändert, Verlauf zeigt „Update eingespielt“ und alt → neu | |
 | M17 | Angaben ändern und speichern | Änderung steht in der Liste | |
-| M18 | Eintrag löschen | Eintrag ist aus der Liste verschwunden | |
+| M18 | Eintrag löschen: erst ohne Häkchen auf „Endgültig löschen“, dann mit Häkchen | Ohne Häkchen passiert nichts; mit Häkchen ist der Eintrag aus der Liste verschwunden | |
+| M31 | Beim Eintragen im Feld „Hersteller“ nur Leerzeichen eingeben und speichern | Der Browser meldet „Bitte trag hier etwas ein.“, die anderen Eingaben bleiben stehen | |
 
 ### Warnungen und Erinnerungen
 
@@ -86,15 +109,16 @@ Smart-TV, PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Ze
 | M19 | Mit Eintrag „Mozilla Firefox“: „Abgleich jetzt starten“ | Hinweis „Abgleich fertig“ mit Zahl der neuen Warnungen; Überschrift „Firefox braucht ein Update.“, Platte „Als Nächstes“ mit Erklärung und Schritten | |
 | M20 | Mit Eintrag „Unbekannt / Chrome“: Abgleich starten | Rückfrage „Betrifft dich das?“ | |
 | M21 | Rückfrage mit „Nein“ beantworten, Abgleich erneut starten | Die Rückfrage kommt nicht wieder | |
-| M22 | Rückfrage mit „Ja“ beantworten | Sie erscheint jetzt unter „Warnungen“ | |
-| M23 | Bei einer Warnung „Update ist eingespielt“ | Alle offenen Warnungen und Rückfragen zu diesem Eintrag verschwinden, Ampel ändert sich | |
+| M22 | Rückfrage mit „Ja“ beantworten | Der Eintrag steht jetzt als Warnung (rote Leuchte) mit Schritten unter „Als Nächstes“ oder „Weitere Aufgaben“ | |
+| M23 | Bei einer Warnung „Update ist eingespielt“ | Alle offenen Warnungen und Rückfragen zu diesem Eintrag verschwinden; die Leuchte des Eintrags und die der Wortmarke ändern sich; der Hinweis „Abgleich fertig …“ steht nicht mehr da | |
 | M24 | Neuer Eintrag ohne Prüfdatum | Leuchte in der Haushaltsleiste gelb schraffiert mit „fällig“; Eintrag steht als Aufgabe auf der Übersicht | |
-| M25 | Leuchten bei: alles aktuell / Prüfung fällig / Warnung offen (F7) | Jeder Eintrag als Leuchte in der Haushaltsleiste: grün mit Haken / gelb schraffiert / rot mit „!“; Satz „x von y … sind aktuell.“ stimmt; Wortmarke zeigt die dringendste Leuchte | |
+| M25 | Leuchten bei: alles aktuell / Prüfung fällig / Warnung offen (F7) | Jeder Eintrag als Leuchte in der Haushaltsleiste: grün mit Haken / gelb schraffiert / rot mit „!“. Mit offenen Aufgaben stimmt der Satz „x von y … sind aktuell.“; ist alles aktuell, steht dort „Alle y Geräte und Programme sind auf dem neuesten Stand.“ Die Wortmarke zeigt die dringendste Leuchte | |
+| M32 | In „Geräte und Programme“ einen Eintrag mit Warnung anklicken | Die Seite des Eintrags öffnet sich, oben der Hinweis „Für dieses … gibt es eine Warnung.“ mit Link „Zur Übersicht“; Ändern und Löschen sind möglich | |
 
 ### Täglicher Abruf und E-Mail (erst nach dem Deployment)
 
 | Nr. | Schritte | Erwartet | Ergebnis |
 |---|---|---|---|
 | M26 | `/api/cron/abgleich` ohne Passwort aufrufen | Antwort 401 „Nicht erlaubt“ | |
-| M27 | Abruf mit `CRON_SECRET` auslösen, neue Warnung vorhanden | E-Mail an die zuständige Person | |
+| M27 | Es gibt eine neue Warnung (vom Abruf selbst oder vorher über „Abgleich jetzt starten“ gefunden). Abruf mit `CRON_SECRET` auslösen | E-Mail an die zuständige Person. Ein zweiter Abruf schickt zur selben Warnung keine weitere | |
 | M28 | Abruf auslösen, Prüfung fällig | Erinnerungs-E-Mail, am nächsten Tag keine zweite | |

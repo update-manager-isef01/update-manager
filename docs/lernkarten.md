@@ -93,12 +93,12 @@ Vercel setzt die Umgebungsvariable `VERCEL`. Dann ruft `nurLokal()` in `src/app/
 
 </details>
 
-**Frage 5:** In deinem Anmeldeformular gibt es jetzt einen vierten Merkzettel `wartet`. Wozu?
+**Frage 5:** Das Anmeldeformular merkt sich fünf Dinge (`useState`). Wozu dienen `wartet` und `falscheDaten`?
 
 <details>
 <summary>Antwort</summary>
 
-Solange die Anmeldung läuft, ist `wartet` auf `true`. Der Knopf zeigt dann „Wird angemeldet …“ und lässt sich nicht noch einmal drücken, so wird niemand doppelt angemeldet. Bei einem Fehler setzt `setWartet(false)` den Knopf zurück. Deine übrige Logik (`email`, `passwort`, `meldung`, `signInWithPassword`, `router.push`) ist gleich geblieben und steht jetzt in `src/components/AnmeldenFormular.tsx`, damit Startseite und `/anmelden` dasselbe Formular benutzen.
+Solange die Anmeldung läuft, ist `wartet` auf `true`. Der Knopf zeigt dann „Wird angemeldet …“ und lässt sich nicht noch einmal drücken, so wird niemand doppelt angemeldet. `falscheDaten` ist nur dann `true`, wenn E-Mail oder Passwort nicht stimmen: Dann sind beide Felder rot markiert. Ist die Anmeldung dagegen gerade nicht erreichbar, bleiben die Felder normal, und die Meldung sagt genau das. Das Formular steht in `src/components/AnmeldenFormular.tsx`, damit Startseite und `/anmelden` dasselbe benutzen.
 
 </details>
 
@@ -132,5 +132,65 @@ Die Übersicht zeigt für Chrome nur eine Aufgabe, die neueste: `aufgaben()` mer
 <summary>Antwort</summary>
 
 Die Server-Funktionen der App laufen in Frankfurt statt in Washington, wo Vercel sie sonst startet. Das passt zur Supabase-Datenbank in Frankfurt (kurze Wege) und zum Datenschutz-Teil von MS 1: Die Daten bleiben in der EU.
+
+</details>
+
+## Schritt: Fehlersuche vor dem ersten Hochladen
+
+**Dateien:** `src/app/aktionen.ts`, `src/app/api/cron/abgleich/route.ts`, `src/lib/abgleich.ts`, `src/lib/status.ts`, `src/lib/mail.ts`, `supabase/migrations/0005_nachbesserungen.sql`
+
+**Erklärung:** Vor dem ersten Hochladen wurde das ganze Programm Bereich für Bereich durchgesehen: Anmeldung, Datenbank, Aktionen, Abgleich, Übersicht, Oberfläche, Sicherheit und Doku. Die meisten Fehler waren keine Abstürze, sondern Stellen, an denen die App etwas Falsches behauptet hat, zum Beispiel „E-Mail oder Passwort stimmt nicht“, obwohl nur das Netz weg war. Jede Korrektur hat einen Test bekommen, wo das ohne Datenbank und Browser geht.
+
+**Frage 1:** Warum läuft „Abmelden“ über eine Aktion auf dem Server und nicht mehr direkt im Browser?
+
+<details>
+<summary>Antwort</summary>
+
+Next.js merkt sich im Browser die zuletzt geöffneten Seiten und zeigt sie beim Zurück-Pfeil wieder an, ohne den Server zu fragen. Nach dem Abmelden standen so Übersicht, Mitglieder und Einladungscode noch da. Löscht eine Aktion auf dem Server die Cookies der Anmeldung, wirft Next.js diesen Speicher weg. `scope: "local"` sorgt dafür, dass die Anmeldung auf diesem Gerät auch dann gelöscht wird, wenn Supabase gerade nicht antwortet.
+
+</details>
+
+**Frage 2:** Jede Aktion ruft vor dem `redirect` die Funktion `allesNeuLaden()` auf. Was würde ohne sie passieren?
+
+<details>
+<summary>Antwort</summary>
+
+Derselbe Speicher im Browser: Nach „Speichern“ und einem Klick auf „Zurück“ erschien das Formular mit den alten Werten. Wer dann noch einmal speicherte, schrieb die alten Werte zurück. `revalidatePath("/", "layout")` sagt Next.js, dass alle gemerkten Seiten veraltet sind.
+
+</details>
+
+**Frage 3:** Wozu hat die Tabelle `warnungen` die Spalte `gemailt_am`?
+
+<details>
+<summary>Antwort</summary>
+
+Früher gab es eine Mail nur für Warnungen, die der tägliche Abruf selbst neu angelegt hat. Hatte jemand vorher „Abgleich jetzt starten“ gedrückt, war die Warnung für den Abruf nicht mehr neu, und es kam nie eine Mail. Jetzt verschickt der Abruf zu jeder offenen Warnung ohne `gemailt_am` eine Mail und trägt das Datum erst ein, wenn Resend sie angenommen hat. Scheitert der Versand, versucht er es am nächsten Tag wieder.
+
+</details>
+
+**Frage 4:** Warum rechnet `heute()` mit der Zeitzone „Europe/Berlin“?
+
+<details>
+<summary>Antwort</summary>
+
+Der Server rechnet in Weltzeit (UTC), und die ist Deutschland ein bis zwei Stunden hinterher. Kurz nach Mitternacht war für den Server noch „gestern“: Wer um 0:30 Uhr „Ich habe geprüft“ drückte, bekam das Datum vom Vortag. Mit der Zeitzone stimmt der Tag.
+
+</details>
+
+**Frage 5:** „Microsoft 365“ von Microsoft bekam eine Warnung zu „Microsoft Edge“. Woran lag das, und wie ist es behoben?
+
+<details>
+<summary>Antwort</summary>
+
+Die Regel „Hersteller passt und erstes Wort des Namens passt“ nahm als erstes Wort „Microsoft“, also den Hersteller selbst. Damit passte jede Meldung von Microsoft. `erstesWort()` schneidet den Hersteller jetzt vorn ab und nimmt das Wort danach, hier „365“.
+
+</details>
+
+**Frage 6:** Warum steht in den E-Mails nicht einfach Hersteller und Modell, so wie sie eingetragen wurden?
+
+<details>
+<summary>Antwort</summary>
+
+Beide Felder tippt ein Nutzer frei ein, und die Mail geht auch an andere. Jemand könnte dort einen Link oder einen ganzen Satz hineinschreiben, und die App würde ihn mit ihrer Absender-Adresse verschicken. `mailName()` lässt deshalb nur Buchstaben, Ziffern und wenige Zeichen durch und kürzt auf 60 Zeichen.
 
 </details>

@@ -236,6 +236,7 @@ Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach
 - **Geheime Schlüssel** stehen nur in `.env.local` beziehungsweise in den Einstellungen von Vercel, nie im Repository.
 - **E-Mails:** Hersteller und Name eines Geräts tippen Nutzer selbst ein. In E-Mails steht davon nur ein bereinigter, kurzer Name ohne Links (`mailName()` in `src/lib/mail.ts`). Der Link zur Meldung steht nur darin, wenn er zum BSI führt.
 - **Abmelden** löscht die Anmeldung auf dem Server und leert die im Browser gemerkten Seiten. Der Zurück-Pfeil zeigt danach keine Daten des Haushalts mehr.
+- **Antwort-Header** (`next.config.ts`): Die App lässt sich nicht in fremde Seiten einbetten (`X-Frame-Options`), der Browser rät keine Dateitypen (`X-Content-Type-Options`), fremde Seiten erfahren nur die Adresse der App (`Referrer-Policy`), und Kamera, Mikrofon und Standort sind abgeschaltet (`Permissions-Policy`).
 
 ## Bekannte Grenzen
 
@@ -245,4 +246,5 @@ Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach
 - Solange in Supabase „Confirm email“ ausgeschaltet ist, prüft niemand, ob eine E-Mail-Adresse der Person gehört, die sich registriert. In diesem Zustand nur mit eigenen Testadressen arbeiten.
 - Der Einladungscode läuft nicht ab und lässt sich nicht erneuern. Wer ihn kennt, kann dem Haushalt beitreten, und ein Mitglied lässt sich nicht wieder entfernen.
 - Die Zahl der Einträge je Haushalt ist nicht begrenzt.
+- Eine Content-Security-Policy gibt es noch nicht. Next.js braucht dafür einen eigenen Schlüssel je Anfrage (Nonce); das wäre ein eigener Arbeitsschritt.
 - `cacheComponents` von Next.js ist bewusst ausgeschaltet (Begründung in `next.config.ts`).

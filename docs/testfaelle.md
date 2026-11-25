@@ -79,6 +79,7 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M2 | Mit neuer E-Mail-Adresse registrieren | Weiterleitung auf „Dein Haushalt“. Ist in Supabase „Confirm email“ eingeschaltet: Hinweis „Fast geschafft: Wir haben dir eine E-Mail geschickt …“, nach dem Klick auf den Link anmelden | |
 | M3 | Mit schon benutzter Adresse registrieren | Meldung „Mit dieser E-Mail-Adresse gibt es schon ein Konto.“ (mit „Confirm email“ erscheint stattdessen der Hinweis auf die E-Mail) | |
 | M4 | Mit falschem Passwort anmelden | Meldung „E-Mail oder Passwort stimmt nicht.“ | |
+| M37 | Auf „Anmelden“ „Passwort vergessen?“ wählen, Adresse eingeben, Link aus der Mail öffnen, neues Passwort zweimal eingeben | Mail „Neues Passwort für den Update-Manager“ kommt an; nach dem Speichern Übersicht; Anmelden klappt mit dem neuen Passwort. Ein zweites Mal geöffnet, führt der Link zu „Der Link ist abgelaufen …“ | |
 | M5 | Haushalt mit Namen anlegen | Weiterleitung auf die Übersicht | |
 | M6 | Seite „Haushalt“ öffnen | Name, Einladungscode und man selbst als Verwalter | |
 | M7 | Je ein neues Konto (ein Konto kann nur einmal beitreten): mit dem Code beitreten, einmal ohne Leerzeichen, einmal mit den Leerzeichen, wie er angezeigt wird, und einmal von der Seite „Haushalt“ kopiert und eingefügt | Jedes dieser Konten steht in der Mitgliederliste | |

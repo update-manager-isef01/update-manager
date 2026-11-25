@@ -90,6 +90,13 @@ export default function AnmeldenFormular() {
 
                 {meldung && <Hinweis art="warnung">{meldung}</Hinweis>}
 
+                {/* -mt-3: Der Link gehört zum Passwortfeld und steht deshalb dicht darunter, rechtsbündig. */}
+                <p className="-mt-3 text-right text-sm">
+                    <Link href="/passwort-vergessen" className={LINK}>
+                        Passwort vergessen?
+                    </Link>
+                </p>
+
                 <Knopf type="submit" voll wartet={wartet} wartenText="Wird angemeldet …" className="mt-1">
                     Anmelden
                 </Knopf>

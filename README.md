@@ -106,6 +106,9 @@ src/app                    Seiten. Jeder Ordner ist eine Adresse. Eine Seite lä
   page.tsx                 Startseite mit Anmeldung (dieselbe Seite wie /anmelden)
   anmelden/                Anmeldung
   registrieren/            Konto anlegen
+  passwort-vergessen/      Link für ein neues Passwort anfordern
+  passwort-neu/            Neues Passwort festlegen (Ziel des Links aus der Mail)
+  auth/confirm/            Prüft den Code aus den Mails von Supabase und meldet an
   haushalt/einrichten/     Haushalt anlegen oder per Code beitreten
   dashboard/               Übersicht: was als Nächstes zu tun ist, Haushaltsleiste, weitere Aufgaben
   bestand/                 Liste, neu eintragen, einzelner Eintrag

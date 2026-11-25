@@ -5,13 +5,18 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { mailHtml, type MailInhalt } from "../src/lib/mailvorlage.ts";
 
-// Supabase setzt den Link selbst ein, an der Stelle von {{ .ConfirmationURL }}.
+// Supabase setzt den Link selbst ein (Platzhalter wie {{ .ConfirmationURL }}).
 // Die Vorlage lässt nur https-Links zu, deshalb steht hier ein Platzhalter, der danach ersetzt wird.
 const PLATZHALTER = "https://platzhalter.invalid/link";
 
-const vorlagen: { datei: string; inhalt: MailInhalt }[] = [
+// Beim Passwort führt der Link direkt in die App (src/app/auth/confirm/route.ts) und bringt einen
+// einmaligen Code mit. So klappt er auch, wenn die Mail auf einem anderen Gerät geöffnet wird.
+const PASSWORT_LINK = "{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/passwort-neu";
+
+const vorlagen: { datei: string; link: string; inhalt: MailInhalt }[] = [
     {
         datei: "konto-bestaetigen.html",
+        link: "{{ .ConfirmationURL }}",
         inhalt: {
             art: "konto",
             betreff: "Bitte bestätige deine E-Mail-Adresse",
@@ -25,6 +30,7 @@ const vorlagen: { datei: string; inhalt: MailInhalt }[] = [
     },
     {
         datei: "passwort-zuruecksetzen.html",
+        link: PASSWORT_LINK,
         inhalt: {
             art: "konto",
             betreff: "Neues Passwort für den Update-Manager",
@@ -39,7 +45,7 @@ const vorlagen: { datei: string; inhalt: MailInhalt }[] = [
 
 mkdirSync("supabase/mail-vorlagen", { recursive: true });
 for (const vorlage of vorlagen) {
-    const html = mailHtml(vorlage.inhalt).split(PLATZHALTER).join("{{ .ConfirmationURL }}");
+    const html = mailHtml(vorlage.inhalt).split(PLATZHALTER).join(vorlage.link);
     writeFileSync(`supabase/mail-vorlagen/${vorlage.datei}`, `<!-- Betreff: ${vorlage.inhalt.betreff} -->\n${html}\n`);
     console.log("geschrieben:", vorlage.datei);
 }

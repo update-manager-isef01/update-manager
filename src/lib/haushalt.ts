@@ -49,6 +49,17 @@ export const holeHaushalt = cache(async () => {
     };
 });
 
+// Für die Startseite, „Anmelden“ und „Konto anlegen“: Wer schon angemeldet ist, braucht diese
+// Seiten nicht und kommt gleich zur Übersicht. Sonst sähe es so aus, als wäre man abgemeldet worden.
+export async function weiterWennAngemeldet() {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+
+    if (data.user) {
+        redirect("/dashboard");
+    }
+}
+
 // Lädt alle Einträge und alle offenen Warnungen (sichere und unsichere)
 // und rechnet daraus den Stand aus: Leuchten, Aufgaben, Sätze (siehe stand.ts).
 // Dank cache() nur einmal pro Seitenaufruf, auch wenn Seite und Kopf ihn beide brauchen.

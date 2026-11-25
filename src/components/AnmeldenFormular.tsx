@@ -20,6 +20,8 @@ export default function AnmeldenFormular() {
     const [email, setEmail] = useState("");
     const [passwort, setPasswort] = useState("");
     const [meldung, setMeldung] = useState("");
+    // Waren E-Mail oder Passwort falsch? Nur dann sind die beiden Felder rot markiert.
+    const [falscheDaten, setFalscheDaten] = useState(false);
     // Läuft die Anmeldung gerade? Dann zeigt der Knopf „Wird angemeldet …“ und lässt sich nicht noch einmal drücken.
     const [wartet, setWartet] = useState(false);
     const router = useRouter();
@@ -35,7 +37,18 @@ export default function AnmeldenFormular() {
         });
 
         if (error) {
-            setMeldung("E-Mail oder Passwort stimmt nicht.");
+            // Nur bei falschen Zugangsdaten liegt es an der Eingabe. Ist die Anmeldung gerade nicht
+            // erreichbar (kein Netz, Dienst gestört), soll es nicht so aussehen, als wäre das Passwort falsch.
+            const falsch = error.code === "invalid_credentials" || error.message === "Invalid login credentials";
+
+            if (falsch) {
+                setMeldung("E-Mail oder Passwort stimmt nicht.");
+            } else if (error.code === "email_not_confirmed") {
+                setMeldung("Bitte bestätige zuerst deine E-Mail-Adresse. Den Link dazu findest du in deinem Postfach.");
+            } else {
+                setMeldung("Die Anmeldung ist gerade nicht erreichbar. Bitte versuche es später noch einmal.");
+            }
+            setFalscheDaten(falsch);
             setWartet(false);
         } else {
             // Der Knopf wartet weiter, bis die Übersicht da ist.
@@ -48,7 +61,7 @@ export default function AnmeldenFormular() {
     return (
         <>
             <form onSubmit={anmelden} className="flex flex-col gap-5">
-                {/* Bei einem Fehler sind beide Felder als ungültig markiert (roter Rand, aria-invalid).
+                {/* Bei falschen Zugangsdaten sind beide Felder als ungültig markiert (roter Rand, aria-invalid).
                     Den Grund nennt nur der Hinweis über dem Knopf, damit er nicht doppelt dasteht. */}
                 <Feld
                     label="E-Mail-Adresse"
@@ -57,7 +70,7 @@ export default function AnmeldenFormular() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    aria-invalid={meldung ? true : undefined}
+                    aria-invalid={falscheDaten ? true : undefined}
                     required
                 />
                 <Feld
@@ -67,7 +80,7 @@ export default function AnmeldenFormular() {
                     autoComplete="current-password"
                     value={passwort}
                     onChange={(e) => setPasswort(e.target.value)}
-                    aria-invalid={meldung ? true : undefined}
+                    aria-invalid={falscheDaten ? true : undefined}
                     required
                 />
 

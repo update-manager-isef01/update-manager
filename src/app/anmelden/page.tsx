@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { SchmaleSeite } from "@/components/ui/SchmaleSeite";
 import AnmeldenFormular from "@/components/AnmeldenFormular";
+import { weiterWennAngemeldet } from "@/lib/haushalt";
 
 // Titel im Browser-Tab: „Anmelden – Update-Manager“.
 export const metadata: Metadata = { title: "Anmelden" };
@@ -12,7 +13,10 @@ const EINLEITUNG =
     "Trage ein, was du zu Hause benutzt. Die App sagt dir, wenn ein Update wichtig ist, " +
     "und erklärt Schritt für Schritt, was zu tun ist.";
 
-export default function Anmelden() {
+export default async function Anmelden() {
+    // Wer schon angemeldet ist, kommt gleich zur Übersicht.
+    await weiterWennAngemeldet();
+
     return (
         <SchmaleSeite
             titel="Alle Geräte im Haushalt aktuell halten."

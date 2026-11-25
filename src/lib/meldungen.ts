@@ -10,5 +10,12 @@ const TEXTE: Record<string, { art: "gut" | "warnung"; text: string }> = {
 };
 
 export function meldungText(kuerzel: string | string[] | undefined) {
-    return TEXTE[String(kuerzel ?? "")];
+    const schluessel = String(kuerzel ?? "");
+
+    // Nur die Kürzel aus der Liste oben zählen. Ohne diese Prüfung fände TEXTE["constructor"] etwas,
+    // das jedes Objekt von Haus aus hat, und die Seite zeigte einen leeren Hinweis.
+    if (!Object.hasOwn(TEXTE, schluessel)) {
+        return undefined;
+    }
+    return TEXTE[schluessel];
 }

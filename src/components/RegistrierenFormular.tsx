@@ -29,8 +29,10 @@ export default function RegistrierenFormular() {
 
     async function registrieren(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
-        // Den Hinweis vom letzten Versuch entfernen. Kommt derselbe Fehler noch einmal, erscheint er neu.
+        // Die Hinweise vom letzten Versuch entfernen (Fehler und „Fast geschafft“). Kommt dasselbe
+        // noch einmal, erscheint der Hinweis neu und wird auch wieder vorgelesen.
         setMeldung("");
+        setBestaetigen(false);
         setWartet(true);
 
         const supabase = createClient();
@@ -39,8 +41,6 @@ export default function RegistrierenFormular() {
             email: email,
             password: passwort,
         });
-
-        setBestaetigen(false);
 
         if (error) {
             // Die Meldungen von Supabase sind englisch. Die häufigsten übersetzen wir.

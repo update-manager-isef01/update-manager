@@ -30,6 +30,11 @@ const VORSCHAUEN = [
     },
     { href: "/vorschau/bestand", titel: "Geräte und Programme", text: "Die Liste mit allen sechs Einträgen." },
     { href: "/vorschau/geraet", titel: "Seite eines Geräts", text: "Die FRITZ!Box mit Prüfung, Angaben und Verlauf." },
+    {
+        href: "/vorschau/geraet?id=e-viele-kamera",
+        titel: "Seite eines Geräts mit langem Namen",
+        text: "Die Überwachungskamera aus dem großen Haushalt, mit Warnung.",
+    },
     { href: "/vorschau/neu", titel: "Neu eintragen", text: "Das Formular für ein neues Gerät oder Programm." },
     { href: "/vorschau/haushalt", titel: "Haushalt", text: "Mitglieder, Einladungscode und der eigene Name." },
     {

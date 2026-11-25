@@ -224,8 +224,10 @@ export const verlauf: VerlaufZeile[] = [
 
 // Hier hat die Kamera die Warnung. Ihr Name ist ein einziges langes Wort: Daran sieht man am Handy,
 // ob die große Überschrift umbricht oder über den Rand läuft.
+// Alle Einträge, die es nur im großen Haushalt gibt, tragen eine Kennung mit „e-viele-“.
+// Daran erkennt VorschauRahmen.tsx, zu welcher Übersicht „Zur Übersicht“ führen muss.
 const kamera: Eintrag = {
-    id: "e-kamera",
+    id: "e-viele-kamera",
     household_id: "h-berger",
     art: "geraet",
     typ: "Kamera",
@@ -243,7 +245,7 @@ const kamera: Eintrag = {
 const warnungKamera: Warnung = {
     id: "w-kamera",
     household_id: "h-berger",
-    eintrag_id: "e-kamera",
+    eintrag_id: "e-viele-kamera",
     meldung_id: "WID-TW-2026-0367",
     titel: "Reolink Überwachungskameras: Schwachstelle ermöglicht Zugriff auf das Kamerabild",
     link: "https://wid.cert-bund.de/portal/wid/buergercert/details",

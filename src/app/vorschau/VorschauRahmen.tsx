@@ -11,13 +11,25 @@ import { useEffect, useState } from "react";
 // Die vier Vorschauen der Übersicht. Wer dort auf „Übersicht“ klickt, bleibt, wo er ist.
 const UEBERSICHTEN = ["/vorschau/uebersicht", "/vorschau/alles-gut", "/vorschau/leer", "/vorschau/viele"];
 
-// Übersetzt eine echte Adresse in die Adresse der Vorschau.
+// Übersetzt eine echte Adresse in die Adresse der Vorschau. Läuft nur im Browser, bei einem Klick.
 // null heißt: Der Link bleibt, wie er ist (Startseite, Anmelden, Konto anlegen, Meldung beim BSI).
 function vorschauAdresse(href: string, hier: string) {
     const pfad = href.split("?")[0];
+    // Die Angaben hinter dem Fragezeichen der Seite, auf der man gerade ist, z. B. „?anzahl=12“.
+    const angaben = window.location.search;
 
     if (pfad === "/dashboard") {
-        return UEBERSICHTEN.includes(hier) ? hier : "/vorschau/uebersicht";
+        // Auf einer Vorschau der Übersicht bleibt man, wo man ist, samt Angaben wie ?anzahl=12.
+        if (UEBERSICHTEN.includes(hier)) {
+            return hier + angaben;
+        }
+        // Von einem Eintrag, den es nur im großen Haushalt gibt (Kennung „e-viele-…“ in beispiel.ts),
+        // geht es zurück zur Übersicht des großen Haushalts. Dort stehen auch die Schritte zu seiner Warnung.
+        const id = hier === "/vorschau/geraet" ? new URLSearchParams(angaben).get("id") ?? "" : "";
+        if (id.startsWith("e-viele-")) {
+            return "/vorschau/viele?anzahl=30";
+        }
+        return "/vorschau/uebersicht";
     }
     if (pfad === "/bestand") {
         return "/vorschau/bestand";

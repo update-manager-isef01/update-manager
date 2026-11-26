@@ -137,7 +137,7 @@ test("Alles aktuell: grüne Leuchte, keine Aufgaben, ruhiger Lagebericht", () =>
     assert.equal(lagesatz(stand), "Alles ist aktuell.");
     assert.equal(
         lagebericht(stand),
-        "Alle 6 Geräte und Programme sind auf dem neuesten Stand. " +
+        "Für alle 6 Geräte und Programme gibt es keinen offenen Hinweis und keine fällige Prüfung. " +
             "Die App schaut jeden Tag von selbst nach, ob das BSI vor neuen Lücken warnt."
     );
 });
@@ -233,7 +233,7 @@ test("Nur ein Eintrag: kein „1 von 1“", () => {
     const aktuell = berechneStand([eintrag("1", { modell: "Firefox" })], [], STICHTAG);
     assert.equal(
         lagebericht(aktuell),
-        "Firefox ist auf dem neuesten Stand. " +
+        "Für Firefox gibt es keinen offenen Hinweis und keine fällige Prüfung. " +
             "Die App schaut jeden Tag von selbst nach, ob das BSI vor neuen Lücken warnt."
     );
 

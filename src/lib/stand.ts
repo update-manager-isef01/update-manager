@@ -307,11 +307,11 @@ export function lagebericht(stand: Stand) {
 
     // Alles aktuell: dann gibt es auch keine Aufgaben.
     if (aktuell === gesamt) {
+        // Bewusst nicht „auf dem neuesten Stand“: Die App kennt die neueste Version nicht (F7).
+        // Grün heißt nur: kein offener Hinweis und keine fällige Prüfung.
         const wer =
-            gesamt === 1
-                ? `${kurzname(stand.eintraege[0])} ist`
-                : `Alle ${gesamt} Geräte und Programme sind`;
-        return `${wer} auf dem neuesten Stand. Die App schaut jeden Tag von selbst nach, ob das BSI vor neuen Lücken warnt.`;
+            gesamt === 1 ? kurzname(stand.eintraege[0]) : `alle ${gesamt} Geräte und Programme`;
+        return `Für ${wer} gibt es keinen offenen Hinweis und keine fällige Prüfung. Die App schaut jeden Tag von selbst nach, ob das BSI vor neuen Lücken warnt.`;
     }
 
     // Satz 1. Bei nur einem Eintrag fällt er weg: Den nennt der Lagesatz schon.

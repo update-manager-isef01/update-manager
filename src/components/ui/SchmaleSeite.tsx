@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 // Die Legende unter der Beispiel-Leiste: die vier Zustände in Worten.
 const LEGENDE: { stufe: Stufe; wort: string; text: string }[] = [
-    { stufe: "gut", wort: "Aktuell", text: "Alles in Ordnung. Nichts zu tun." },
+    { stufe: "gut", wort: "Aktuell", text: "Kein offener Hinweis, keine Prüfung fällig." },
     { stufe: "faellig", wort: "Prüfung fällig", text: "Schau nach, ob es ein Update gibt." },
     { stufe: "frage", wort: "Rückfrage", text: "Die App fragt, ob eine Meldung dich betrifft." },
     { stufe: "warnung", wort: "Warnung", text: "Ein Update ist wichtig. Die App zeigt dir jeden Schritt." },

@@ -58,7 +58,7 @@ Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
 2. Vor dem ersten Deploy unter „Environment Variables“ alle Namen aus `.env.example` mit Werten anlegen.
    `SUPABASE_SECRET_KEY`, `CRON_SECRET` und `RESEND_API_KEY` sind geheim und stehen nur dort, nie im Code.
    `APP_ADRESSE` ist die Adresse der App für die Links in den E-Mails (zum Beispiel
-   `https://update-manager.vercel.app`). Auf Vercel darf sie fehlen, dann nimmt die App die Adresse des Projekts.
+   `https://app.update-manager-haushalt.com`, so ist sie auch gesetzt). Auf Vercel darf sie fehlen, dann nimmt die App die Adresse des Projekts.
    Nach jeder Änderung an den Variablen einmal neu deployen („Redeploy“), sonst gelten die alten Werte weiter.
 3. Die Funktionen laufen in Frankfurt (`"regions": ["fra1"]` in `vercel.json`), passend zur Supabase-Region.
 4. In Supabase unter „Authentication → URL Configuration“ die Vercel-Adresse als Site URL eintragen und bei

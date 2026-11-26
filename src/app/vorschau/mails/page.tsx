@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Vorschau: E-Mails" };
 
 // Dieselbe echte Meldung wie in den Beispieldaten (Firefox, Feed vom 25.11.2026).
 const BSI_LINK = "https://wid.cert-bund.de/portal/wid/buergercert/details?uuid=45337592-a9cc-4622-9824-2b8d981c0b60";
-const APP = "https://update-manager-rho.vercel.app";
+const APP = "https://app.update-manager-haushalt.com";
 
 export default function VorschauMails() {
     nurLokal(); // auf Vercel: 404

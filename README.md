@@ -65,6 +65,10 @@ Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
    „Redirect URLs“ zusätzlich `http://localhost:3000/**` erlauben.
 5. Der tägliche Abgleich (`vercel.json`, „crons“) läuft nur in der Production-Version, einmal am Tag zwischen 6 und 7 Uhr
    UTC. Vercel schickt dabei `CRON_SECRET` mit. Von Hand auslösen: in Vercel unter „Settings → Cron Jobs“ auf „Run“.
+6. Das Repository gehört der Organisation `update-manager-isef01` und ist privat. Im kostenlosen Vercel-Tarif lässt
+   sich so ein Repository nicht verbinden, deshalb deployt ein Push nicht von selbst. Neue Version veröffentlichen:
+   `npx vercel login` (einmal), `npx vercel link --project update-manager` (einmal pro Rechner), danach nach jedem
+   Push `npx vercel deploy --prod`.
 
 ## E-Mails über Resend
 

@@ -13,7 +13,10 @@ const EINLEITUNG =
     "Trage ein, was du zu Hause benutzt. Die App sagt dir, wenn ein Update wichtig ist, " +
     "und erklärt Schritt für Schritt, was zu tun ist.";
 
-export default async function Anmelden() {
+export default async function Anmelden(props: PageProps<"/anmelden">) {
+    // ?meldung=bestaetigung-abgelaufen: Der Bestätigungslink aus der Mail galt nicht mehr.
+    const { meldung } = await props.searchParams;
+
     // Wer schon angemeldet ist, kommt gleich zur Übersicht.
     await weiterWennAngemeldet();
 
@@ -24,7 +27,7 @@ export default async function Anmelden() {
             platteTitel="Anmelden"
             beispiel
         >
-            <AnmeldenFormular />
+            <AnmeldenFormular linkAbgelaufen={meldung === "bestaetigung-abgelaufen"} />
         </SchmaleSeite>
     );
 }

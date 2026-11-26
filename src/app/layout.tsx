@@ -3,6 +3,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Barlow_Semi_Condensed } from "next/font/google";
 import "./globals.css";
+import { Pflichtmeldung } from "@/components/Pflichtmeldung";
 
 // Textschrift: Text, Labels, Knöpfe, Navigation, Status, Felder.
 // Variable Schrift, deshalb ohne Liste der Gewichte (benutzt werden 400, 600 und 700).
@@ -34,7 +35,10 @@ export const viewport: Viewport = { colorScheme: "light", themeColor: "#ffffff" 
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html lang="de" className={`${atkinson.variable} ${barlow.variable} h-full antialiased`}>
-            <body className="flex min-h-full flex-col">{children}</body>
+            <body className="flex min-h-full flex-col">
+                <Pflichtmeldung />
+                {children}
+            </body>
         </html>
     );
 }

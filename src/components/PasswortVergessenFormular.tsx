@@ -65,7 +65,7 @@ export default function PasswortVergessenFormular({ abgelaufen = false }: { abge
                 {verschickt && (
                     <Hinweis art="gut">
                         Wenn es ein Konto mit dieser Adresse gibt, ist die Mail unterwegs. Öffne den Link darin, er gilt
-                        eine Stunde.
+                        eine Stunde. Keine Mail da? Schau auch im Spam-Ordner nach.
                     </Hinweis>
                 )}
 

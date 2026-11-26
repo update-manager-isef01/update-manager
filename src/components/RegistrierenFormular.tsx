@@ -47,7 +47,7 @@ export default function RegistrierenFormular() {
             if (error.message.includes("already registered")) {
                 setMeldung("Mit dieser E-Mail-Adresse gibt es schon ein Konto.");
             } else if (error.message.includes("Password")) {
-                setMeldung("Das Passwort ist zu kurz. Nimm mindestens 6 Zeichen.");
+                setMeldung("Das Passwort ist zu kurz. Nimm mindestens 8 Zeichen.");
             } else {
                 setMeldung("Das hat nicht geklappt. Bitte versuche es noch einmal.");
             }
@@ -84,10 +84,10 @@ export default function RegistrierenFormular() {
                     name="passwort"
                     type="password"
                     autoComplete="new-password"
-                    hinweis="Mindestens 6 Zeichen."
+                    hinweis="Mindestens 8 Zeichen."
                     value={passwort}
                     onChange={(e) => setPasswort(e.target.value)}
-                    minLength={6}
+                    minLength={8}
                     required
                 />
 
@@ -96,7 +96,13 @@ export default function RegistrierenFormular() {
 
                 {bestaetigen && (
                     <Hinweis art="info">
-                        Fast geschafft: Wir haben dir eine E-Mail geschickt. Öffne den Link darin und melde dich danach an.
+                        <p>Fast geschafft: Wir haben dir eine E-Mail geschickt. Öffne den Link darin und melde dich danach an.</p>
+                        {/* Bewusst kein „Adresse schon benutzt“: Sonst ließe sich testen, wer ein Konto hat.
+                            Deshalb nennt der Hinweis beide Gründe, warum keine Mail kommt. */}
+                        <p className="mt-2">
+                            Keine Mail da? Schau auch im Spam-Ordner nach. Vielleicht hast du schon ein Konto. Dann melde
+                            dich an oder nutze „Passwort vergessen?“.
+                        </p>
                     </Hinweis>
                 )}
 

@@ -5,18 +5,19 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { mailHtml, type MailInhalt } from "../src/lib/mailvorlage.ts";
 
-// Supabase setzt den Link selbst ein (Platzhalter wie {{ .ConfirmationURL }}).
+// Supabase setzt Adresse und Code selbst ein (Platzhalter wie {{ .SiteURL }} und {{ .TokenHash }}).
 // Die Vorlage lässt nur https-Links zu, deshalb steht hier ein Platzhalter, der danach ersetzt wird.
 const PLATZHALTER = "https://platzhalter.invalid/link";
 
-// Beim Passwort führt der Link direkt in die App (src/app/auth/confirm/route.ts) und bringt einen
+// Bestätigung und Passwort: Der Link führt direkt in die App (src/app/auth/confirm/route.ts) und bringt einen
 // einmaligen Code mit. So klappt er auch, wenn die Mail auf einem anderen Gerät geöffnet wird.
+const BESTAETIGEN_LINK = "{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next=/dashboard";
 const PASSWORT_LINK = "{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/passwort-neu";
 
 const vorlagen: { datei: string; link: string; inhalt: MailInhalt }[] = [
     {
         datei: "konto-bestaetigen.html",
-        link: "{{ .ConfirmationURL }}",
+        link: BESTAETIGEN_LINK,
         inhalt: {
             art: "konto",
             betreff: "Bitte bestätige deine E-Mail-Adresse",

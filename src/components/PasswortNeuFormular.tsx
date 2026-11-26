@@ -33,7 +33,7 @@ export default function PasswortNeuFormular() {
             if (error.code === "same_password") {
                 setMeldung("Das ist dein bisheriges Passwort. Bitte nimm ein neues.");
             } else if (error.code === "weak_password") {
-                setMeldung("Das Passwort ist zu kurz. Nimm mindestens 6 Zeichen.");
+                setMeldung("Das Passwort ist zu kurz. Nimm mindestens 8 Zeichen.");
             } else {
                 setMeldung("Das hat nicht geklappt. Fordere bitte einen neuen Link an.");
             }
@@ -51,10 +51,10 @@ export default function PasswortNeuFormular() {
                 name="passwort"
                 type="password"
                 autoComplete="new-password"
-                hinweis="Mindestens 6 Zeichen."
+                hinweis="Mindestens 8 Zeichen."
                 value={passwort}
                 onChange={(e) => setPasswort(e.target.value)}
-                minLength={6}
+                minLength={8}
                 required
             />
             <Feld
@@ -64,7 +64,7 @@ export default function PasswortNeuFormular() {
                 autoComplete="new-password"
                 value={wiederholung}
                 onChange={(e) => setWiederholung(e.target.value)}
-                minLength={6}
+                minLength={8}
                 required
             />
 

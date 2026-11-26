@@ -1,4 +1,4 @@
-// Ziel der Links in den Mails von Supabase, zum Beispiel „Neues Passwort festlegen“.
+// Ziel der Links in den Mails von Supabase: „E-Mail-Adresse bestätigen“ und „Neues Passwort festlegen“.
 // Der Link bringt einen einmaligen Code mit (token_hash). Ist er gültig, meldet Supabase die Person
 // an, und es geht weiter zur Seite aus „next“ (beim Passwort: /passwort-neu).
 // Der Code funktioniert in jedem Browser, auch wenn die Mail auf einem anderen Gerät geöffnet wird.
@@ -24,6 +24,10 @@ export async function GET(request: NextRequest) {
         }
     }
 
-    // Code fehlt, ist abgelaufen oder wurde schon benutzt.
-    redirect("/passwort-vergessen?meldung=abgelaufen");
+    // Code fehlt, ist abgelaufen oder wurde schon benutzt. Beim Passwort gibt es auf „Passwort vergessen“
+    // einen neuen Link, bei der Bestätigung auf „Anmelden“ (Knopf „Bestätigungsmail neu senden“).
+    if (art === "recovery") {
+        redirect("/passwort-vergessen?meldung=abgelaufen");
+    }
+    redirect("/anmelden?meldung=bestaetigung-abgelaufen");
 }

@@ -273,6 +273,8 @@ function WarnungBlock({ eintrag, warnung, flach = false }: WarnungProps & { flac
                     <Knopf breit wartenText="Wird eingetragen …">
                         <Check aria-hidden="true" />
                         Update ist eingespielt
+                        {/* Für Screenreader: Gibt es mehrere Warnungen, sagt der Knopf, zu welchem Eintrag er gehört. */}
+                        <span className="sr-only">{`: ${geraetName(eintrag)}`}</span>
                     </Knopf>
                 </AntwortFormular>
             }

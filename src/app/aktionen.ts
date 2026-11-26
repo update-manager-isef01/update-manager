@@ -222,15 +222,35 @@ export async function warnungBeantworten(formData: FormData) {
             .eq("eintrag_id", warnung.eintrag_id)
             .eq("status", "offen")
             .eq("sicher", false);
+        await supabase
+            .from("update_verlauf")
+            .insert({ eintrag_id: warnung.eintrag_id, notiz: "Meldung betrifft dieses Gerät nicht" });
     }
     // Das neueste Update schließt auch alle älteren Lücken.
     // Deshalb sind damit alle offenen Warnungen und Rückfragen zu diesem Eintrag erledigt.
+    // Wer das Update eingespielt hat, hat den Eintrag auch geprüft: Prüfdatum und Verlauf wie bei
+    // „Ich habe geprüft“, sonst stünde er gleich danach auf „Prüfung fällig“.
     if (antwort === "erledigt") {
         await supabase
             .from("warnungen")
             .update({ status: "erledigt" })
             .eq("eintrag_id", warnung.eintrag_id)
             .eq("status", "offen");
+        const { data: eintrag } = await supabase
+            .from("eintraege")
+            .select("version")
+            .eq("id", warnung.eintrag_id)
+            .maybeSingle();
+        await supabase
+            .from("eintraege")
+            .update({ zuletzt_geprueft_am: heute(), erinnert_am: null })
+            .eq("id", warnung.eintrag_id);
+        await supabase.from("update_verlauf").insert({
+            eintrag_id: warnung.eintrag_id,
+            alte_version: eintrag?.version ?? "",
+            neue_version: eintrag?.version ?? "",
+            notiz: "Update eingespielt",
+        });
     }
 
     // Zurück zur Übersicht ohne Zusätze in der Adresse. Sonst bliebe nach einem Abgleich der Hinweis

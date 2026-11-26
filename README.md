@@ -112,7 +112,7 @@ src/app                    Seiten. Jeder Ordner ist eine Adresse. Eine Seite lä
   registrieren/            Konto anlegen
   passwort-vergessen/      Link für ein neues Passwort anfordern
   passwort-neu/            Neues Passwort festlegen (Ziel des Links aus der Mail)
-  auth/confirm/            Prüft den Code aus den Mails von Supabase und meldet an
+  auth/confirm/            Löst den Code aus den Mails von Supabase erst per Knopf ein (Schutz vor Link-Scannern)
   haushalt/einrichten/     Haushalt anlegen oder per Code beitreten
   dashboard/               Übersicht: was als Nächstes zu tun ist, Haushaltsleiste, weitere Aufgaben
   bestand/                 Liste, neu eintragen, einzelner Eintrag

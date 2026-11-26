@@ -9,7 +9,7 @@ import { mailHtml, type MailInhalt } from "../src/lib/mailvorlage.ts";
 // Die Vorlage lässt nur https-Links zu, deshalb steht hier ein Platzhalter, der danach ersetzt wird.
 const PLATZHALTER = "https://platzhalter.invalid/link";
 
-// Bestätigung und Passwort: Der Link führt direkt in die App (src/app/auth/confirm/route.ts) und bringt einen
+// Bestätigung und Passwort: Der Link führt direkt in die App (src/app/auth/confirm/page.tsx) und bringt einen
 // einmaligen Code mit. So klappt er auch, wenn die Mail auf einem anderen Gerät geöffnet wird.
 const BESTAETIGEN_LINK = "{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next=/dashboard";
 const PASSWORT_LINK = "{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/passwort-neu";

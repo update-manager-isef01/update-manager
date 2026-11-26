@@ -222,9 +222,16 @@ export async function warnungBeantworten(formData: FormData) {
             .eq("eintrag_id", warnung.eintrag_id)
             .eq("status", "offen")
             .eq("sicher", false);
+        // „Gerät“ oder „Programm“, wie beim Löschen.
+        const { data: eintrag } = await supabase
+            .from("eintraege")
+            .select("art")
+            .eq("id", warnung.eintrag_id)
+            .maybeSingle();
+        const wort = eintrag?.art === "anwendung" ? "Programm" : "Gerät";
         await supabase
             .from("update_verlauf")
-            .insert({ eintrag_id: warnung.eintrag_id, notiz: "Meldung betrifft dieses Gerät nicht" });
+            .insert({ eintrag_id: warnung.eintrag_id, notiz: `Meldung betrifft dieses ${wort} nicht` });
     }
     // Das neueste Update schließt auch alle älteren Lücken.
     // Deshalb sind damit alle offenen Warnungen und Rückfragen zu diesem Eintrag erledigt.

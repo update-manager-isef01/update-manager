@@ -7,7 +7,7 @@ import PasswortVergessenFormular from "@/components/PasswortVergessenFormular";
 export const metadata: Metadata = { title: "Passwort vergessen" };
 
 export default async function PasswortVergessen(props: PageProps<"/passwort-vergessen">) {
-    // ?meldung=abgelaufen: Der Link aus der Mail galt nicht mehr (siehe src/app/auth/confirm/route.ts).
+    // ?meldung=abgelaufen: Der Link aus der Mail galt nicht mehr (siehe src/app/auth/confirm/page.tsx).
     const { meldung } = await props.searchParams;
 
     return (

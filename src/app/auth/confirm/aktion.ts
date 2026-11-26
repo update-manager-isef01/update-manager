@@ -1,19 +1,16 @@
-// Ziel der Links in den Mails von Supabase: „E-Mail-Adresse bestätigen“ und „Neues Passwort festlegen“.
-// Der Link bringt einen einmaligen Code mit (token_hash). Ist er gültig, meldet Supabase die Person
-// an, und es geht weiter zur Seite aus „next“ (beim Passwort: /passwort-neu).
-// Der Code funktioniert in jedem Browser, auch wenn die Mail auf einem anderen Gerät geöffnet wird.
-import type { NextRequest } from "next/server";
+// Knopf auf der Seite /auth/confirm: Erst dieser Klick löst den einmaligen Code aus der Mail ein.
+"use server";
+
 import { redirect } from "next/navigation";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
-export async function GET(request: NextRequest) {
-    const angaben = request.nextUrl.searchParams;
-    const tokenHash = angaben.get("token_hash");
-    const art = angaben.get("type") as EmailOtpType | null;
+export async function codeEinloesen(formData: FormData) {
+    const tokenHash = String(formData.get("token_hash") ?? "");
+    const art = String(formData.get("type") ?? "") as EmailOtpType;
 
     // Nur Ziele innerhalb der App. „//andere-seite.de“ wäre sonst ein Sprung auf eine fremde Seite.
-    const weiter = angaben.get("next") ?? "/dashboard";
+    const weiter = String(formData.get("next") ?? "/dashboard");
     const ziel = weiter.startsWith("/") && !weiter.startsWith("//") ? weiter : "/dashboard";
 
     if (tokenHash && art) {

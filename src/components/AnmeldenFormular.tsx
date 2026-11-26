@@ -16,7 +16,7 @@ const LINK = [
     "underline-offset-4 hover:decoration-[2.5px]",
 ].join(" ");
 
-// linkAbgelaufen: Man kommt über einen alten Bestätigungslink (siehe src/app/auth/confirm/route.ts).
+// linkAbgelaufen: Man kommt über einen alten Bestätigungslink (siehe src/app/auth/confirm/page.tsx).
 export default function AnmeldenFormular({ linkAbgelaufen = false }: { linkAbgelaufen?: boolean }) {
     const [email, setEmail] = useState("");
     const [passwort, setPasswort] = useState("");

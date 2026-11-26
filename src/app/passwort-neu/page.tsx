@@ -1,5 +1,5 @@
 // Seite /passwort-neu: Hierhin führt der Link aus der Mail „Neues Passwort festlegen“
-// (über src/app/auth/confirm/route.ts). Ohne gültige Anmeldung gibt es nichts zu ändern.
+// (über src/app/auth/confirm/page.tsx). Ohne gültige Anmeldung gibt es nichts zu ändern.
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";

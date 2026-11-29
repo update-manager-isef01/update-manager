@@ -17,7 +17,14 @@ const LINK = [
 ].join(" ");
 
 // linkAbgelaufen: Man kommt über einen alten Bestätigungslink (siehe src/app/auth/confirm/page.tsx).
-export default function AnmeldenFormular({ linkAbgelaufen = false }: { linkAbgelaufen?: boolean }) {
+// kontoGeloescht: Man kommt direkt nach „Konto löschen“ hierher.
+export default function AnmeldenFormular({
+    linkAbgelaufen = false,
+    kontoGeloescht = false,
+}: {
+    linkAbgelaufen?: boolean;
+    kontoGeloescht?: boolean;
+}) {
     const [email, setEmail] = useState("");
     const [passwort, setPasswort] = useState("");
     const [meldung, setMeldung] = useState("");
@@ -119,6 +126,8 @@ export default function AnmeldenFormular({ linkAbgelaufen = false }: { linkAbgel
                         Passwort vergessen?
                     </Link>
                 </p>
+
+                {kontoGeloescht && !meldung && <Hinweis art="gut">Dein Konto ist gelöscht.</Hinweis>}
 
                 {linkAbgelaufen && !meldung && (
                     <Hinweis art="info">

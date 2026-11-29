@@ -3,6 +3,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Barlow_Semi_Condensed } from "next/font/google";
 import "./globals.css";
+import Link from "next/link";
 import { Pflichtmeldung } from "@/components/Pflichtmeldung";
 
 // Textschrift: Text, Labels, Knöpfe, Navigation, Status, Felder.
@@ -38,6 +39,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <body className="flex min-h-full flex-col">
                 <Pflichtmeldung />
                 {children}
+                {/* Fuß jeder Seite: der Link zum Datenschutz (Q3). */}
+                <footer className="border-t border-linie">
+                    <p className="rand flex min-h-14 flex-wrap items-center justify-between gap-x-6 py-2 text-sm text-tinte-2">
+                        <span>Update-Manager · Studienprojekt ISEF01</span>
+                        <Link
+                            href="/datenschutz"
+                            className="inline-flex min-h-11 items-center font-semibold text-tinte underline underline-offset-4"
+                        >
+                            Datenschutz
+                        </Link>
+                    </p>
+                </footer>
             </body>
         </html>
     );

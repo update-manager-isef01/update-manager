@@ -1,8 +1,8 @@
 // ANSICHT: Die Seite „Haushalt“ (/haushalt): Mitglieder, Einladungscode und der eigene Name.
 // Sie lädt selbst nichts. Alle Daten kommen von außen: von der Seite /haushalt oder aus der Vorschau.
-import { nameSpeichern } from "@/app/aktionen";
+import { haushaltLoeschen, kontoLoeschen, nameSpeichern, rolleUebertragen } from "@/app/aktionen";
 import { Einladungscode } from "@/components/ui/Einladungscode";
-import { Feld } from "@/components/ui/Feld";
+import { Auswahl, Feld, Haken } from "@/components/ui/Feld";
 import { Initiale } from "@/components/ui/Initiale";
 import { Hinweis, Karte, Platte } from "@/components/ui/Karte";
 import { Knopf } from "@/components/ui/Knopf";
@@ -38,6 +38,12 @@ export default function HaushaltAnsicht({
 }: HaushaltAnsichtProps) {
     // Die angemeldete Person. Ihr Name steht schon im Feld „Name“.
     const ich = mitglieder.find((mitglied) => mitglied.user_id === ichId);
+
+    // Für „Konto und Haushalt“: Verwaltet die angemeldete Person den Haushalt, und wer ist noch dabei?
+    const ichAdmin = ich?.role === "admin";
+    const andere = mitglieder.filter((mitglied) => mitglied.user_id !== ichId);
+    // Ein Admin mit weiteren Mitgliedern gibt erst die Rolle ab, dann kann er sein Konto löschen.
+    const rolleZuerst = ichAdmin && andere.length > 0;
 
     // Einzahl und Mehrzahl. Seite setzt die Zahl in die Ziffernschrift.
     const anzahl = mitglieder.length === 1 ? "1 Mitglied" : `${mitglieder.length} Mitglieder`;
@@ -127,6 +133,70 @@ export default function HaushaltAnsicht({
                         </form>
                     </Karte>
                 </div>
+            </div>
+
+            {/* F11: Rolle abgeben, Haushalt löschen, Konto löschen. Jedes Löschen braucht ein Häkchen,
+                damit ein versehentlicher Klick nichts löscht. */}
+            <div className="mt-16 grid gap-12 lg:grid-cols-2 lg:gap-10">
+                {rolleZuerst && (
+                    <Karte titel="Admin-Rolle übertragen">
+                        <p className="text-tinte-2">
+                            Wer den Haushalt verwaltet, kann ihn löschen. Gib die Rolle an ein anderes Mitglied weiter.
+                        </p>
+                        <form action={rolleUebertragen} className="mt-4 flex max-w-[34rem] flex-col gap-4">
+                            <Auswahl label="Neues Admin-Mitglied" name="mitglied" required>
+                                {andere.map((mitglied) => (
+                                    <option key={mitglied.user_id} value={mitglied.user_id}>
+                                        {mitglied.anzeigename}
+                                    </option>
+                                ))}
+                            </Auswahl>
+                            <div>
+                                <Knopf art="neben" breit wartenText="Wird übertragen …">
+                                    Rolle übertragen
+                                </Knopf>
+                            </div>
+                        </form>
+                    </Karte>
+                )}
+
+                {ichAdmin && (
+                    <Karte titel="Haushalt löschen">
+                        <p className="text-tinte-2">
+                            Alle Geräte, Programme, Warnungen und der Verlauf werden gelöscht, für alle Mitglieder. Die
+                            Konten bleiben, jeder kann danach einen neuen Haushalt anlegen oder beitreten.
+                        </p>
+                        <form action={haushaltLoeschen} className="mt-4 flex flex-col items-start gap-3">
+                            <Haken label="Ja, ich möchte den Haushalt mit allen Daten löschen." required />
+                            <Knopf art="gefahr" breit wartenText="Wird gelöscht …">
+                                Haushalt endgültig löschen
+                            </Knopf>
+                        </form>
+                    </Karte>
+                )}
+
+                <Karte titel="Konto löschen">
+                    {rolleZuerst ? (
+                        <p className="text-tinte-2">
+                            Du verwaltest diesen Haushalt. Übertrage zuerst die Admin-Rolle an ein anderes Mitglied,
+                            dann kannst du dein Konto löschen.
+                        </p>
+                    ) : (
+                        <>
+                            <p className="text-tinte-2">
+                                {ichAdmin
+                                    ? "Du bist das einzige Mitglied. Mit deinem Konto wird auch der Haushalt mit allen Daten gelöscht."
+                                    : "Dein Konto und deine Anmeldung werden gelöscht. Der Haushalt und seine Einträge bleiben für die anderen."}
+                            </p>
+                            <form action={kontoLoeschen} className="mt-4 flex flex-col items-start gap-3">
+                                <Haken label="Ja, ich möchte mein Konto löschen." required />
+                                <Knopf art="gefahr" breit wartenText="Wird gelöscht …">
+                                    Konto endgültig löschen
+                                </Knopf>
+                            </form>
+                        </>
+                    )}
+                </Karte>
             </div>
         </Seite>
     );

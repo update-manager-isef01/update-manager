@@ -3,16 +3,17 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ladeMeldungen } from "@/lib/bsi";
 import { gleicheAb } from "@/lib/abgleich-ausfuehren";
 import { sendeMail } from "@/lib/mail";
-import { erinnerungsMail, warnMail } from "@/lib/mailinhalte";
+import { erinnerungsMail, sammelMail, warnMail } from "@/lib/mailinhalte";
 import type { MailInhalt } from "@/lib/mailvorlage";
+import { verteile, type Punkt } from "@/lib/sammeln";
 import { heute, istFaellig, tageSeit } from "@/lib/status";
 import type { Eintrag, Meldung } from "@/lib/typen";
 
 // Der Abruf darf bis zu 60 Sekunden dauern: Feed laden, Datenbank lesen, Mails verschicken.
 export const maxDuration = 60;
 
-// Höchstens so viele Mails je Haushalt und Lauf. Was darüber hinausgeht, kommt am nächsten Tag dran.
-// So kann ein Haushalt mit sehr vielen Einträgen nicht das Mail-Kontingent aller verbrauchen.
+// Höchstens so viele Mails je Haushalt und Lauf (eine pro Mitglied). Was darüber hinausgeht, kommt am
+// nächsten Tag dran. So kann ein sehr großer Haushalt nicht das Mail-Kontingent aller verbrauchen.
 const HOECHSTENS_MAILS = 20;
 
 // Die Adresse der App für die Links in den E-Mails, ohne Schrägstrich am Ende.
@@ -29,8 +30,9 @@ function appAdresse() {
 // Der tägliche Abruf. Vercel ruft diese Adresse einmal am Tag auf (siehe vercel.json).
 // Für jeden Haushalt:
 //   1. Bestand mit den BSI-Meldungen abgleichen und neue Treffer speichern
-//   2. zu Warnungen, die noch niemand per E-Mail bekommen hat, eine E-Mail schicken
-//   3. an fällige Prüfungen erinnern (höchstens einmal pro Woche je Eintrag)
+//   2. neue Warnungen und fällige Prüfungen sammeln (Prüfung höchstens einmal pro Woche je Eintrag)
+//   3. jedem Mitglied höchstens eine Mail schicken (F8). Der Abruf läuft einmal am Tag, also ist das
+//      höchstens eine Mail pro Tag. Bei nur einem Punkt kommt die ausführliche Einzelmail.
 export async function GET(request: Request) {
     // Nur Vercel kennt das Passwort CRON_SECRET. Alle anderen werden abgewiesen.
     const erlaubt = `Bearer ${process.env.CRON_SECRET}`;
@@ -114,28 +116,6 @@ async function bearbeiteHaushalt(
         }
     }
 
-    // So viele Mails gingen in diesem Lauf schon an diesen Haushalt.
-    let mails = 0;
-
-    // Schickt eine Mail an die zuständige Person, sonst an alle im Haushalt.
-    // Gibt zurück, ob mindestens eine Mail angenommen wurde.
-    async function benachrichtige(eintrag: Eintrag, inhalt: MailInhalt) {
-        const zustaendig = eintrag.zustaendig ? mailVon.get(eintrag.zustaendig) : undefined;
-        const empfaenger = zustaendig ? [zustaendig] : [...mailVon.values()];
-
-        let verschickt = false;
-        for (const an of empfaenger) {
-            if (mails >= HOECHSTENS_MAILS) {
-                break;
-            }
-            mails = mails + 1;
-            if (await sendeMail(an, inhalt)) {
-                verschickt = true;
-            }
-        }
-        return verschickt;
-    }
-
     const { data, error: fehlerEintraege } = await supabase
         .from("eintraege")
         .select("*")
@@ -149,9 +129,9 @@ async function bearbeiteHaushalt(
     const neue = await gleicheAb(supabase, haushaltId, meldungen);
     const neueWarnungen = neue.filter((warnung) => warnung.sicher).length;
 
-    // 2. E-Mails zu allen offenen Warnungen, zu denen noch keine rausging (gemailt_am ist leer).
-    //    Das sind die neuen von eben, aber auch Warnungen, die der Knopf „Abgleich jetzt starten“
-    //    gefunden hat, und solche, bei denen der Versand beim letzten Mal gescheitert ist.
+    // 2a. Offene Warnungen, zu denen noch keine Mail rausging (gemailt_am ist leer). Das sind die neuen
+    //     von eben, aber auch Warnungen, die der Knopf „Abgleich jetzt starten“ gefunden hat, und solche,
+    //     bei denen der Versand beim letzten Mal gescheitert ist.
     const { data: ungemeldet, error: fehlerWarnungen } = await supabase
         .from("warnungen")
         .select("id, eintrag_id, link")
@@ -164,45 +144,72 @@ async function bearbeiteHaushalt(
         throw new Error(fehlerWarnungen.message);
     }
 
-    // Einträge, zu denen in diesem Lauf schon eine Mail rausging.
-    const gemeldet = new Set<string>();
-
+    // Pro Eintrag ein Punkt (zur neuesten Meldung), auch wenn sich mehrere Warnungen angesammelt haben.
+    const warnIds = new Map<string, string[]>(); // eintrag_id → ids der Warnungen
+    const warnLink = new Map<string, string>(); // eintrag_id → Link der neuesten Meldung
+    const punkte: Punkt[] = [];
     for (const warnung of ungemeldet ?? []) {
         const eintrag = eintraege.find((e) => e.id === warnung.eintrag_id);
         if (!eintrag) {
             continue;
         }
-
-        // Pro Eintrag nur eine Mail (zur neuesten Meldung), auch wenn sich mehrere angesammelt haben.
-        let verschickt = gemeldet.has(eintrag.id);
-        if (!verschickt) {
-            verschickt = await benachrichtige(eintrag, warnMail(eintrag, adresse, warnung.link));
+        if (!warnIds.has(eintrag.id)) {
+            warnIds.set(eintrag.id, []);
+            warnLink.set(eintrag.id, warnung.link);
+            punkte.push({ art: "warnung", eintrag });
         }
+        warnIds.get(eintrag.id)?.push(warnung.id);
+    }
 
-        // Nur wenn wirklich eine Mail rausging, gilt die Warnung als gemeldet.
-        if (verschickt) {
-            gemeldet.add(eintrag.id);
-            await supabase.from("warnungen").update({ gemailt_am: new Date().toISOString() }).eq("id", warnung.id);
+    // 2b. Fällige Prüfungen, an die in den letzten sieben Tagen noch nicht erinnert wurde.
+    for (const eintrag of eintraege) {
+        const schonErinnert = eintrag.erinnert_am && tageSeit(eintrag.erinnert_am) < 7;
+        if (istFaellig(eintrag) && !schonErinnert) {
+            punkte.push({ art: "pruefung", eintrag });
         }
     }
 
-    // 3. Erinnerungen an fällige Prüfungen.
-    let erinnerungen = 0;
-    for (const eintrag of eintraege) {
-        const schonErinnert = eintrag.erinnert_am && tageSeit(eintrag.erinnert_am) < 7;
-        if (!istFaellig(eintrag) || schonErinnert) {
-            continue;
+    // 3. Eine Mail pro Person. Ein Punkt gilt als erledigt, sobald ihn mindestens eine Mail enthielt,
+    //    die angenommen wurde. Sonst versucht es der Abruf am nächsten Tag noch einmal.
+    const zugestellt = new Set<Punkt>();
+    let mails = 0;
+    for (const [an, seinePunkte] of verteile(punkte, mailVon)) {
+        if (mails >= HOECHSTENS_MAILS) {
+            break;
         }
+        mails = mails + 1;
+        if (await sendeMail(an, mailFuer(seinePunkte, adresse, warnLink))) {
+            seinePunkte.forEach((punkt) => zugestellt.add(punkt));
+        }
+    }
 
-        const verschickt = await benachrichtige(eintrag, erinnerungsMail(eintrag, adresse));
-
-        // Nur wenn wirklich eine Mail rausging, gilt die Erinnerung als erledigt.
-        // Sonst versucht es der Abruf am nächsten Tag noch einmal.
-        if (verschickt) {
+    let erinnerungen = 0;
+    for (const punkt of zugestellt) {
+        if (punkt.art === "warnung") {
+            await supabase
+                .from("warnungen")
+                .update({ gemailt_am: new Date().toISOString() })
+                .in("id", warnIds.get(punkt.eintrag.id) ?? []);
+        } else {
             erinnerungen = erinnerungen + 1;
-            await supabase.from("eintraege").update({ erinnert_am: heute() }).eq("id", eintrag.id);
+            await supabase.from("eintraege").update({ erinnert_am: heute() }).eq("id", punkt.eintrag.id);
         }
     }
 
     return { neueWarnungen, erinnerungen };
+}
+
+// Ein Punkt: die ausführliche Einzelmail. Mehrere: die Sammelmail mit einer Liste.
+function mailFuer(punkte: Punkt[], adresse: string, warnLink: Map<string, string>): MailInhalt {
+    if (punkte.length === 1) {
+        const [punkt] = punkte;
+        return punkt.art === "warnung"
+            ? warnMail(punkt.eintrag, adresse, warnLink.get(punkt.eintrag.id) ?? "")
+            : erinnerungsMail(punkt.eintrag, adresse);
+    }
+    return sammelMail(
+        punkte.filter((p) => p.art === "warnung").map((p) => p.eintrag),
+        punkte.filter((p) => p.art === "pruefung").map((p) => p.eintrag),
+        adresse
+    );
 }

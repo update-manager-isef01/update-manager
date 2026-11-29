@@ -39,3 +39,30 @@ export function erinnerungsMail(eintrag: Eintrag, adresse: string): MailInhalt {
         knopf: adresse ? { text: "Prüfung abhaken", adresse: `${adresse}/bestand/${eintrag.id}` } : undefined,
     };
 }
+
+// Sammelmail (F8): Hat ein Mitglied an einem Tag mehr als eine Sache zu tun, kommt alles in einer Mail.
+// warnungen: Einträge mit neuer Warnung, pruefungen: Einträge mit fälliger Prüfung.
+export function sammelMail(warnungen: Eintrag[], pruefungen: Eintrag[], adresse: string): MailInhalt {
+    const anzahl = warnungen.length + pruefungen.length;
+    const teile = [
+        warnungen.length === 1 ? "1 Warnung" : warnungen.length > 1 ? `${warnungen.length} Warnungen` : "",
+        pruefungen.length === 1 ? "1 Prüfung" : pruefungen.length > 1 ? `${pruefungen.length} Prüfungen` : "",
+    ].filter(Boolean);
+
+    return {
+        art: warnungen.length > 0 ? "warnung" : "erinnerung",
+        betreff: `Update-Manager: ${teile.join(" und ")}`,
+        vorschau: `Heute stehen ${anzahl} Dinge an. Alles in einer Mail.`,
+        titel: `Heute stehen ${anzahl} Dinge an.`,
+        text:
+            warnungen.length > 0
+                ? "Das BSI warnt vor Sicherheitslücken, die deine Geräte oder Programme betreffen können. Auf der Übersicht stehen zu jedem Punkt die Schritte und die Meldung des BSI."
+                : "Ein paar Prüfungen sind fällig. Schau nach, ob es Updates gibt, und hake die Prüfung danach in der App ab.",
+        schritteTitel: "Das steht an",
+        schritte: [
+            ...warnungen.map((eintrag) => `${mailName(eintrag)}: möglicherweise betroffen, Update einspielen.`),
+            ...pruefungen.map((eintrag) => `${mailName(eintrag)}: Prüfung fällig.`),
+        ],
+        knopf: adresse ? { text: "Zur Übersicht", adresse: `${adresse}/dashboard` } : undefined,
+    };
+}

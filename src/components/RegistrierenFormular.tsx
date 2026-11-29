@@ -106,6 +106,14 @@ export default function RegistrierenFormular() {
                     </Hinweis>
                 )}
 
+                <p className="text-sm text-tinte-2">
+                    Was mit deinen Daten passiert, steht im{" "}
+                    <Link href="/datenschutz" className="font-semibold text-tinte underline underline-offset-4">
+                        Datenschutz
+                    </Link>
+                    .
+                </p>
+
                 <Knopf type="submit" voll wartet={wartet} wartenText="Konto wird angelegt …" className="mt-1">
                     Konto anlegen
                 </Knopf>

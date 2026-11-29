@@ -7,6 +7,8 @@ const TEXTE: Record<string, { art: "gut" | "warnung"; text: string }> = {
     geprueft: { art: "gut", text: "Danke! Die Prüfung ist eingetragen." },
     eingabe: { art: "warnung", text: "Bitte fülle Art, Hersteller und Name aus." },
     fehler: { art: "warnung", text: "Das hat nicht geklappt. Bitte versuche es noch einmal." },
+    rolle: { art: "gut", text: "Die Admin-Rolle ist übertragen." },
+    "rolle-zuerst": { art: "warnung", text: "Übertrage zuerst die Admin-Rolle an ein anderes Mitglied." },
 };
 
 export function meldungText(kuerzel: string | string[] | undefined) {

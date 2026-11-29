@@ -27,7 +27,7 @@ export default async function Anmelden(props: PageProps<"/anmelden">) {
             platteTitel="Anmelden"
             beispiel
         >
-            <AnmeldenFormular linkAbgelaufen={meldung === "bestaetigung-abgelaufen"} />
+            <AnmeldenFormular linkAbgelaufen={meldung === "bestaetigung-abgelaufen"} kontoGeloescht={meldung === "konto-geloescht"} />
         </SchmaleSeite>
     );
 }

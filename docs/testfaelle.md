@@ -4,7 +4,7 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 25.11.2026: 60 von 60 bestanden.
+Start mit `npm test`. Stand 29.11.2026: 64 von 64 bestanden.
 
 Viele Titel in den Abgleich-Tests stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die
 Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrome XPS“ oder „Foo & Bar“.
@@ -60,6 +60,10 @@ klein getippt; die Schritte passen zur Art (App im Store, Programm im Menü, Ger
 **Rückmeldungen** (`src/lib/meldungen.test.ts`, 2 Tests): Bekannte Kürzel werden zu Sätzen; unbekannte Kürzel in der
 Adresse (auch „constructor“) ergeben keine Rückmeldung.
 
+**Sammelmail (F8)** (`src/lib/sammeln.test.ts`, 4 Tests): Mehrere Punkte an einem Tag landen pro Person in einer
+Liste, Warnungen zuerst. Die zuständige Person bekommt ihre Punkte allein; gibt es sie nicht mehr, geht der Punkt an
+alle. Ohne Punkte keine Mail.
+
 **E-Mails** (`src/lib/mail.test.ts`, 3 Tests): Die HTML-Vorlage zeigt Text nur als Text (kein eingeschleustes HTML) und setzt nur https-Links. Der Name eines Eintrags in E-Mails: normale Namen bleiben, wie sie
 sind; Links, Zeilenumbrüche und lange Texte kommen nicht durch.
 
@@ -89,6 +93,12 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M29 | Angemeldet die Startseite `/` aufrufen | Weiterleitung auf die Übersicht statt Anmeldeformular | |
 | M30 | Eine Adresse aufrufen, die es nicht gibt, z. B. `/abc` | Seite „Diese Seite gibt es nicht.“ mit Knopf „Zur Übersicht“ | |
 | M33 | Auf „Haushalt“ den eigenen Namen ändern und „Namen speichern“ drücken, am Handy danach gleich noch einmal | Oben steht der Hinweis „Gespeichert.“, der neue Name steht in der Mitgliederliste. Auch beim zweiten Mal springt die Seite nach oben zum Hinweis. Ein Name nur aus Leerzeichen wird vom Browser abgelehnt | |
+| M38 | Als Admin mit weiteren Mitgliedern auf „Haushalt“ unter „Admin-Rolle übertragen“ ein Mitglied wählen und übertragen | Hinweis „Die Admin-Rolle ist übertragen.“; in der Mitgliederliste verwaltet jetzt das andere Mitglied den Haushalt; „Haushalt löschen“ ist für mich verschwunden | |
+| M39 | Als Admin mit weiteren Mitgliedern „Konto löschen“ ansehen | Kein Knopf, nur der Satz „Übertrage zuerst die Admin-Rolle …“ | |
+| M40 | Als Mitglied (nicht Admin) „Konto löschen“ ohne Häkchen drücken, dann mit Häkchen | Ohne Häkchen verlangt der Browser das Kästchen. Mit Häkchen: Anmeldeseite mit „Dein Konto ist gelöscht.“; Anmelden mit den alten Daten klappt nicht; bei den anderen fehlt das Mitglied in der Liste, Haushalt und Einträge sind noch da, Einträge mit dieser Zuständigkeit stehen auf „alle“ | |
+| M41 | Als einziges Mitglied (Admin) „Konto löschen“ mit Häkchen | Anmeldeseite mit „Dein Konto ist gelöscht.“; Haushalt, Einträge, Verlauf und Warnungen sind in der Datenbank weg | |
+| M42 | Als Admin „Haushalt löschen“ mit Häkchen | Weiter zu „Haushalt einrichten“; alle Mitglieder landen beim nächsten Aufruf dort; Einträge, Verlauf, Warnungen und Einladungscode sind weg; die Konten gibt es noch | |
+| M43 | Fuß einer beliebigen Seite: „Datenschutz“; außerdem der Link unter „Konto anlegen“ | Seite „Datenschutz.“ mit gespeicherten Daten, Speicherorten (Supabase und Vercel Frankfurt, Resend EU), Löschen und Rechten | |
 
 ### Bestand und Aktualisierung
 
@@ -126,4 +136,5 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 |---|---|---|---|
 | M26 | `/api/cron/abgleich` ohne Passwort aufrufen | Antwort 401 „Nicht erlaubt“ | |
 | M27 | Es gibt eine neue Warnung (vom Abruf selbst oder vorher über „Abgleich jetzt starten“ gefunden). Abruf mit `CRON_SECRET` auslösen | E-Mail an die zuständige Person. Ein zweiter Abruf schickt zur selben Warnung keine weitere | |
+| M44 | Am selben Tag gibt es für ein Mitglied mehrere Punkte (z. B. Warnung zu Chrome, Prüfung von Chrome und Firefox fällig). Abruf auslösen | Genau eine Mail „Update-Manager: 1 Warnung und 2 Prüfungen“ mit allen Punkten in einer Liste; ein zweiter Abruf am selben Tag schickt nichts mehr | |
 | M28 | Abruf auslösen, Prüfung fällig | Erinnerungs-E-Mail, am nächsten Tag keine zweite | |

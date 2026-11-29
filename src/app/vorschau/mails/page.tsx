@@ -1,4 +1,4 @@
-// Vorschau der zwei E-Mails der App (Warnung und Erinnerung) mit den Daten von „Familie Berger“.
+// Vorschau der E-Mails der App (Warnung, Erinnerung und Sammelmail) mit den Daten von „Familie Berger“.
 // Jede Mail steht in einem eigenen Rahmen, einmal in Handy-Breite und einmal so breit wie am Computer.
 // So sieht man das HTML genau so, wie es an Resend geht.
 import type { Metadata } from "next";
@@ -6,7 +6,7 @@ import { fritzbox, standOffen } from "@/app/vorschau/beispiel";
 import { nurLokal } from "@/app/vorschau/nur-lokal";
 import { Karte } from "@/components/ui/Karte";
 import { SchmaleSeite } from "@/components/ui/SchmaleSeite";
-import { erinnerungsMail, warnMail } from "@/lib/mailinhalte";
+import { erinnerungsMail, sammelMail, warnMail } from "@/lib/mailinhalte";
 import { mailHtml, mailText } from "@/lib/mailvorlage";
 
 export const metadata: Metadata = { title: "Vorschau: E-Mails" };
@@ -22,6 +22,15 @@ export default function VorschauMails() {
     const mails = [
         { titel: "Warnung: Update nötig", inhalt: warnMail(firefox, APP, BSI_LINK) },
         { titel: "Erinnerung: Prüfung fällig", inhalt: erinnerungsMail(fritzbox, APP) },
+        // Mehr als ein Punkt an einem Tag: alles in einer Mail (F8).
+        {
+            titel: "Sammelmail: mehrere Punkte an einem Tag",
+            inhalt: sammelMail(
+                [firefox],
+                standOffen.eintraege.filter((e) => e.id !== firefox.id).slice(0, 2),
+                APP
+            ),
+        },
     ];
 
     return (

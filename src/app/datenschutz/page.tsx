@@ -1,0 +1,98 @@
+// Seite /datenschutz: Welche Daten die App speichert, wo, wie lange und wie man sie löscht (Q3).
+// Verlinkt im Fuß jeder Seite (src/app/layout.tsx) und bei „Konto anlegen“.
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SchmaleSeite } from "@/components/ui/SchmaleSeite";
+
+export const metadata: Metadata = { title: "Datenschutz" };
+
+const LINK = "font-semibold text-tinte underline decoration-[1.5px] underline-offset-4 hover:decoration-[2.5px]";
+
+// Ein Abschnitt: Überschrift und Text.
+function Abschnitt({ titel, children }: { titel: string; children: React.ReactNode }) {
+    return (
+        <section className="border-t border-linie pt-5">
+            <h3 className="font-display text-xl font-semibold leading-tight">{titel}</h3>
+            <div className="mt-2 flex flex-col gap-2 text-tinte-2">{children}</div>
+        </section>
+    );
+}
+
+export default function Datenschutz() {
+    return (
+        <SchmaleSeite
+            titel="Datenschutz."
+            einleitung="Die App speichert nur, was sie braucht, um dich an Updates zu erinnern. Hier steht, was das ist, wo es liegt und wie du es wieder löschst."
+            platteTitel="Was mit deinen Daten passiert"
+        >
+            <div className="flex flex-col gap-6">
+                <Abschnitt titel="Wer dahintersteht">
+                    <p>
+                        Der Update-Manager ist ein Prototyp aus einem Studienprojekt (ISEF01, IU Internationale
+                        Hochschule). Verantwortlich ist das Projektteam. Die App ist nicht für den dauerhaften Einsatz
+                        gedacht.
+                    </p>
+                </Abschnitt>
+
+                <Abschnitt titel="Welche Daten gespeichert werden">
+                    <ul className="list-disc pl-5">
+                        <li>Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt, niemand kann es lesen).</li>
+                        <li>Haushalt: sein Name, der Einladungscode, wer Mitglied ist, wer ihn verwaltet und dein Anzeigename.</li>
+                        <li>
+                            Geräte und Programme: Art, Hersteller, Name, Version, wie oft du erinnert werden möchtest,
+                            wann zuletzt geprüft wurde und wer sich darum kümmert.
+                        </li>
+                        <li>Warnungen und Verlauf: welche Meldung des BSI zu welchem Eintrag passt und was ihr damit gemacht habt.</li>
+                    </ul>
+                    <p>
+                        Es gibt keine Werbung, kein Tracking und keine Statistik-Dienste. Die App setzt nur die Cookies,
+                        die für die Anmeldung nötig sind.
+                    </p>
+                </Abschnitt>
+
+                <Abschnitt titel="Wo die Daten liegen">
+                    <ul className="list-disc pl-5">
+                        <li>Datenbank und Anmeldung: Supabase, Rechenzentrum in Frankfurt am Main.</li>
+                        <li>Die App selbst: Vercel, die Funktionen laufen in Frankfurt am Main.</li>
+                        <li>E-Mails: Resend, Versand über ein Rechenzentrum in der EU (Irland).</li>
+                    </ul>
+                    <p>
+                        Die Meldungen holt die App einmal am Tag vom Bürger-CERT des BSI. Dabei werden keine Daten von
+                        dir an das BSI geschickt.
+                    </p>
+                </Abschnitt>
+
+                <Abschnitt titel="Wozu und wie lange">
+                    <p>
+                        Die Daten werden nur genutzt, damit die App funktioniert: Anmeldung, Übersicht, Abgleich mit
+                        den Meldungen des BSI und E-Mails zu Warnungen und fälligen Prüfungen (Art. 6 Abs. 1 lit. b
+                        DSGVO). Sie bleiben gespeichert, bis du dein Konto oder den Haushalt löschst.
+                    </p>
+                </Abschnitt>
+
+                <Abschnitt titel="So löschst du deine Daten">
+                    <p>
+                        Auf der Seite „Haushalt“ ganz unten. „Konto löschen“ entfernt dein Konto. Der Haushalt bleibt für
+                        die anderen. Wer den Haushalt verwaltet, gibt vorher die Rolle an ein anderes Mitglied ab. Ist
+                        niemand sonst im Haushalt, wird er mitgelöscht. „Haushalt löschen“ entfernt den Haushalt mit
+                        allen Geräten, Programmen, Warnungen und dem Verlauf.
+                    </p>
+                </Abschnitt>
+
+                <Abschnitt titel="Deine Rechte">
+                    <p>
+                        Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen oder einschränken lassen,
+                        sie mitnehmen und der Verarbeitung widersprechen. Außerdem kannst du dich bei einer
+                        Datenschutz-Aufsichtsbehörde beschweren.
+                    </p>
+                </Abschnitt>
+
+                <p className="border-t border-linie pt-5">
+                    <Link href="/" className={LINK}>
+                        Zur Startseite
+                    </Link>
+                </p>
+            </div>
+        </SchmaleSeite>
+    );
+}

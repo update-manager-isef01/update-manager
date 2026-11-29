@@ -295,3 +295,47 @@ export async function nameSpeichern(formData: FormData) {
     allesNeuLaden();
     redirect(mitZaehler("/haushalt?meldung=gespeichert"), RedirectType.replace);
 }
+
+// „Admin-Rolle übertragen“ auf der Seite Haushalt. Die Datenbank prüft, dass die aufrufende Person
+// Admin ist und das neue Mitglied zum selben Haushalt gehört.
+export async function rolleUebertragen(formData: FormData) {
+    const { supabase } = await holeHaushalt();
+
+    const { error } = await supabase.rpc("rolle_uebertragen", { neuer_admin: text(formData, "mitglied", 40) });
+
+    allesNeuLaden();
+    redirect(mitZaehler(`/haushalt?meldung=${error ? "fehler" : "rolle"}`), RedirectType.replace);
+}
+
+// „Haushalt löschen“ (nur Admin): Haushalt mit Mitgliedschaften, Code, Einträgen, Verlauf und Warnungen.
+// Die Konten bleiben. Alle landen beim nächsten Aufruf bei „Haushalt einrichten“.
+export async function haushaltLoeschen() {
+    const { supabase } = await holeHaushalt();
+
+    const { error } = await supabase.rpc("haushalt_loeschen");
+
+    if (error) {
+        redirect(mitZaehler("/haushalt?meldung=fehler"), RedirectType.replace);
+    }
+
+    allesNeuLaden();
+    redirect("/haushalt/einrichten", RedirectType.replace);
+}
+
+// „Konto löschen“. Ein Admin mit weiteren Mitgliedern muss vorher die Rolle abgeben (prüft die Datenbank).
+// Ist der Admin allein, löscht die Datenbank den Haushalt mit.
+export async function kontoLoeschen() {
+    const supabase = await createClient();
+
+    const { error } = await supabase.rpc("konto_loeschen");
+
+    if (error) {
+        const ziel = error.message.includes("Admin-Rolle") ? "rolle-zuerst" : "fehler";
+        redirect(mitZaehler(`/haushalt?meldung=${ziel}`), RedirectType.replace);
+    }
+
+    // Das Konto gibt es nicht mehr. Die Cookies der Anmeldung auf diesem Gerät werden gelöscht.
+    await supabase.auth.signOut({ scope: "local" });
+    allesNeuLaden();
+    redirect("/anmelden?meldung=konto-geloescht", RedirectType.replace);
+}

@@ -24,7 +24,7 @@ Voraussetzung ist Node.js 22.18 oder neuer (entwickelt mit Node 24). Mit ältere
 
 2. `.env.example` nach `.env.local` kopieren und die Werte eintragen. Für den Start reichen die ersten zwei (Supabase-Adresse und Publishable Key).
 
-3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0005`.
+3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0006`.
 
 4. E-Mail-Bestätigung: Für den ersten Start ohne eigenen Mailversand in Supabase unter „Authentication → Sign In / Providers → Email“ die Option „Confirm email“ ausschalten. Sobald der Mailversand über Resend eingerichtet ist (siehe unten), die Option wieder einschalten. Die App kommt mit beiden Einstellungen zurecht: Mit Bestätigung zeigt sie nach der Registrierung den Hinweis, dass eine E-Mail unterwegs ist.
 
@@ -65,10 +65,9 @@ Die Testfälle zum Durchklicken stehen in `docs/testfaelle.md`.
    „Redirect URLs“ zusätzlich `http://localhost:3000/**` erlauben.
 5. Der tägliche Abgleich (`vercel.json`, „crons“) läuft nur in der Production-Version, einmal am Tag zwischen 6 und 7 Uhr
    UTC. Vercel schickt dabei `CRON_SECRET` mit. Von Hand auslösen: in Vercel unter „Settings → Cron Jobs“ auf „Run“.
-6. Das Repository gehört der Organisation `update-manager-isef01` und ist privat. Im kostenlosen Vercel-Tarif lässt
-   sich so ein Repository nicht verbinden, deshalb deployt ein Push nicht von selbst. Neue Version veröffentlichen:
-   `npx vercel login` (einmal), `npx vercel link --project update-manager` (einmal pro Rechner), danach nach jedem
-   Push `npx vercel deploy --prod`.
+6. Das Repository gehört der Organisation `update-manager-isef01`, ist öffentlich und mit Vercel verbunden. Jeder Push
+   auf `main` wird automatisch veröffentlicht (Production), andere Branches bekommen eine eigene Vorschau-Adresse.
+   Die App läuft unter https://app.update-manager-haushalt.com.
 
 ## E-Mails über Resend
 
@@ -77,9 +76,11 @@ E-Mails kommen von zwei Stellen, beide über den Dienst Resend:
 - **Warnungen und Erinnerungen** verschickt die App selbst im täglichen Abruf, über die Resend-API (`RESEND_API_KEY`,
   `MAIL_ABSENDER`, Code in `src/lib/mail.ts`). Die Mails kommen als HTML im Stil der App und zusätzlich als reiner Text
   (Vorlage in `src/lib/mailvorlage.ts`, Inhalte in `src/lib/mailinhalte.ts`, ansehen unter `/vorschau/mails`).
-  Zu jeder Warnung geht genau eine Mail raus, auch wenn sie über den
-  Knopf „Abgleich jetzt starten“ gefunden wurde; scheitert der Versand, versucht es der Abruf am nächsten Tag wieder.
-  Pro Haushalt und Tag sind es höchstens 20 Mails.
+  Jedes Mitglied bekommt pro Tag höchstens eine Mail (F8): Gibt es nur eine neue Warnung oder fällige Prüfung, kommt
+  die ausführliche Einzelmail, bei mehreren eine Sammelmail mit Liste (`src/lib/sammeln.ts`, `sammelMail()`).
+  Zu jeder Warnung geht nur einmal eine Mail raus, auch wenn sie über den Knopf „Abgleich jetzt starten“ gefunden
+  wurde; scheitert der Versand, versucht es der Abruf am nächsten Tag wieder. Pro Haushalt und Tag sind es höchstens
+  20 Mails.
 - **Die Bestätigungsmail nach der Registrierung** verschickt Supabase, sobald „Confirm email“ eingeschaltet ist. Der
   eingebaute Versand von Supabase schickt nur wenige Mails pro Stunde und nur an Adressen aus dem eigenen
   Supabase-Team. Deshalb in Supabase unter „Authentication → SMTP Settings“ Resend eintragen: Host `smtp.resend.com`,
@@ -113,6 +114,7 @@ src/app                    Seiten. Jeder Ordner ist eine Adresse. Eine Seite lä
   passwort-vergessen/      Link für ein neues Passwort anfordern
   passwort-neu/            Neues Passwort festlegen (Ziel des Links aus der Mail)
   auth/confirm/            Löst den Code aus den Mails von Supabase erst per Knopf ein (Schutz vor Link-Scannern)
+  datenschutz/              Datenschutzerklärung (Q3)
   haushalt/einrichten/     Haushalt anlegen oder per Code beitreten
   dashboard/               Übersicht: was als Nächstes zu tun ist, Haushaltsleiste, weitere Aufgaben
   bestand/                 Liste, neu eintragen, einzelner Eintrag
@@ -243,7 +245,10 @@ Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach
 ## Sicherheit und Datenschutz
 
 - **Nur der eigene Haushalt:** Jede Tabelle hat Row Level Security. Die Datenbank selbst gibt nur Zeilen des eigenen Haushalts heraus, unabhängig vom Code der App.
-- **Rollen legt die Datenbank fest:** Haushalt anlegen und beitreten läuft über geprüfte Funktionen, nicht über direktes Schreiben.
+- **Rollen legt die Datenbank fest:** Haushalt anlegen, beitreten, Admin-Rolle übertragen, Haushalt löschen und Konto löschen laufen über geprüfte Funktionen (`0005`, `0006`), nicht über direktes Schreiben.
+- **Löschen (F11):** Auf der Seite „Haushalt“ löscht jedes Mitglied sein Konto. Der Admin löscht den Haushalt mit allen Daten. Ein Admin mit weiteren Mitgliedern überträgt vor dem Löschen seines Kontos die Rolle; ist er allein, verschwindet der Haushalt mit.
+- **Datenschutzerklärung:** `/datenschutz`, verlinkt im Fuß jeder Seite und bei „Konto anlegen“.
+- **Bestätigungs- und Passwort-Links** werden erst per Knopf eingelöst (`src/app/auth/confirm/`). Programme, die Links in Mails vorab öffnen (z. B. Microsoft 365), bestätigen so kein Konto und verbrauchen keinen Link.
 - **Wenig Daten:** Gespeichert werden die E-Mail-Adresse, der Name des Haushalts, ein frei gewählter Anzeigename und die Geräteliste mit Verlauf und Warnungen. Keine Adressen.
 - **Geheime Schlüssel** stehen nur in `.env.local` beziehungsweise in den Einstellungen von Vercel, nie im Repository.
 - **E-Mails:** Hersteller und Name eines Geräts tippen Nutzer selbst ein. In E-Mails steht davon nur ein bereinigter, kurzer Name ohne Links (`mailName()` in `src/lib/mail.ts`). Der Link zur Meldung steht nur darin, wenn er zum BSI führt.
@@ -255,8 +260,8 @@ Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach
 - Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Bei unsicheren Treffern fragt die App nach, statt zu warnen.
 - Das BSI meldet vor allem Programme und Betriebssysteme. Für viele Haushaltsgeräte (Fernseher, Drucker) gibt es selten Meldungen. Deshalb gibt es zusätzlich die regelmäßige Prüf-Erinnerung.
 - Die Liste der Suchbegriffe (`suchbegriffe()` in `src/lib/abgleich.ts`) kennt nur häufige Geräte. Für andere gilt nur der Vergleich von Hersteller und Name.
-- Solange in Supabase „Confirm email“ ausgeschaltet ist, prüft niemand, ob eine E-Mail-Adresse der Person gehört, die sich registriert. In diesem Zustand nur mit eigenen Testadressen arbeiten.
-- Der Einladungscode läuft nicht ab und lässt sich nicht erneuern. Wer ihn kennt, kann dem Haushalt beitreten, und ein Mitglied lässt sich nicht wieder entfernen.
+- Mails an Adressen der Hochschule (Microsoft 365) landen dort in einer Quarantäne. Für Tests deshalb private Adressen nutzen.
+- Der Einladungscode läuft nicht ab und lässt sich nicht erneuern. Wer ihn kennt, kann dem Haushalt beitreten. Ein Mitglied kann der Admin nicht entfernen; es kann nur selbst sein Konto löschen.
 - Die Zahl der Einträge je Haushalt ist nicht begrenzt.
 - Eine Content-Security-Policy gibt es noch nicht. Next.js braucht dafür einen eigenen Schlüssel je Anfrage (Nonce); das wäre ein eigener Arbeitsschritt.
 - `cacheComponents` von Next.js ist bewusst ausgeschaltet (Begründung in `next.config.ts`).

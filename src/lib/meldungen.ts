@@ -4,6 +4,7 @@
 const TEXTE: Record<string, { art: "gut" | "warnung"; text: string }> = {
     gespeichert: { art: "gut", text: "Gespeichert." },
     geloescht: { art: "gut", text: "Der Eintrag wurde gelöscht." },
+    "nicht-gefunden": { art: "warnung", text: "Diesen Eintrag gibt es nicht mehr. Vielleicht wurde er gelöscht." },
     geprueft: { art: "gut", text: "Danke! Die Prüfung ist eingetragen." },
     eingabe: { art: "warnung", text: "Bitte fülle Art, Hersteller und Name aus." },
     fehler: { art: "warnung", text: "Das hat nicht geklappt. Bitte versuche es noch einmal." },

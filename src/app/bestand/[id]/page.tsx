@@ -29,9 +29,10 @@ export default async function EintragSeite(props: PageProps<"/bestand/[id]">) {
     const stand = await holeStand();
     const eintrag = stand.eintraege.find((e) => e.id === id);
 
-    // Gibt es den Eintrag nicht (oder gehört er zu einem anderen Haushalt): zurück zur Liste.
+    // Gibt es den Eintrag nicht (gelöscht, oder er gehört zu einem anderen Haushalt): zurück zur Liste,
+    // mit Hinweis. Das passiert zum Beispiel über einen alten Link aus einer Mail oder den Zurück-Knopf.
     if (!eintrag) {
-        redirect("/bestand");
+        redirect("/bestand?meldung=nicht-gefunden");
     }
 
     // In der Reihenfolge, in der sie beigetreten sind (wie auf der Seite „Haushalt“).

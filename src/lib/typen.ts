@@ -13,6 +13,7 @@ export type Eintrag = {
     zuletzt_geprueft_am: string | null;
     erinnert_am: string | null;
     zustaendig: string | null;
+    geraet_id?: string | null; // F5: Programm läuft auf diesem Gerät (Eintrag mit art „geraet“)
 };
 
 export type Warnung = {

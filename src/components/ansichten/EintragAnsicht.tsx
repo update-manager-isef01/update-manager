@@ -40,6 +40,9 @@ export default function EintragAnsicht({
     verlauf,
     meldung,
 }: EintragAnsichtProps) {
+    // F5: Zuordnung zwischen Programm und Gerät, aus den Einträgen des Haushalts.
+    const geraetDazu = stand.eintraege.find((e) => e.id === eintrag.geraet_id);
+    const programme = stand.eintraege.filter((e) => e.geraet_id === eintrag.id);
     // Die Leuchte des Eintrags. Jeder Eintrag hat im Stand eine; "gut" ist nur eine Sicherheit.
     const stufe: Stufe = stand.stufen.get(eintrag.id) ?? "gut";
 
@@ -135,6 +138,12 @@ export default function EintragAnsicht({
                             { label: "Erinnerung", wert: intervallText(eintrag.pruef_intervall_tage) },
                             { label: "Von selbst aktuell", wert: eintrag.auto_update ? "Ja" : "Nein" },
                             { label: "Zuständig", wert: person ? person.anzeigename : "Alle im Haushalt" },
+                            // F5: Bei einem Programm das Gerät, bei einem Gerät die Programme darauf.
+                            ...(eintrag.art === "anwendung"
+                                ? [{ label: "Läuft auf", wert: geraetDazu ? geraetName(geraetDazu) : "Keinem Gerät zugeordnet" }]
+                                : programme.length > 0
+                                  ? [{ label: "Programme darauf", wert: programme.map(geraetName).join(", ") }]
+                                  : []),
                         ]}
                     />
                 }
@@ -145,6 +154,7 @@ export default function EintragAnsicht({
                     eintrag={eintrag}
                     mitglieder={mitglieder}
                     ichId={ichId}
+                    geraete={stand.eintraege.filter((e) => e.art === "geraet")}
                     zweispaltig
                     knopfArt="neben"
                 />
@@ -163,6 +173,11 @@ export default function EintragAnsicht({
             </Karte>
         </Seite>
     );
+}
+
+// „AVM FRITZ!Box 7590“: Hersteller und Name, für das Typenschild (F5).
+function geraetName(eintrag: Eintrag) {
+    return `${eintrag.hersteller} ${eintrag.modell}`;
 }
 
 // „Router, Version 8.02.“ oder nur „Drucker.“, wenn keine Version eingetragen ist.

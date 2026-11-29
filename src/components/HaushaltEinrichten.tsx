@@ -45,6 +45,16 @@ export default function HaushaltEinrichten() {
     const [trittBei, setTrittBei] = useState(false);
     const router = useRouter();
 
+    // F1: Den Namen aus der Registrierung übernehmen. Er steht in den Angaben des Kontos (user_metadata).
+    // Ohne ihn bleibt „Mitglied“, ändern lässt er sich jederzeit auf der Seite „Haushalt“.
+    async function nameUebernehmen(supabase: ReturnType<typeof createClient>) {
+        const { data } = await supabase.auth.getUser();
+        const anzeigename = String(data.user?.user_metadata?.anzeigename ?? "").trim();
+        if (anzeigename) {
+            await supabase.rpc("anzeigename_setzen", { neuer_name: anzeigename });
+        }
+    }
+
     // Ruft die Datenbank-Funktion "haushalt_anlegen" auf.
     async function anlegen(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -62,6 +72,7 @@ export default function HaushaltEinrichten() {
             setMeldung(fehlertext(error));
             setLegtAn(false);
         } else {
+            await nameUebernehmen(supabase);
             router.push("/dashboard");
         }
     }
@@ -83,6 +94,7 @@ export default function HaushaltEinrichten() {
             setMeldung(fehlertext(error));
             setTrittBei(false);
         } else {
+            await nameUebernehmen(supabase);
             router.push("/dashboard");
         }
     }

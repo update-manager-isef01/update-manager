@@ -24,7 +24,7 @@ Voraussetzung ist Node.js 22.18 oder neuer (entwickelt mit Node 24). Mit ältere
 
 2. `.env.example` nach `.env.local` kopieren und die Werte eintragen. Für den Start reichen die ersten zwei (Supabase-Adresse und Publishable Key).
 
-3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0006`.
+3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0007`.
 
 4. E-Mail-Bestätigung: Für den ersten Start ohne eigenen Mailversand in Supabase unter „Authentication → Sign In / Providers → Email“ die Option „Confirm email“ ausschalten. Sobald der Mailversand über Resend eingerichtet ist (siehe unten), die Option wieder einschalten. Die App kommt mit beiden Einstellungen zurecht: Mit Bestätigung zeigt sie nach der Registrierung den Hinweis, dass eine E-Mail unterwegs ist.
 
@@ -257,7 +257,8 @@ Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach
 
 ## Bekannte Grenzen
 
-- Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Bei unsicheren Treffern fragt die App nach, statt zu warnen.
+- Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Deshalb heißt Rot „möglicherweise betroffen“, mit einer Anleitung zum Selbstprüfen und dem Knopf „Trifft nicht zu“. Bei unsicheren Treffern fragt die App nach, statt zu warnen.
+- Der tägliche Abruf speichert die Meldungen in der Tabelle `meldungen` (F6). Ein neuer oder geänderter Eintrag wird sofort gegen diese Liste geprüft. Programme lassen sich einem Gerät zuordnen (F5, `eintraege.geraet_id`).
 - Das BSI meldet vor allem Programme und Betriebssysteme. Für viele Haushaltsgeräte (Fernseher, Drucker) gibt es selten Meldungen. Deshalb gibt es zusätzlich die regelmäßige Prüf-Erinnerung.
 - Die Liste der Suchbegriffe (`suchbegriffe()` in `src/lib/abgleich.ts`) kennt nur häufige Geräte. Für andere gilt nur der Vergleich von Hersteller und Name.
 - Mails an Adressen der Hochschule (Microsoft 365) landen dort in einer Quarantäne. Für Tests deshalb private Adressen nutzen.

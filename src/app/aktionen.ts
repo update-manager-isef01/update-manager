@@ -8,7 +8,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { holeHaushalt } from "@/lib/haushalt";
-import { gleicheAb } from "@/lib/abgleich-ausfuehren";
+import { gespeicherteMeldungen, gleicheAb } from "@/lib/abgleich-ausfuehren";
 import { ladeMeldungen } from "@/lib/bsi";
 import { heute } from "@/lib/status";
 import type { Meldung } from "@/lib/typen";
@@ -35,7 +35,7 @@ function mitZaehler(adresse: string) {
 
 // Legt einen Eintrag an oder ändert ihn (wenn eine id mitkommt).
 export async function eintragSpeichern(formData: FormData) {
-    const { supabase } = await holeHaushalt();
+    const { supabase, haushaltId } = await holeHaushalt();
 
     const id = text(formData, "id");
     const intervall = Number(formData.get("pruef_intervall_tage"));
@@ -49,6 +49,8 @@ export async function eintragSpeichern(formData: FormData) {
         auto_update: formData.get("auto_update") === "on",
         pruef_intervall_tage: intervall >= 1 && intervall <= 365 ? Math.round(intervall) : 30,
         zustaendig: text(formData, "zustaendig") || null,
+        // F5: Nur ein Programm läuft auf einem Gerät. Ob es das Gerät im Haushalt gibt, prüft die Datenbank.
+        geraet_id: text(formData, "art") === "anwendung" ? text(formData, "geraet_id", 40) || null : null,
     };
 
     // Falsche Eingabe abfangen: Pflichtfelder dürfen nicht leer sein.
@@ -87,8 +89,24 @@ export async function eintragSpeichern(formData: FormData) {
         }
     }
 
+    // F6: Den Eintrag sofort gegen die gespeicherten Meldungen des BSI prüfen, nicht erst beim nächsten
+    // täglichen Abruf. Gibt es einen Treffer, geht es zur Übersicht mit dem Hinweis wie nach einem Abgleich.
+    let ziel = "/bestand?meldung=gespeichert";
+    try {
+        const meldungen = await gespeicherteMeldungen(supabase);
+        if (meldungen.length > 0) {
+            const neue = await gleicheAb(supabase, haushaltId, meldungen);
+            if (neue.length > 0) {
+                const warnungen = neue.filter((warnung) => warnung.sicher).length;
+                ziel = mitZaehler(`/dashboard?abgleich=ok&warnungen=${warnungen}&fragen=${neue.length - warnungen}`);
+            }
+        }
+    } catch {
+        // Der Eintrag ist gespeichert. Der tägliche Abruf holt die Prüfung nach.
+    }
+
     allesNeuLaden();
-    redirect("/bestand?meldung=gespeichert");
+    redirect(ziel);
 }
 
 // Löscht einen Eintrag. Verlauf und Warnungen dazu verschwinden mit (on delete cascade).
@@ -216,6 +234,8 @@ export async function warnungBeantworten(formData: FormData) {
     // "Betrifft mich nicht" gilt auch für ältere offene Rückfragen zu diesem Eintrag.
     // Sonst käme nach jeder Antwort gleich die nächste Frage zum selben Gerät.
     if (antwort === "nein") {
+        // Diese Meldung (auch eine sichere Warnung, F10 „nicht zutreffend“) und alle offenen Rückfragen.
+        await supabase.from("warnungen").update({ status: "betrifft_nicht" }).eq("id", id);
         await supabase
             .from("warnungen")
             .update({ status: "betrifft_nicht" })

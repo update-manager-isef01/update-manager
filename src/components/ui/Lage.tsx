@@ -1,4 +1,4 @@
-// DESIGN: Der Lagesatz als H1 der Übersicht („Firefox braucht ein Update.“) mit dem Lagebericht darunter.
+// DESIGN: Der Lagesatz als H1 der Übersicht („Firefox ist möglicherweise betroffen.“) mit dem Lagebericht darunter.
 // Ist alles aktuell, steht vor der H1 eine große grüne Leuchte.
 import { Leuchte } from "@/components/ui/Leuchte";
 import { mitZahlen } from "@/components/ui/Zahl";

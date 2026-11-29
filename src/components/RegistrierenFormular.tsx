@@ -18,6 +18,7 @@ const LINK = [
 ].join(" ");
 
 export default function RegistrierenFormular() {
+    const [anzeigename, setAnzeigename] = useState("");
     const [email, setEmail] = useState("");
     const [passwort, setPasswort] = useState("");
     const [meldung, setMeldung] = useState("");
@@ -40,6 +41,9 @@ export default function RegistrierenFormular() {
         const { data, error } = await supabase.auth.signUp({
             email: email,
             password: passwort,
+            // F1: frei gewählter Name. Er wird beim Anlegen oder Beitreten des Haushalts übernommen
+            // (src/components/HaushaltEinrichten.tsx).
+            options: { data: { anzeigename: anzeigename.trim() } },
         });
 
         if (error) {
@@ -70,6 +74,18 @@ export default function RegistrierenFormular() {
     return (
         <>
             <form onSubmit={registrieren} className="flex flex-col gap-5">
+                <Feld
+                    label="Dein Name"
+                    name="anzeigename"
+                    autoComplete="given-name"
+                    hinweis="Ein Vorname reicht. So sehen dich die anderen im Haushalt."
+                    value={anzeigename}
+                    onChange={(e) => setAnzeigename(e.target.value)}
+                    maxLength={40}
+                    pattern=".*\S.*"
+                    title="Bitte trag hier etwas ein."
+                    required
+                />
                 <Feld
                     label="E-Mail-Adresse"
                     name="email"

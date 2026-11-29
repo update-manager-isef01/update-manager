@@ -138,13 +138,13 @@ test("Alles aktuell: grüne Leuchte, keine Aufgaben, ruhiger Lagebericht", () =>
     assert.equal(
         lagebericht(stand),
         "Für alle 6 Geräte und Programme gibt es keinen offenen Hinweis und keine fällige Prüfung. " +
-            "Die App schaut jeden Tag von selbst nach, ob das BSI vor neuen Lücken warnt."
+            "Ob überall die neueste Version installiert ist, kann die App nicht sehen. Sie schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt."
     );
 });
 
 test("Familie Berger: Sätze und Aufgaben wie im Entwurf", () => {
     const stand = familieBerger();
-    assert.equal(lagesatz(stand), "Firefox braucht ein Update.");
+    assert.equal(lagesatz(stand), "Firefox ist möglicherweise betroffen.");
     assert.equal(
         lagebericht(stand),
         "2 von 6 Geräten und Programmen sind aktuell. " +
@@ -178,7 +178,7 @@ test("Lagesatz: Einzahl und Mehrzahl, das Wichtigste zuerst", () => {
     // Warnungen
     assert.equal(
         lagesatz(berechneStand([eins, zwei], [warnung("a", "2")], STICHTAG)),
-        "Firefox braucht ein Update."
+        "Firefox ist möglicherweise betroffen."
     );
     assert.equal(
         lagesatz(berechneStand([eins, zwei], [warnung("a", "1"), warnung("b", "2")], STICHTAG)),
@@ -213,7 +213,7 @@ test("Lagebericht nennt nur, was die Überschrift nicht nennt", () => {
         [warnung("a", "1")],
         STICHTAG
     );
-    assert.equal(lagesatz(stand), "Firefox braucht ein Update.");
+    assert.equal(lagesatz(stand), "Firefox ist möglicherweise betroffen.");
     assert.equal(
         lagebericht(stand),
         "1 von 3 Geräten und Programmen ist aktuell. Eine Prüfung ist fällig."
@@ -234,7 +234,7 @@ test("Nur ein Eintrag: kein „1 von 1“", () => {
     assert.equal(
         lagebericht(aktuell),
         "Für Firefox gibt es keinen offenen Hinweis und keine fällige Prüfung. " +
-            "Die App schaut jeden Tag von selbst nach, ob das BSI vor neuen Lücken warnt."
+            "Ob überall die neueste Version installiert ist, kann die App nicht sehen. Sie schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt."
     );
 
     // Satz 1 fällt weg. Die Rückfrage zum selben Eintrag ist keine eigene Aufgabe
@@ -244,7 +244,7 @@ test("Nur ein Eintrag: kein „1 von 1“", () => {
         [warnung("a", "1"), warnung("b", "1", { sicher: false })],
         STICHTAG
     );
-    assert.equal(lagesatz(mitWarnung), "Firefox braucht ein Update.");
+    assert.equal(lagesatz(mitWarnung), "Firefox ist möglicherweise betroffen.");
     assert.equal(lagebericht(mitWarnung), "");
 });
 
@@ -308,7 +308,7 @@ test("Aufgaben: pro Eintrag nur eine, die erste in der Reihenfolge", () => {
         aufgaben(stand).map((aufgabe) => (aufgabe.art === "faellig" ? aufgabe.eintrag.id : aufgabe.warnung.id)),
         ["neu", "router-neu"]
     );
-    assert.equal(lagesatz(stand), "Chrome braucht ein Update.");
+    assert.equal(lagesatz(stand), "Chrome ist möglicherweise betroffen.");
     assert.equal(
         lagebericht(stand),
         "0 von 2 Geräten und Programmen sind aktuell. Eine Frage wartet auf dich."

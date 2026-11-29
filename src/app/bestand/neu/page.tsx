@@ -14,5 +14,12 @@ export default async function NeuerEintragSeite() {
     // In der Reihenfolge, in der sie beigetreten sind (wie auf der Seite „Haushalt“).
     const mitglieder = await holeMitglieder();
 
-    return <NeuAnsicht kopf={kopfVon(haushalt, stand)} mitglieder={mitglieder} ichId={haushalt.user.id} />;
+    return (
+        <NeuAnsicht
+            kopf={kopfVon(haushalt, stand)}
+            mitglieder={mitglieder}
+            ichId={haushalt.user.id}
+            geraete={stand.eintraege.filter((e) => e.art === "geraet")}
+        />
+    );
 }

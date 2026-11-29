@@ -269,14 +269,23 @@ function WarnungBlock({ eintrag, warnung, flach = false }: WarnungProps & { flac
             erklaerung={erklaerung(eintrag)}
             schritte={{ liste: schritte(eintrag) }}
             aktion={
-                <AntwortFormular warnung={warnung} antwort="erledigt">
-                    <Knopf breit wartenText="Wird eingetragen …">
-                        <Check aria-hidden="true" />
-                        Update ist eingespielt
-                        {/* Für Screenreader: Gibt es mehrere Warnungen, sagt der Knopf, zu welchem Eintrag er gehört. */}
-                        <span className="sr-only">{`: ${geraetName(eintrag)}`}</span>
-                    </Knopf>
-                </AntwortFormular>
+                // F10: Update eingespielt, oder die Meldung trifft nicht zu (z. B. andere Version).
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <AntwortFormular warnung={warnung} antwort="erledigt">
+                        <Knopf breit wartenText="Wird eingetragen …">
+                            <Check aria-hidden="true" />
+                            Update ist eingespielt
+                            {/* Für Screenreader: Gibt es mehrere Warnungen, sagt der Knopf, zu welchem Eintrag er gehört. */}
+                            <span className="sr-only">{`: ${geraetName(eintrag)}`}</span>
+                        </Knopf>
+                    </AntwortFormular>
+                    <AntwortFormular warnung={warnung} antwort="nein">
+                        <Knopf art="neben" breit wartenText="Wird eingetragen …">
+                            Trifft nicht zu
+                            <span className="sr-only">{`: ${geraetName(eintrag)}`}</span>
+                        </Knopf>
+                    </AntwortFormular>
+                </div>
             }
             anlage={<Anlage href={warnung.link} kennung={warnung.meldung_id} titel={warnung.titel} />}
         />

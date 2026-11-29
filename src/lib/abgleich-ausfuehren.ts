@@ -52,3 +52,29 @@ export async function gleicheAb(
 
     return (neue ?? []) as Warnung[];
 }
+
+// F6: Der tägliche Abruf speichert die Meldungen des BSI in der eigenen Datenbank.
+// Fällt das BSI einmal aus, sind sie trotzdem da (MS 1, Risiko R4).
+export async function meldungenSpeichern(supabase: SupabaseClient, meldungen: Meldung[]) {
+    const zeilen = meldungen.map((m) => ({
+        id: m.id,
+        titel: m.titel,
+        link: m.link,
+        risiko: m.risiko,
+        datum: m.datum || null,
+    }));
+    const { error } = await supabase.from("meldungen").upsert(zeilen, { onConflict: "id" });
+    if (error) {
+        throw new Error(error.message);
+    }
+}
+
+// F6: Die gespeicherten Meldungen, zum Beispiel um einen neuen Eintrag sofort zu prüfen.
+// Gibt eine leere Liste zurück, wenn noch nichts gespeichert ist oder die Tabelle fehlt.
+export async function gespeicherteMeldungen(supabase: SupabaseClient): Promise<Meldung[]> {
+    const { data, error } = await supabase.from("meldungen").select("id, titel, link, risiko, datum");
+    if (error || !data) {
+        return [];
+    }
+    return data.map((m) => ({ ...m, datum: m.datum ?? "" }));
+}

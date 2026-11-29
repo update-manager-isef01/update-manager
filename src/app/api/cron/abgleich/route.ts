@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ladeMeldungen } from "@/lib/bsi";
-import { gleicheAb } from "@/lib/abgleich-ausfuehren";
+import { gleicheAb, meldungenSpeichern } from "@/lib/abgleich-ausfuehren";
 import { sendeMail } from "@/lib/mail";
 import { erinnerungsMail, sammelMail, warnMail } from "@/lib/mailinhalte";
 import type { MailInhalt } from "@/lib/mailvorlage";
@@ -60,6 +60,14 @@ export async function GET(request: Request) {
 
     const supabase = createAdminClient();
     const adresse = appAdresse();
+
+    // F6: Meldungen speichern. Neue Einträge prüft die App dann sofort gegen diese Liste.
+    // Klappt das nicht, läuft der Abgleich trotzdem weiter.
+    try {
+        await meldungenSpeichern(supabase, meldungen);
+    } catch (fehler) {
+        console.error("Meldungen konnten nicht gespeichert werden:", fehler);
+    }
 
     // Fehlerfall: Datenbank nicht erreichbar oder Schlüssel falsch. Das soll nicht wie ein
     // erfolgreicher Abruf ohne Haushalte aussehen.

@@ -269,7 +269,7 @@ export function lagesatz(stand: Stand) {
     const faellige = liste.filter((aufgabe) => aufgabe.art === "faellig");
 
     if (warnungen.length === 1) {
-        return `${kurzname(warnungen[0].eintrag)} braucht ein Update.`;
+        return `${kurzname(warnungen[0].eintrag)} ist möglicherweise betroffen.`;
     }
     if (warnungen.length > 1) {
         return `${zahlwort(warnungen.length, { gross: true })} Warnungen sind offen.`;
@@ -311,7 +311,7 @@ export function lagebericht(stand: Stand) {
         // Grün heißt nur: kein offener Hinweis und keine fällige Prüfung.
         const wer =
             gesamt === 1 ? kurzname(stand.eintraege[0]) : `alle ${gesamt} Geräte und Programme`;
-        return `Für ${wer} gibt es keinen offenen Hinweis und keine fällige Prüfung. Die App schaut jeden Tag von selbst nach, ob das BSI vor neuen Lücken warnt.`;
+        return `Für ${wer} gibt es keinen offenen Hinweis und keine fällige Prüfung. Ob überall die neueste Version installiert ist, kann die App nicht sehen. Sie schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt.`;
     }
 
     // Satz 1. Bei nur einem Eintrag fällt er weg: Den nennt der Lagesatz schon.

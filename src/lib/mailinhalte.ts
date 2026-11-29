@@ -12,9 +12,9 @@ export function warnMail(eintrag: Eintrag, adresse: string, link: string): MailI
 
     return {
         art: "warnung",
-        betreff: `Wichtiges Update für ${name}`,
+        betreff: `Sicherheitswarnung: ${name} ist möglicherweise betroffen`,
         vorschau: `Das BSI warnt vor einer Sicherheitslücke. So spielst du das Update ein.`,
-        titel: `${name} braucht ein Update.`,
+        titel: `${name} ist möglicherweise betroffen.`,
         text: erklaerung(eintrag, name),
         schritteTitel: schritteTitel(eintrag),
         schritte: schritte(eintrag),

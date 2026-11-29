@@ -94,6 +94,7 @@ type EintragFormularProps = {
     neu?: boolean; // Vorschlagstasten unter „Art“ und „Hersteller“
     zweispaltig?: boolean; // ab 1024 px zwei Spalten (unter „Angaben ändern“)
     knopfArt?: "haupt" | "neben"; // Aussehen des Knopfs „Speichern“
+    geraete?: Eintrag[]; // F5: Geräte des Haushalts, auf denen ein Programm laufen kann
 };
 
 export default function EintragFormular({
@@ -103,6 +104,7 @@ export default function EintragFormular({
     neu = false,
     zweispaltig = false,
     knopfArt = "haupt",
+    geraete = [],
 }: EintragFormularProps) {
     // Erinnerung: Steht ein ungewöhnlicher Wert in der Datenbank (z. B. 14 Tage), bekommt er eine
     // eigene Karte. Sonst wäre keine Karte gewählt, und beim Speichern ginge der Wert verloren.
@@ -213,6 +215,25 @@ export default function EintragFormular({
                 defaultValue={intervall}
                 optionen={intervalle}
             />
+
+            {/* F5: Ein Programm einem Gerät zuordnen. Bei Geräten speichert die Aktion nichts davon. */}
+            {geraete.some((geraet) => geraet.id !== eintrag?.id) && (
+                <Auswahl
+                    label="Auf welchem Gerät läuft es?"
+                    name="geraet_id"
+                    hinweis="Nur für Programme und Apps. Bei einem Gerät einfach so lassen."
+                    defaultValue={eintrag?.geraet_id ?? ""}
+                >
+                    <option value="">Keinem Gerät zugeordnet</option>
+                    {geraete
+                        .filter((geraet) => geraet.id !== eintrag?.id)
+                        .map((geraet) => (
+                            <option key={geraet.id} value={geraet.id}>
+                                {`${geraet.hersteller} ${geraet.modell}`}
+                            </option>
+                        ))}
+                </Auswahl>
+            )}
 
             {mitglieder.length <= KARTEN_BIS ? (
                 // In der schmalen rechten Spalte (zweispaltig) passen zwei Karten nebeneinander, sonst drei.

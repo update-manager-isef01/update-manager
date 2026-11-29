@@ -27,7 +27,7 @@ export type MailInhalt = {
     art: "warnung" | "erinnerung" | "konto"; // konto: Mails von Supabase (Bestätigung, Passwort)
     betreff: string;
     vorschau: string; // kurzer Satz, den viele Mailprogramme neben dem Betreff zeigen
-    titel: string; // große Überschrift, z. B. „Mozilla Firefox braucht ein Update.“
+    titel: string; // große Überschrift, z. B. „Mozilla Firefox ist möglicherweise betroffen.“
     text: string; // Erklärung in einem Absatz
     schritteTitel?: string; // z. B. „So geht’s beim Browser“
     schritte?: string[];

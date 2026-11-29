@@ -99,6 +99,7 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M41 | Als einziges Mitglied (Admin) „Konto löschen“ mit Häkchen | Anmeldeseite mit „Dein Konto ist gelöscht.“; Haushalt, Einträge, Verlauf und Warnungen sind in der Datenbank weg | |
 | M42 | Als Admin „Haushalt löschen“ mit Häkchen | Weiter zu „Haushalt einrichten“; alle Mitglieder landen beim nächsten Aufruf dort; Einträge, Verlauf, Warnungen und Einladungscode sind weg; die Konten gibt es noch | |
 | M43 | Fuß einer beliebigen Seite: „Datenschutz“; außerdem der Link unter „Konto anlegen“ | Seite „Datenschutz.“ mit gespeicherten Daten, Speicherorten (Supabase und Vercel Frankfurt, Resend EU), Löschen und Rechten | |
+| M45 | „Konto anlegen“ mit Namen „Paula“, bestätigen, Haushalt anlegen (oder beitreten) | Auf „Haushalt“ steht „Paula (du)“ statt „Mitglied“ (F1) | |
 
 ### Bestand und Aktualisierung
 
@@ -113,17 +114,20 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M17 | Angaben ändern und speichern | Änderung steht in der Liste | |
 | M18 | Eintrag löschen: erst ohne Häkchen auf „Endgültig löschen“, dann mit Häkchen | Ohne Häkchen passiert nichts; mit Häkchen ist der Eintrag aus der Liste verschwunden | |
 | M31 | Beim Eintragen im Feld „Hersteller“ nur Leerzeichen eingeben und speichern | Der Browser meldet „Bitte trag hier etwas ein.“, die anderen Eingaben bleiben stehen | |
+| M46 | Programm „Firefox“ eintragen und bei „Auf welchem Gerät läuft es?“ den Laptop wählen | Seite von Firefox: Typenschild „Läuft auf: … Laptop“; Seite des Laptops: „Programme darauf: Mozilla Firefox“. Wird der Laptop gelöscht, bleibt Firefox ohne Zuordnung (F5) | |
+| M47 | Nach einem täglichen Abruf (Meldungen gespeichert) einen neuen Eintrag anlegen, zu dem es eine Meldung gibt, z. B. „Mozilla Firefox“ | Nach dem Speichern sofort die Übersicht mit „Abgleich fertig: 1 neue Warnung“, ohne „Abgleich jetzt starten“ (F6) | |
 | M34 | Zwei Einträge in zwei Tabs des Browsers öffnen | Jeder Tab zeigt Hersteller und Name des Eintrags im Titel, z. B. „AVM FRITZ!Box 7590 – Update-Manager“ | |
 
 ### Warnungen und Erinnerungen
 
 | Nr. | Schritte | Erwartet | Ergebnis |
 |---|---|---|---|
-| M19 | Mit Eintrag „Mozilla Firefox“: „Abgleich jetzt starten“ | Hinweis „Abgleich fertig“ mit Zahl der neuen Warnungen; Überschrift „Firefox braucht ein Update.“, Platte „Als Nächstes“ mit Erklärung und Schritten | |
+| M19 | Mit Eintrag „Mozilla Firefox“: „Abgleich jetzt starten“ | Hinweis „Abgleich fertig“ mit Zahl der neuen Warnungen; Überschrift „Firefox ist möglicherweise betroffen.“ (F7), Erklärung mit „So prüfst du es“, Platte „Als Nächstes“ mit Erklärung und Schritten | |
 | M20 | Mit Eintrag „Unbekannt / Chrome“: Abgleich starten | Rückfrage „Betrifft dich das?“ | |
 | M21 | Rückfrage mit „Nein“ beantworten, Abgleich erneut starten | Die Rückfrage kommt nicht wieder | |
 | M22 | Rückfrage mit „Ja“ beantworten | Der Eintrag steht jetzt als Warnung (rote Leuchte) mit Schritten unter „Als Nächstes“ oder „Weitere Aufgaben“ | |
 | M23 | Bei einer Warnung „Update ist eingespielt“ | Alle offenen Warnungen und Rückfragen zu diesem Eintrag verschwinden; die Leuchte des Eintrags und die der Wortmarke ändern sich; der Hinweis „Abgleich fertig …“ steht nicht mehr da | |
+| M48 | Bei einer roten Warnung „Trifft nicht zu“ drücken | Warnung verschwindet, Leuchte wechselt, im Verlauf steht „Meldung betrifft dieses … nicht“; ein neuer Abgleich bringt dieselbe Meldung nicht wieder (F10) | |
 | M24 | Neuer Eintrag ohne Prüfdatum | Leuchte in der Haushaltsleiste gelb schraffiert mit „fällig“; Eintrag steht als Aufgabe auf der Übersicht | |
 | M25 | Leuchten bei: alles aktuell / Prüfung fällig / Warnung offen (F7) | Jeder Eintrag als Leuchte in der Haushaltsleiste: grün mit Haken / gelb schraffiert / rot mit „!“. Mit offenen Aufgaben stimmt der Satz „x von y … sind aktuell.“; ist alles aktuell, steht dort (ab zwei Einträgen) „Alle y Geräte und Programme sind auf dem neuesten Stand.“ Die Wortmarke zeigt die dringendste Leuchte | |
 | M32 | In „Geräte und Programme“ einen Eintrag mit Warnung anklicken | Die Seite des Eintrags öffnet sich, oben der Hinweis „Für dieses … gibt es eine Warnung.“ mit Link „Zur Übersicht“; Ändern und Löschen sind möglich | |

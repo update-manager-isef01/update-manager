@@ -179,7 +179,9 @@
            statt über den Rand zu laufen. Alle anderen Wörter bleiben ganz (anders als mit „anywhere“). */
         overflow-wrap: break-word;
     }
-    h1, h2, h3 { text-wrap: balance; }
+    /* hyphens: Lange deutsche Wörter („Sicherheitshinweise“) trennt der Browser auf schmalen Handys,
+       statt sie über den Rand laufen zu lassen. Die Regeln kommen aus lang="de" im html-Element. */
+    h1, h2, h3 { text-wrap: balance; hyphens: auto; overflow-wrap: break-word; }
     p, li, dd { text-wrap: pretty; }
     button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
     :focus-visible { outline: 3px solid var(--tinte); outline-offset: 3px; }

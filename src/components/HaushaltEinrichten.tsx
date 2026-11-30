@@ -5,7 +5,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Feld } from "@/components/ui/Feld";
+import { kontoLoeschen } from "@/app/aktionen";
+import { Feld, Haken } from "@/components/ui/Feld";
 import { Hinweis } from "@/components/ui/Karte";
 import { Knopf } from "@/components/ui/Knopf";
 import { SchmaleSeite } from "@/components/ui/SchmaleSeite";
@@ -36,7 +37,11 @@ function fehlertext(error: { code?: string; message: string }) {
     return "Das hat nicht geklappt. Bitte versuche es noch einmal.";
 }
 
-export default function HaushaltEinrichten() {
+export default function HaushaltEinrichten({
+    kontoMeldung,
+}: {
+    kontoMeldung?: { art: "gut" | "warnung"; text: string };
+}) {
     const [name, setName] = useState("");
     const [code, setCode] = useState("");
     const [meldung, setMeldung] = useState("");
@@ -165,6 +170,29 @@ export default function HaushaltEinrichten() {
                     </section>
                 }
             />
+
+            {/* N16: Wer (noch) in keinem Haushalt ist, kann sein Konto hier löschen.
+                Rückfrage über das Pflicht-Häkchen, wie auf der Seite „Haushalt“. */}
+            <section aria-labelledby="konto-titel" className="mt-10 border-t border-linie pt-6">
+                <h2 id="konto-titel" className="font-display text-xl font-semibold leading-tight">
+                    Konto löschen
+                </h2>
+                <p className="mt-2 text-tinte-2">
+                    Du möchtest die App doch nicht nutzen? Dann lösche hier dein Konto und deine Anmeldung.
+                </p>
+                {kontoMeldung && (
+                    <div className="mt-4">
+                        <Hinweis art={kontoMeldung.art}>{kontoMeldung.text}</Hinweis>
+                    </div>
+                )}
+                <form action={kontoLoeschen} className="mt-4 flex flex-col items-start gap-3">
+                    <input type="hidden" name="von" value="einrichten" />
+                    <Haken label="Ja, ich möchte mein Konto löschen." required />
+                    <Knopf art="gefahr" breit wartenText="Wird gelöscht …">
+                        Konto endgültig löschen
+                    </Knopf>
+                </form>
+            </section>
         </SchmaleSeite>
     );
 }

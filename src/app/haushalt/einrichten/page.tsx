@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import HaushaltEinrichten from "@/components/HaushaltEinrichten";
+import { meldungText } from "@/lib/meldungen";
 
 export const metadata: Metadata = { title: "Haushalt einrichten" };
 
-export default async function HaushaltEinrichtenSeite() {
+export default async function HaushaltEinrichtenSeite(props: PageProps<"/haushalt/einrichten">) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getUser();
 
@@ -32,5 +33,7 @@ export default async function HaushaltEinrichtenSeite() {
         redirect("/dashboard");
     }
 
-    return <HaushaltEinrichten />;
+    // Rückmeldung von „Konto löschen“, falls das nicht geklappt hat.
+    const anfrage = await props.searchParams;
+    return <HaushaltEinrichten kontoMeldung={meldungText(anfrage.meldung)} />;
 }

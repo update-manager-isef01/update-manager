@@ -98,6 +98,8 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M40 | Als Mitglied (nicht Admin) „Konto löschen“ ohne Häkchen drücken, dann mit Häkchen | Ohne Häkchen verlangt der Browser das Kästchen. Mit Häkchen: Anmeldeseite mit „Dein Konto ist gelöscht.“; Anmelden mit den alten Daten klappt nicht; bei den anderen fehlt das Mitglied in der Liste, Haushalt und Einträge sind noch da, Einträge mit dieser Zuständigkeit stehen auf „alle“ | |
 | M41 | Als einziges Mitglied (Admin) „Konto löschen“ mit Häkchen | Anmeldeseite mit „Dein Konto ist gelöscht.“; Haushalt, Einträge, Verlauf und Warnungen sind in der Datenbank weg | |
 | M42 | Als Admin „Haushalt löschen“ mit Häkchen | Weiter zu „Haushalt einrichten“; alle Mitglieder landen beim nächsten Aufruf dort; Einträge, Verlauf, Warnungen und Einladungscode sind weg; die Konten gibt es noch | |
+| M50 | Neues Konto ohne Haushalt: auf „Haushalt einrichten“ unten „Konto endgültig löschen“ ohne Häkchen drücken, dann mit Häkchen | Ohne Häkchen meldet das Formular das Pflichtfeld, nichts passiert; mit Häkchen Anmeldeseite mit „Dein Konto ist gelöscht.“, Anmelden mit diesem Konto geht nicht mehr (Benedicts N16) | |
+| M51 | /datenschutz öffnen | Abschnitt „Kontakt“ mit einer E-Mail-Adresse für Auskunft und Löschung und dem Satz, dass sich Konto und Haushalt auch selbst löschen lassen (Benedicts N15) | |
 | M43 | Fuß einer beliebigen Seite: „Datenschutz“; außerdem der Link unter „Konto anlegen“ | Seite „Datenschutz.“ mit gespeicherten Daten, Speicherorten (Supabase und Vercel Frankfurt, Resend EU), Löschen und Rechten | |
 | M45 | „Konto anlegen“ mit Namen „Paula“, bestätigen, Haushalt anlegen (oder beitreten) | Auf „Haushalt“ steht „Paula (du)“ statt „Mitglied“ (F1) | |
 

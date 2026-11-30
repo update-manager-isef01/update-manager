@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SchmaleSeite } from "@/components/ui/SchmaleSeite";
+import { DATENSCHUTZ_KONTAKT } from "@/lib/kontakt";
 
 export const metadata: Metadata = { title: "Datenschutz" };
 
@@ -77,6 +78,10 @@ export default function Datenschutz() {
                         niemand sonst im Haushalt, wird er mitgelöscht. „Haushalt löschen“ entfernt den Haushalt mit
                         allen Geräten, Programmen, Warnungen und dem Verlauf.
                     </p>
+                    <p>
+                        Bist du noch in keinem Haushalt, findest du „Konto löschen“ auf der Seite „Haushalt
+                        einrichten“ unten.
+                    </p>
                 </Abschnitt>
 
                 <Abschnitt titel="Deine Rechte">
@@ -84,6 +89,21 @@ export default function Datenschutz() {
                         Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen oder einschränken lassen,
                         sie mitnehmen und der Verarbeitung widersprechen. Außerdem kannst du dich bei einer
                         Datenschutz-Aufsichtsbehörde beschweren.
+                    </p>
+                </Abschnitt>
+
+                {/* N15: eine Adresse für Auskunft und Löschung. */}
+                <Abschnitt titel="Kontakt">
+                    <p>
+                        Für Auskunft über deine Daten, ihre Löschung und alle anderen Fragen zum Datenschutz schreib an{" "}
+                        <a href={`mailto:${DATENSCHUTZ_KONTAKT}`} className={LINK}>
+                            {DATENSCHUTZ_KONTAKT}
+                        </a>
+                        .
+                    </p>
+                    <p>
+                        Konto und Haushalt kannst du auch selbst in der App löschen, ohne uns zu schreiben (siehe
+                        „So löschst du deine Daten“).
                     </p>
                 </Abschnitt>
 

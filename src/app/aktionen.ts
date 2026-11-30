@@ -343,15 +343,17 @@ export async function haushaltLoeschen() {
 }
 
 // „Konto löschen“. Ein Admin mit weiteren Mitgliedern muss vorher die Rolle abgeben (prüft die Datenbank).
-// Ist der Admin allein, löscht die Datenbank den Haushalt mit.
-export async function kontoLoeschen() {
+// Ist der Admin allein, löscht die Datenbank den Haushalt mit. Ohne Haushalt wird nur das Konto gelöscht
+// (N16: der Knopf auf „Haushalt einrichten“ schickt von=einrichten mit, damit ein Fehler dort erscheint).
+export async function kontoLoeschen(formData: FormData) {
     const supabase = await createClient();
+    const zurueck = formData.get("von") === "einrichten" ? "/haushalt/einrichten" : "/haushalt";
 
     const { error } = await supabase.rpc("konto_loeschen");
 
     if (error) {
         const ziel = error.message.includes("Admin-Rolle") ? "rolle-zuerst" : "fehler";
-        redirect(mitZaehler(`/haushalt?meldung=${ziel}`), RedirectType.replace);
+        redirect(mitZaehler(`${zurueck}?meldung=${ziel}`), RedirectType.replace);
     }
 
     // Das Konto gibt es nicht mehr. Die Cookies der Anmeldung auf diesem Gerät werden gelöscht.

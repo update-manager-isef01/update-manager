@@ -26,7 +26,7 @@ export default function VorschauMails() {
         {
             titel: "Sammelmail: mehrere Punkte an einem Tag",
             inhalt: sammelMail(
-                [firefox],
+                [{ eintrag: firefox, link: BSI_LINK }],
                 standOffen.eintraege.filter((e) => e.id !== firefox.id).slice(0, 2),
                 APP
             ),

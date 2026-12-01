@@ -31,6 +31,8 @@ export type MailInhalt = {
     text: string; // Erklärung in einem Absatz
     schritteTitel?: string; // z. B. „So geht’s beim Browser“
     schritte?: string[];
+    // Sammelmail: ein Abschnitt pro Punkt, jeweils mit eigener Anleitung und Link zur Meldung des BSI.
+    abschnitte?: { titel: string; text: string; quelle?: string }[];
     knopf?: { text: string; adresse: string }; // Link in die App
     quelle?: string; // Link zur Meldung des BSI
     fusszeile?: string; // kleiner Text unter der Platte, sonst der Hinweis zu Warnungen und Erinnerungen
@@ -97,6 +99,23 @@ ${inhalt.schritte
 </table></td></tr>`
             : "";
 
+    const abschnitte = (inhalt.abschnitte ?? [])
+        .map((abschnitt) => {
+            const link = sichereAdresse(abschnitt.quelle);
+            return `<tr><td style="padding:18px 28px 0;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+<td style="border-top:1px solid ${FARBE.linie};padding-top:14px;">
+<p style="margin:0 0 6px;font:700 16px/1.4 ${SCHRIFT};color:${FARBE.tinte};">${maskiere(abschnitt.titel)}</p>
+<p style="margin:0;font:15px/1.55 ${SCHRIFT};color:${FARBE.tinte};">${maskiere(abschnitt.text)}</p>${
+                link
+                    ? `
+<p style="margin:8px 0 0;font:14px/1.5 ${SCHRIFT};color:${FARBE.tinte2};"><a href="${maskiere(link)}" style="color:${FARBE.tinte};font-weight:700;">Meldung des BSI ansehen</a></p>`
+                    : ""
+            }
+</td></tr></table></td></tr>`;
+        })
+        .join("\n");
+
     const knopf = knopfAdresse
         ? // Der Knopf ist grün, nicht schwarz: Postfächer im Dunkelmodus (Yahoo, Outlook) machen die weiße
           // Platte dunkel, ein schwarzer Knopf wäre dann kaum zu sehen. Grün bleibt in beiden Modi deutlich.
@@ -146,6 +165,7 @@ ${leuchte(inhalt.art)}
 </tr></table></td></tr>
 <tr><td style="padding:16px 28px 0;font:16px/1.55 ${SCHRIFT};color:${FARBE.tinte};">${maskiere(inhalt.text)}</td></tr>
 ${schritte}
+${abschnitte}
 ${knopf}
 ${anlage}
 </table></td></tr>
@@ -167,6 +187,10 @@ export function mailText(inhalt: MailInhalt) {
             `${inhalt.schritteTitel ?? "So geht’s"}:\n` +
                 inhalt.schritte.map((schritt, nummer) => `${nummer + 1}. ${schritt}`).join("\n")
         );
+    }
+    for (const abschnitt of inhalt.abschnitte ?? []) {
+        const link = sichereAdresse(abschnitt.quelle);
+        teile.push([abschnitt.titel, abschnitt.text, link ? `Meldung des BSI: ${link}` : ""].filter(Boolean).join("\n"));
     }
     const knopfAdresse = sichereAdresse(inhalt.knopf?.adresse);
     if (knopfAdresse) {

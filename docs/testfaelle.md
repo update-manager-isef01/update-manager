@@ -143,5 +143,6 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 |---|---|---|---|
 | M26 | `/api/cron/abgleich` ohne Passwort aufrufen | Antwort 401 „Nicht erlaubt“ | |
 | M27 | Es gibt eine neue Warnung (vom Abruf selbst oder vorher über „Abgleich jetzt starten“ gefunden). Abruf mit `CRON_SECRET` auslösen | E-Mail an die zuständige Person. Ein zweiter Abruf schickt zur selben Warnung keine weitere | |
-| M44 | Am selben Tag gibt es für ein Mitglied mehrere Punkte (z. B. Warnung zu Chrome, Prüfung von Chrome und Firefox fällig). Abruf auslösen | Genau eine Mail „Update-Manager: 1 Warnung und 2 Prüfungen“ mit allen Punkten in einer Liste; ein zweiter Abruf am selben Tag schickt nichts mehr | |
+| M44 | Am selben Tag gibt es für ein Mitglied mehrere Punkte (z. B. Warnung zu Chrome, Prüfung von Chrome und Firefox fällig). Abruf auslösen | Genau eine Mail „Update-Manager: 1 Warnung und 1 Prüfung“: Chrome steht nur einmal, als Warnung (Benedicts N18), Firefox als Prüfung; ein zweiter Abruf am selben Tag schickt nichts mehr | |
+| M52 | Sammelmail aus M44 öffnen | Bei der Warnung stehen „So prüfst du es“ und der Link „Meldung des BSI ansehen“, kein „Update einspielen“ ohne Prüfung (Benedicts N17) | |
 | M28 | Abruf auslösen, Prüfung fällig | Erinnerungs-E-Mail, am nächsten Tag keine zweite | |

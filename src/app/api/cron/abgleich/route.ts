@@ -216,7 +216,9 @@ function mailFuer(punkte: Punkt[], adresse: string, warnLink: Map<string, string
             : erinnerungsMail(punkt.eintrag, adresse);
     }
     return sammelMail(
-        punkte.filter((p) => p.art === "warnung").map((p) => p.eintrag),
+        punkte
+            .filter((p) => p.art === "warnung")
+            .map((p) => ({ eintrag: p.eintrag, link: warnLink.get(p.eintrag.id) ?? "" })),
         punkte.filter((p) => p.art === "pruefung").map((p) => p.eintrag),
         adresse
     );

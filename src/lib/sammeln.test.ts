@@ -26,7 +26,7 @@ const MAIL_VON = new Map([
     ["ben", "ben@beispiel.de"],
 ]);
 
-test("Sammelmail: drei Punkte ohne Zuständigkeit ergeben je Person eine Liste mit drei Punkten", () => {
+test("Sammelmail: Prüfung fällt weg, wenn derselbe Eintrag eine Warnung hat (N18)", () => {
     const punkte: Punkt[] = [
         { art: "pruefung", eintrag: eintrag("chrome") },
         { art: "warnung", eintrag: eintrag("chrome") },
@@ -35,7 +35,10 @@ test("Sammelmail: drei Punkte ohne Zuständigkeit ergeben je Person eine Liste m
     const proPerson = verteile(punkte, MAIL_VON);
 
     assert.equal(proPerson.size, 2);
-    assert.equal(proPerson.get("anna@beispiel.de")?.length, 3);
+    assert.deepEqual(
+        proPerson.get("anna@beispiel.de")?.map((p) => `${p.eintrag.id} ${p.art}`),
+        ["chrome warnung", "firefox pruefung"]
+    );
     // Warnungen stehen vorn.
     assert.equal(proPerson.get("ben@beispiel.de")?.[0].art, "warnung");
 });

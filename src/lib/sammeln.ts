@@ -6,11 +6,17 @@ export type Punkt = { art: "warnung" | "pruefung"; eintrag: Eintrag };
 
 // mailVon: user_id → E-Mail-Adresse aller Mitglieder des Haushalts.
 // Ein Punkt geht an die zuständige Person, ist niemand zuständig (oder hat sie keine Adresse), an alle.
+// Hat ein Eintrag eine Warnung, fällt seine fällige Prüfung weg (N18): Die Warnung sagt schon,
+// was zu tun ist, sonst stünde derselbe Eintrag zweimal in der Mail.
 // Ergebnis: E-Mail-Adresse → ihre Punkte, Warnungen zuerst.
 export function verteile(punkte: Punkt[], mailVon: Map<string, string>) {
     const proPerson = new Map<string, Punkt[]>();
+    const mitWarnung = new Set(punkte.filter((p) => p.art === "warnung").map((p) => p.eintrag.id));
 
     for (const punkt of punkte) {
+        if (punkt.art === "pruefung" && mitWarnung.has(punkt.eintrag.id)) {
+            continue;
+        }
         const zustaendig = punkt.eintrag.zustaendig ? mailVon.get(punkt.eintrag.zustaendig) : undefined;
         const empfaenger = zustaendig ? [zustaendig] : [...mailVon.values()];
 

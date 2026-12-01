@@ -41,8 +41,13 @@ export function erinnerungsMail(eintrag: Eintrag, adresse: string): MailInhalt {
 }
 
 // Sammelmail (F8): Hat ein Mitglied an einem Tag mehr als eine Sache zu tun, kommt alles in einer Mail.
-// warnungen: Einträge mit neuer Warnung, pruefungen: Einträge mit fälliger Prüfung.
-export function sammelMail(warnungen: Eintrag[], pruefungen: Eintrag[], adresse: string): MailInhalt {
+// Jede Warnung bekommt wie die Einzelmail die Prüfanleitung und den Link zur Meldung des BSI (N17).
+// warnungen: Einträge mit neuer Warnung und Link der Meldung, pruefungen: Einträge mit fälliger Prüfung.
+export function sammelMail(
+    warnungen: { eintrag: Eintrag; link: string }[],
+    pruefungen: Eintrag[],
+    adresse: string
+): MailInhalt {
     const anzahl = warnungen.length + pruefungen.length;
     const teile = [
         warnungen.length === 1 ? "1 Warnung" : warnungen.length > 1 ? `${warnungen.length} Warnungen` : "",
@@ -56,12 +61,24 @@ export function sammelMail(warnungen: Eintrag[], pruefungen: Eintrag[], adresse:
         titel: `Heute stehen ${anzahl} Dinge an.`,
         text:
             warnungen.length > 0
-                ? "Das BSI warnt vor Sicherheitslücken, die deine Geräte oder Programme betreffen können. Auf der Übersicht stehen zu jedem Punkt die Schritte und die Meldung des BSI."
+                ? "Das BSI warnt vor Sicherheitslücken, die deine Geräte oder Programme betreffen können. Ob sie dich wirklich betreffen, prüfst du selbst, wie unten beschrieben."
                 : "Ein paar Prüfungen sind fällig. Schau nach, ob es Updates gibt, und hake die Prüfung danach in der App ab.",
-        schritteTitel: "Das steht an",
-        schritte: [
-            ...warnungen.map((eintrag) => `${mailName(eintrag)}: möglicherweise betroffen, Update einspielen.`),
-            ...pruefungen.map((eintrag) => `${mailName(eintrag)}: Prüfung fällig.`),
+        abschnitte: [
+            ...warnungen.map(({ eintrag, link }) => {
+                const name = mailName(eintrag);
+                return {
+                    titel: `${name}: möglicherweise betroffen`,
+                    text:
+                        `So prüfst du es: Vergleiche deine Version mit den Versionen in der Meldung des BSI. ` +
+                        `Ist deine Version betroffen oder bist du unsicher, spiel das neueste Update ein. ` +
+                        `Trifft die Meldung nicht zu, sag es in der App mit „Trifft nicht zu“.`,
+                    quelle: istSeiteDesBsi(link) ? link : undefined,
+                };
+            }),
+            ...pruefungen.map((eintrag) => ({
+                titel: `${mailName(eintrag)}: Prüfung fällig`,
+                text: "Schau nach, ob es ein Update gibt, und hake die Prüfung danach in der App ab.",
+            })),
         ],
         knopf: adresse ? { text: "Zur Übersicht", adresse: `${adresse}/dashboard` } : undefined,
     };

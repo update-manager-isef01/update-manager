@@ -16,9 +16,11 @@ import { Spalten } from "@/components/ui/Spalten";
 import { UebersichtOben } from "@/components/ui/UebersichtOben";
 import { mitZahlen } from "@/components/ui/Zahl";
 import { erklaerung, schritte, schritteTitel } from "@/lib/anleitungen";
+import { meldungText } from "@/lib/meldungen";
 import {
     aufgaben,
     eintragSatz,
+    GRUEN_HINWEIS,
     kurzname,
     lagebericht,
     lagesatz,
@@ -40,6 +42,7 @@ type UebersichtAnsichtProps = {
     abgleich?: Adresswert; // "ok" oder "fehler"
     neueWarnungen?: Adresswert; // Anzahl neuer Warnungen (sichere Treffer)
     neueFragen?: Adresswert; // Anzahl neuer Rückfragen (unsichere Treffer)
+    meldung?: Adresswert; // Rückmeldung nach einer Antwort auf eine Warnung, z. B. ?meldung=erledigt
 };
 
 export default function UebersichtAnsicht({
@@ -48,8 +51,12 @@ export default function UebersichtAnsicht({
     abgleich,
     neueWarnungen,
     neueFragen,
+    meldung,
 }: UebersichtAnsichtProps) {
-    const hinweis = abgleichHinweis(abgleich, neueWarnungen, neueFragen);
+    const rueckmeldung = meldungText(meldung);
+    const hinweis =
+        abgleichHinweis(abgleich, neueWarnungen, neueFragen) ??
+        (rueckmeldung && <Hinweis art={rueckmeldung.art}>{rueckmeldung.text}</Hinweis>);
 
     // Zustand 1: Noch nichts eingetragen. LeererHaushalt bringt seine eigene H1 mit.
     if (stand.eintraege.length === 0) {
@@ -70,7 +77,7 @@ export default function UebersichtAnsicht({
         stufe: stand.stufen.get(eintrag.id) ?? "gut",
     }));
 
-    // Zustand 2: Alles aktuell. Keine Warnung, keine Rückfrage, nichts fällig.
+    // Zustand 2: Alles grün. Keine Warnung, nichts fällig.
     // ruhig: mehr Luft zwischen Lagesatz, Leiste und Platte als bei offenen Aufgaben.
     if (liste.length === 0) {
         return (
@@ -78,7 +85,7 @@ export default function UebersichtAnsicht({
                 <UebersichtOben
                     ruhig
                     lage={<Lage gut titel={lagesatz(stand)} satz={lagebericht(stand)} />}
-                    leiste={<Haushaltsleiste eintraege={leuchten} animiert />}
+                    leiste={<LeisteMitHinweis eintraege={leuchten} />}
                     naechstes={<NichtsZuTun eintraege={stand.eintraege} />}
                 />
             </Seite>
@@ -94,7 +101,7 @@ export default function UebersichtAnsicht({
         <Seite kopf={kopf} hinweis={hinweis}>
             <UebersichtOben
                 lage={<Lage titel={lagesatz(stand)} satz={lagebericht(stand)} />}
-                leiste={<Haushaltsleiste eintraege={leuchten} animiert />}
+                leiste={<LeisteMitHinweis eintraege={leuchten} />}
                 naechstes={<ErsteAufgabe aufgabe={erste} />}
             />
 
@@ -105,6 +112,16 @@ export default function UebersichtAnsicht({
                 <Spalten links={<AbgleichKarte />} />
             )}
         </Seite>
+    );
+}
+
+// Die Haushaltsleiste und darunter, was Grün heißt (F7). Der Satz steht immer da, nicht nur wenn alles grün ist.
+function LeisteMitHinweis({ eintraege }: { eintraege: React.ComponentProps<typeof Haushaltsleiste>["eintraege"] }) {
+    return (
+        <>
+            <Haushaltsleiste eintraege={eintraege} animiert />
+            <p className="mt-3 max-w-[46em] text-sm text-tinte-2">{GRUEN_HINWEIS}</p>
+        </>
     );
 }
 

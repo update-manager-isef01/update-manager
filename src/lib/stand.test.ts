@@ -101,7 +101,7 @@ test("Erledigte und ausgeblendete Warnungen zählen nicht", () => {
     );
     assert.equal(stand.stufen.get("1"), "gut");
     assert.equal(stand.warnungen.length, 0);
-    assert.equal(lagesatz(stand), "Alles ist aktuell.");
+    assert.equal(lagesatz(stand), "Nichts ist offen.");
 });
 
 test("Leuchte des Haushalts: die dringendste Stufe, ohne Einträge aus", () => {
@@ -134,11 +134,11 @@ test("Alles aktuell: grüne Leuchte, keine Aufgaben, ruhiger Lagebericht", () =>
     );
     assert.equal(stand.haushaltStufe, "gut");
     assert.deepEqual(aufgaben(stand), []);
-    assert.equal(lagesatz(stand), "Alles ist aktuell.");
+    assert.equal(lagesatz(stand), "Nichts ist offen.");
     assert.equal(
         lagebericht(stand),
         "Für alle 6 Geräte und Programme gibt es keinen offenen Hinweis und keine fällige Prüfung. " +
-            "Ob überall die neueste Version installiert ist, kann die App nicht sehen. Sie schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt."
+            "Die App schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt."
     );
 });
 
@@ -147,7 +147,7 @@ test("Familie Berger: Sätze und Aufgaben wie im Entwurf", () => {
     assert.equal(lagesatz(stand), "Firefox ist möglicherweise betroffen.");
     assert.equal(
         lagebericht(stand),
-        "2 von 6 Geräten und Programmen sind aktuell. " +
+        "4 von 6 Geräten und Programmen ohne offenen Sicherheitshinweis. " +
             "Eine Frage wartet auf dich, und zwei Prüfungen sind fällig."
     );
     assert.deepEqual(kurz(stand), [
@@ -167,7 +167,7 @@ test("Aktuell zählt keinen Eintrag mit offener Rückfrage", () => {
     assert.equal(stand.stufen.get("2"), "frage");
     assert.equal(lagesatz(stand), "Eine Frage wartet auf dich.");
     // Einzahl: "1 von 2 ... ist aktuell". Die Frage steht schon in der Überschrift.
-    assert.equal(lagebericht(stand), "1 von 2 Geräten und Programmen ist aktuell.");
+    assert.equal(lagebericht(stand), "1 von 2 Geräten und Programmen ohne offenen Sicherheitshinweis.");
 });
 
 test("Lagesatz: Einzahl und Mehrzahl, das Wichtigste zuerst", () => {
@@ -216,7 +216,7 @@ test("Lagebericht nennt nur, was die Überschrift nicht nennt", () => {
     assert.equal(lagesatz(stand), "Firefox ist möglicherweise betroffen.");
     assert.equal(
         lagebericht(stand),
-        "1 von 3 Geräten und Programmen ist aktuell. Eine Prüfung ist fällig."
+        "2 von 3 Geräten und Programmen ohne offenen Sicherheitshinweis. Eine Prüfung ist fällig."
     );
 
     // Nur fällige Prüfungen: Die stehen schon in der Überschrift.
@@ -226,7 +226,7 @@ test("Lagebericht nennt nur, was die Überschrift nicht nennt", () => {
         STICHTAG
     );
     assert.equal(lagesatz(nurPruefungen), "Zwei Prüfungen sind fällig.");
-    assert.equal(lagebericht(nurPruefungen), "0 von 2 Geräten und Programmen sind aktuell.");
+    assert.equal(lagebericht(nurPruefungen), "2 von 2 Geräten und Programmen ohne offenen Sicherheitshinweis.");
 });
 
 test("Nur ein Eintrag: kein „1 von 1“", () => {
@@ -234,7 +234,7 @@ test("Nur ein Eintrag: kein „1 von 1“", () => {
     assert.equal(
         lagebericht(aktuell),
         "Für Firefox gibt es keinen offenen Hinweis und keine fällige Prüfung. " +
-            "Ob überall die neueste Version installiert ist, kann die App nicht sehen. Sie schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt."
+            "Die App schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt."
     );
 
     // Satz 1 fällt weg. Die Rückfrage zum selben Eintrag ist keine eigene Aufgabe
@@ -311,7 +311,7 @@ test("Aufgaben: pro Eintrag nur eine, die erste in der Reihenfolge", () => {
     assert.equal(lagesatz(stand), "Chrome ist möglicherweise betroffen.");
     assert.equal(
         lagebericht(stand),
-        "0 von 2 Geräten und Programmen sind aktuell. Eine Frage wartet auf dich."
+        "0 von 2 Geräten und Programmen ohne offenen Sicherheitshinweis. Eine Frage wartet auf dich."
     );
 });
 
@@ -322,7 +322,7 @@ test("Fällige Prüfung bei einem Eintrag mit Warnung steht nicht doppelt da", (
         STICHTAG
     );
     assert.deepEqual(kurz(stand), ["warnung:1"]);
-    assert.equal(lagebericht(stand), "1 von 2 Geräten und Programmen ist aktuell.");
+    assert.equal(lagebericht(stand), "1 von 2 Geräten und Programmen ohne offenen Sicherheitshinweis.");
 });
 
 test("Satz zu einem Eintrag", () => {

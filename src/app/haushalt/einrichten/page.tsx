@@ -33,7 +33,12 @@ export default async function HaushaltEinrichtenSeite(props: PageProps<"/haushal
         redirect("/dashboard");
     }
 
-    // Rückmeldung von „Konto löschen“, falls das nicht geklappt hat.
+    // Rückmeldung von „Haushalt löschen“ (steht oben) oder von „Konto löschen“, falls das nicht geklappt hat
+    // (steht beim Knopf unten).
     const anfrage = await props.searchParams;
-    return <HaushaltEinrichten kontoMeldung={meldungText(anfrage.meldung)} />;
+    const meldung = meldungText(anfrage.meldung);
+    if (anfrage.meldung === "haushalt-geloescht") {
+        return <HaushaltEinrichten obenMeldung={meldung} />;
+    }
+    return <HaushaltEinrichten kontoMeldung={meldung} />;
 }

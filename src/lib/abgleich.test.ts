@@ -57,8 +57,55 @@ test("Erstes Wort des Modells und Hersteller passen: sicherer Treffer", () => {
     assert.equal(ergebnis(eintrag("AVM", "FRITZ!Box 7590"), "AVM FRITZ!Box: Mehrere Schwachstellen"), "sicher");
 });
 
-test("Nur das ganze Modell passt: unsicherer Treffer (Rückfrage)", () => {
-    assert.equal(ergebnis(eintrag("Unbekannt", "Firefox", "Browser"), "Mozilla Firefox: Mehrere Schwachstellen"), "unsicher");
+test("Nur das ganze Modell passt: Treffer nur, wenn der Titel mit dem Modell beginnt", () => {
+    // „WhatsApp“ von Meta: Das BSI nennt den Hersteller nicht.
+    assert.equal(ergebnis(programm("Meta", "WhatsApp"), "WhatsApp: Schwachstelle ermöglicht Codeausführung"), "sicher");
+    // Ein anderer Hersteller steht davor: nicht dein Gerät (Q5).
+    assert.equal(ergebnis(eintrag("Samsung", "Smart TV", "Fernseher"), "LG Smart TV: Mehrere Schwachstellen"), "keiner");
+    assert.equal(ergebnis(eintrag("Unbekannt", "Firefox", "Browser"), "Mozilla Firefox: Mehrere Schwachstellen"), "keiner");
+});
+
+test("Alle Treffer sind Rot („möglicherweise betroffen“), es gibt keine unsicheren mehr (F7)", () => {
+    const treffer = findeTreffer([eintrag("Dell", "XPS 13", "Laptop")], [meldung("Dell BIOS: Mehrere Schwachstellen")]);
+    assert.equal(treffer.length, 1);
+    assert.equal(treffer[0].sicher, true);
+});
+
+// --- Q5: kein Treffer bei einem anderen Produkt ---
+
+test("Anderes Modell derselben Reihe: kein Treffer", () => {
+    assert.equal(ergebnis(eintrag("AVM", "FRITZ!Box 7590"), "AVM FRITZ!Box 7490: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy S23", "Handy"), "Samsung Galaxy Watch: Mehrere Schwachstellen"), "keiner");
+    assert.equal(ergebnis(eintrag("Google", "Pixel 8", "Handy"), "Google Pixel Watch: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Amazon", "Echo Dot", "Smart-Home-Gerät"), "Amazon Echo Show: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(programm("Microsoft", "Windows 11", "Betriebssystem"), "Microsoft Windows Server: Schwachstelle"), "keiner");
+});
+
+test("Dieselbe Reihe ohne Modellnummer oder mit dem eigenen Modell: Treffer", () => {
+    const fritzbox = eintrag("AVM", "FRITZ!Box 7590");
+    assert.equal(ergebnis(fritzbox, "AVM FRITZ!Box 7590: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(fritzbox, "AVM FRITZ!Box, FRITZ!Repeater: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy S23", "Handy"), "Samsung Galaxy S23 Ultra: Schwachstelle"), "sicher");
+});
+
+test("Hersteller mit Zusatz (Foundation, LLC, Inc.) oder als Hewlett-Packard geschrieben", () => {
+    assert.equal(ergebnis(programm("Mozilla Foundation", "Firefox", "Browser"), "Mozilla Firefox: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(programm("Google LLC", "Chrome", "Browser"), "Google Chrome: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(eintrag("Apple Inc.", "iPhone 15", "Handy"), "Apple iOS und iPadOS: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(eintrag("Hewlett-Packard", "LaserJet Pro", "Drucker"), "HP LaserJet: Mehrere Schwachstellen"), "sicher");
+});
+
+test("Office passt nicht auf Programme für Android oder iOS", () => {
+    const office = programm("Microsoft", "Office 2021");
+    assert.equal(ergebnis(office, "Microsoft Outlook für Android: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(office, "Microsoft Word für iOS: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(office, "Microsoft Outlook: Schwachstelle"), "sicher");
+});
+
+test("Edge und EdgeRouter, Office und LibreOffice werden nicht verwechselt", () => {
+    assert.equal(ergebnis(programm("Microsoft", "Edge", "Browser"), "Ubiquiti EdgeRouter: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(programm("Microsoft", "Edge", "Browser"), "Ubiquiti Edge Router: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(programm("Microsoft", "Office 2021"), "LibreOffice: Schwachstelle"), "keiner");
 });
 
 test("Nur das erste Wort passt, ohne Hersteller: kein Treffer", () => {
@@ -123,7 +170,7 @@ test("Firefox am Computer passt nicht auf 'Firefox für iOS'", () => {
 
 test("VLC am Computer passt nicht auf 'VLC für Android', VLC für Android schon", () => {
     assert.equal(ergebnis(eintrag("VideoLAN", "VLC", "Programm"), "VLC für Android: Schwachstelle"), "keiner");
-    assert.equal(ergebnis(eintrag("VideoLAN", "VLC für Android", "App"), "VLC für Android: Schwachstelle"), "unsicher");
+    assert.equal(ergebnis(eintrag("VideoLAN", "VLC für Android", "App"), "VLC für Android: Schwachstelle"), "sicher");
 });
 
 // --- Suchbegriffe: Geräte, die das BSI beim Betriebssystem oder Patchday nennt ---
@@ -202,8 +249,8 @@ test("Synology-NAS passt auf DiskStation Manager", () => {
     assert.equal(ergebnis(eintrag("Synology", "DS220+", "Speicher"), "Synology DiskStation Manager: Mehrere Schwachstellen"), "sicher");
 });
 
-test("Dell-Laptop bekommt bei BIOS-Meldungen nur eine Rückfrage", () => {
-    assert.equal(ergebnis(eintrag("Dell", "XPS 13", "Laptop"), "Dell BIOS: Mehrere Schwachstellen"), "unsicher");
+test("Dell-Laptop ist bei BIOS-Meldungen möglicherweise betroffen", () => {
+    assert.equal(ergebnis(eintrag("Dell", "XPS 13", "Laptop"), "Dell BIOS: Mehrere Schwachstellen"), "sicher");
 });
 
 test("Browser 'Google Chrome / Microsoft Edge' trifft Chrome und Edge", () => {
@@ -228,7 +275,7 @@ test("Mehrere Meldungen zu Firefox: nur die neueste zählt", () => {
     assert.equal(treffer[0].meldung.id, "neu");
 });
 
-test("Sichere Meldung schlägt neuere unsichere Meldung", () => {
+test("Zwei Meldungen zum Dell-Laptop: die neueste zählt", () => {
     const dell = eintrag("Dell", "Chrome XPS", "Laptop");
     const treffer = findeTreffer(
         [dell],
@@ -238,8 +285,7 @@ test("Sichere Meldung schlägt neuere unsichere Meldung", () => {
         ]
     );
     assert.equal(treffer.length, 1);
-    assert.equal(treffer[0].meldung.id, "geraet");
-    assert.equal(treffer[0].sicher, true);
+    assert.equal(treffer[0].meldung.id, "bios");
 });
 
 // --- Feed lesen ---

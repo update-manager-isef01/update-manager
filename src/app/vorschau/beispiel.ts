@@ -104,7 +104,7 @@ const handy: Eintrag = {
     zustaendig: "u-jonas",
 };
 
-// Hat eine Rückfrage (siehe unten).
+// Seit F7 nur noch Grün, Gelb und Rot: ohne offene Meldung.
 const fernseher: Eintrag = {
     id: "e-fernseher",
     household_id: "h-berger",
@@ -142,28 +142,14 @@ const warnungFirefox: Warnung = {
     status: "offen",
 };
 
-// Unsicherer Treffer: eine Rückfrage. Das Modell „Smart TV“ steht im Titel, der Hersteller nicht.
-// Diese Meldung ist erfunden, der Link führt deshalb nur zur Übersicht des BSI.
-const rueckfrageFernseher: Warnung = {
-    id: "w-fernseher",
-    household_id: "h-berger",
-    eintrag_id: "e-fernseher",
-    meldung_id: "WID-TW-2026-0352",
-    titel: "Smart TV verschiedener Hersteller: Schwachstelle ermöglicht Codeausführung",
-    link: "https://wid.cert-bund.de/portal/wid/buergercert/details",
-    risiko: "",
-    sicher: false,
-    status: "offen",
-};
-
-const warnungen: Warnung[] = [warnungFirefox, rueckfrageFernseher];
+const warnungen: Warnung[] = [warnungFirefox];
 
 // ---------------------------------------------------------------------------
 // Fertige Zustände für die Vorschau-Seiten
 // ---------------------------------------------------------------------------
 
-// Übersicht mit offenen Punkten: Firefox-Warnung, Rückfrage zum Fernseher,
-// zwei fällige Prüfungen (FRITZ!Box und Drucker). 2 von 6 sind aktuell.
+// Übersicht mit offenen Punkten: Firefox-Warnung und
+// zwei fällige Prüfungen (FRITZ!Box und Drucker).
 export const standOffen = berechneStand(eintraege, warnungen, STICHTAG);
 
 // Alles aktuell: keine Warnungen, FRITZ!Box und Drucker sind frisch geprüft.
@@ -282,7 +268,7 @@ const WEITERE: [Eintrag["art"], string, string, string][] = [
 ];
 
 // Alle 30 Einträge des großen Haushalts. Die ersten sieben bringen die Aufgaben mit:
-// eine Warnung, eine Rückfrage und zwei fällige Prüfungen. Alle weiteren sind frisch geprüft.
+// eine Warnung und zwei fällige Prüfungen. Alle weiteren sind frisch geprüft.
 const VIELE: Eintrag[] = [
     kamera,
     fritzbox,
@@ -313,7 +299,7 @@ export function standViele(anzahl: number) {
     const auswahl = VIELE.slice(0, Math.max(1, anzahl));
     auswahl.sort((a, b) => a.hersteller.localeCompare(b.hersteller, "de"));
 
-    return berechneStand(auswahl, [warnungKamera, rueckfrageFernseher], STICHTAG);
+    return berechneStand(auswahl, [warnungKamera], STICHTAG);
 }
 
 // Alle 30 auf einmal. Darin findet die Vorschau „Gerät“ auch die Einträge des großen Haushalts.

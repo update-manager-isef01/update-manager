@@ -34,7 +34,7 @@ export function erklaerung(eintrag: Eintrag, name: string = `${eintrag.herstelle
     return (
         // MS 1 (F7): Der Abgleich kennt nur Hersteller und Namen, nicht die Version. Deshalb
         // „möglicherweise betroffen“ und ein Satz, wie man selbst prüft.
-        `Das BSI hat eine Sicherheitslücke in ${name} gemeldet. Dein Gerät oder Programm ist möglicherweise betroffen. ` +
+        `Das BSI (Bundesamt für Sicherheit in der Informationstechnik) hat eine Sicherheitslücke in ${name} gemeldet. Dein Gerät oder Programm ist möglicherweise betroffen. ` +
         `So prüfst du es: Vergleiche deine Version mit den Versionen in der Meldung des BSI. ` +
         `Im Zweifel installiere das neueste Update, dann ist die Lücke geschlossen.`
     );

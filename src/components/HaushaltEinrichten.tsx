@@ -39,8 +39,10 @@ function fehlertext(error: { code?: string; message: string }) {
 
 export default function HaushaltEinrichten({
     kontoMeldung,
+    obenMeldung,
 }: {
-    kontoMeldung?: { art: "gut" | "warnung"; text: string };
+    kontoMeldung?: { art: "gut" | "warnung"; text: string }; // beim Knopf „Konto löschen“
+    obenMeldung?: { art: "gut" | "warnung"; text: string }; // über den zwei Wegen, z. B. „Haushalt gelöscht“
 }) {
     const [name, setName] = useState("");
     const [code, setCode] = useState("");
@@ -114,6 +116,7 @@ export default function HaushaltEinrichten({
         >
             {/* Ein Fehler steht über den zwei Wegen und wird sofort vorgelesen. */}
             {meldung && <Hinweis art="warnung">{meldung}</Hinweis>}
+            {!meldung && obenMeldung && <Hinweis art={obenMeldung.art}>{obenMeldung.text}</Hinweis>}
 
             <ZweiWege
                 links={

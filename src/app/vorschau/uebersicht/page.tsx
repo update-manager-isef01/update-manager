@@ -1,5 +1,5 @@
 // Vorschau der Übersicht mit offenen Aufgaben (Familie Berger, Stand 15.11.2026):
-// Warnung zu Firefox, eine Rückfrage, zwei fällige Prüfungen. Oben die Rückmeldung nach einem Abgleich.
+// Warnung zu Firefox, zwei fällige Prüfungen. Oben die Rückmeldung nach einem Abgleich.
 import type { Metadata } from "next";
 import { kopfOffen, standOffen } from "@/app/vorschau/beispiel";
 import { nurLokal } from "@/app/vorschau/nur-lokal";

@@ -48,9 +48,11 @@ export default function RegistrierenFormular() {
 
         if (error) {
             // Die Meldungen von Supabase sind englisch. Die häufigsten übersetzen wir.
-            if (error.message.includes("already registered")) {
+            if (error.status === 429) {
+                setMeldung("Zu viele Versuche. Bitte warte einen Moment und versuche es dann noch einmal.");
+            } else if (error.code === "user_already_exists" || error.message.includes("already registered")) {
                 setMeldung("Mit dieser E-Mail-Adresse gibt es schon ein Konto.");
-            } else if (error.message.includes("Password")) {
+            } else if (error.code === "weak_password" || error.message.startsWith("Password should")) {
                 setMeldung("Das Passwort ist zu kurz. Nimm mindestens 8 Zeichen.");
             } else {
                 setMeldung("Das hat nicht geklappt. Bitte versuche es noch einmal.");
@@ -77,8 +79,8 @@ export default function RegistrierenFormular() {
                 <Feld
                     label="Dein Name"
                     name="anzeigename"
-                    autoComplete="given-name"
-                    hinweis="Ein Vorname reicht. So sehen dich die anderen im Haushalt."
+                    autoComplete="nickname"
+                    hinweis="Frei wählbar, dein echter Name ist nicht nötig. So sehen dich die anderen im Haushalt."
                     value={anzeigename}
                     onChange={(e) => setAnzeigename(e.target.value)}
                     maxLength={40}

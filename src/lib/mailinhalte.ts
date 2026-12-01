@@ -6,6 +6,13 @@ import { mailName } from "@/lib/mail";
 import type { MailInhalt } from "@/lib/mailvorlage";
 import type { Eintrag } from "@/lib/typen";
 
+// F6: Die eingetragene Version steht beim Treffer dabei. Sie unterdrückt keinen Treffer, hilft aber beim
+// Vergleich mit den Versionen in der Meldung.
+function versionSatz(eintrag: Eintrag) {
+    const version = eintrag.version.trim();
+    return version ? `Bei dir eingetragen: Version ${version}. ` : "Bei dir ist keine Version eingetragen. ";
+}
+
 // Mail zu einer Warnung des BSI. adresse: Adresse der App (leer, wenn unbekannt), link: Meldung des BSI.
 export function warnMail(eintrag: Eintrag, adresse: string, link: string): MailInhalt {
     const name = mailName(eintrag);
@@ -15,7 +22,7 @@ export function warnMail(eintrag: Eintrag, adresse: string, link: string): MailI
         betreff: `Sicherheitswarnung: ${name} ist möglicherweise betroffen`,
         vorschau: `Das BSI warnt vor einer Sicherheitslücke. So spielst du das Update ein.`,
         titel: `${name} ist möglicherweise betroffen.`,
-        text: erklaerung(eintrag, name),
+        text: versionSatz(eintrag) + erklaerung(eintrag, name),
         schritteTitel: schritteTitel(eintrag),
         schritte: schritte(eintrag),
         knopf: adresse ? { text: "Zur Übersicht", adresse: `${adresse}/dashboard` } : undefined,
@@ -69,6 +76,7 @@ export function sammelMail(
                 return {
                     titel: `${name}: möglicherweise betroffen`,
                     text:
+                        versionSatz(eintrag) +
                         `So prüfst du es: Vergleiche deine Version mit den Versionen in der Meldung des BSI. ` +
                         `Ist deine Version betroffen oder bist du unsicher, spiel das neueste Update ein. ` +
                         `Trifft die Meldung nicht zu, sag es in der App mit „Trifft nicht zu“.`,

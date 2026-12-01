@@ -66,6 +66,12 @@ export async function eintragSpeichern(formData: FormData) {
             .eq("id", id)
             .maybeSingle();
 
+        // F5: Wird aus einem Gerät ein Programm, kann darauf kein Programm mehr laufen. Die Zuordnung der
+        // Programme fällt weg, sonst zeigten sie weiter auf einen Eintrag, der kein Gerät mehr ist.
+        if (daten.art === "anwendung") {
+            await supabase.from("eintraege").update({ geraet_id: null }).eq("geraet_id", id);
+        }
+
         const { error } = await supabase.from("eintraege").update(daten).eq("id", id);
 
         if (error || !alt) {
@@ -163,11 +169,11 @@ export async function pruefungAbhaken(formData: FormData) {
         notiz: versionGeaendert ? "Update eingespielt" : "Geprüft, alles aktuell",
     });
 
-    // Mit einer neuen Version ist das Update eingespielt. Dann sind auch die offenen Warnungen und
-    // Rückfragen zu diesem Eintrag erledigt, genau wie beim Knopf „Update ist eingespielt“.
-    // Sonst stünde im Verlauf „Update eingespielt“, und die Leuchte bliebe trotzdem rot.
-    if (versionGeaendert) {
+    // F7: Rot bleibt, bis die Warnung ausdrücklich als erledigt gekennzeichnet ist. Eine neue Version
+    // allein reicht nicht, denn sie kann selbst noch betroffen sein (F6). Deshalb das Häkchen im Formular.
+    if (formData.get("warnung_erledigt") === "on") {
         await supabase.from("warnungen").update({ status: "erledigt" }).eq("eintrag_id", id).eq("status", "offen");
+        await supabase.from("update_verlauf").insert({ eintrag_id: id, notiz: "Warnung als erledigt gekennzeichnet" });
     }
 
     // replace: Die neue Adresse ersetzt die alte. So wächst der Verlauf des Browsers nicht mit jedem Klick.
@@ -249,6 +255,12 @@ export async function warnungBeantworten(formData: FormData) {
             .eq("id", warnung.eintrag_id)
             .maybeSingle();
         const wort = eintrag?.art === "anwendung" ? "Programm" : "Gerät";
+        // F10: Wer feststellt, dass die Meldung nicht zutrifft, hat den Eintrag geprüft. Der
+        // Erinnerungsrhythmus beginnt neu, sonst stünde er gleich danach auf „Prüfung fällig“.
+        await supabase
+            .from("eintraege")
+            .update({ zuletzt_geprueft_am: heute(), erinnert_am: null })
+            .eq("id", warnung.eintrag_id);
         await supabase
             .from("update_verlauf")
             .insert({ eintrag_id: warnung.eintrag_id, notiz: `Meldung betrifft dieses ${wort} nicht` });
@@ -280,11 +292,12 @@ export async function warnungBeantworten(formData: FormData) {
         });
     }
 
-    // Zurück zur Übersicht ohne Zusätze in der Adresse. Sonst bliebe nach einem Abgleich der Hinweis
-    // „Abgleich fertig: 1 neue Warnung.“ stehen, obwohl die Warnung schon beantwortet ist.
-    // replace: Die saubere Adresse ersetzt die alte, auch der Zurück-Pfeil bringt den Hinweis nicht wieder.
+    // Zurück zur Übersicht mit einer kurzen Rückmeldung (Q1), ohne die Zusätze des Abgleichs. Sonst bliebe
+    // der Hinweis „Abgleich fertig: 1 neue Warnung.“ stehen, obwohl die Warnung schon beantwortet ist.
+    // replace: Die neue Adresse ersetzt die alte, auch der Zurück-Pfeil bringt den alten Hinweis nicht wieder.
     allesNeuLaden();
-    redirect("/dashboard", RedirectType.replace);
+    const rueckmeldung = antwort === "erledigt" ? "erledigt" : antwort === "nein" ? "trifft-nicht-zu" : "";
+    redirect(rueckmeldung ? mitZaehler(`/dashboard?meldung=${rueckmeldung}`) : "/dashboard", RedirectType.replace);
 }
 
 // Knopf "Abmelden". Läuft auf dem Server, damit die Cookies der Anmeldung dort gelöscht werden.
@@ -305,11 +318,16 @@ export async function abmelden() {
 export async function nameSpeichern(formData: FormData) {
     const { supabase } = await holeHaushalt();
 
-    const { error } = await supabase.rpc("anzeigename_setzen", { neuer_name: text(formData, "anzeigename", 40) });
+    const name = text(formData, "anzeigename", 40);
+    const { error } = await supabase.rpc("anzeigename_setzen", { neuer_name: name });
 
     if (error) {
         redirect(mitZaehler("/haushalt?meldung=fehler"), RedirectType.replace);
     }
+
+    // F1/Q3: Der Name aus der Registrierung steht auch im Konto (user_metadata). Dort gilt jetzt der neue,
+    // sonst käme der alte Name beim Beitritt zu einem anderen Haushalt zurück.
+    await supabase.auth.updateUser({ data: { anzeigename: name } });
 
     // Der Name steht auf vielen Seiten (Kopfleiste, „… kümmert sich darum“), nicht nur auf „Haushalt“.
     allesNeuLaden();
@@ -339,7 +357,7 @@ export async function haushaltLoeschen() {
     }
 
     allesNeuLaden();
-    redirect("/haushalt/einrichten", RedirectType.replace);
+    redirect(mitZaehler("/haushalt/einrichten?meldung=haushalt-geloescht"), RedirectType.replace);
 }
 
 // „Konto löschen“. Ein Admin mit weiteren Mitgliedern muss vorher die Rolle abgeben (prüft die Datenbank).

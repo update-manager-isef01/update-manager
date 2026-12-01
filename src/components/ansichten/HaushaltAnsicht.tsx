@@ -117,9 +117,9 @@ export default function HaushaltAnsicht({
                                 label="Name"
                                 name="anzeigename"
                                 defaultValue={ich?.anzeigename ?? ""}
-                                hinweis="Ein Vorname reicht. So erkennen dich die anderen."
+                                hinweis="Frei wählbar, dein echter Name ist nicht nötig. So erkennen dich die anderen."
                                 maxLength={40}
-                                autoComplete="given-name"
+                                autoComplete="nickname"
                                 pattern=".*\S.*"
                                 title="Bitte trag hier etwas ein."
                                 required
@@ -139,12 +139,12 @@ export default function HaushaltAnsicht({
                 damit ein versehentlicher Klick nichts löscht. */}
             <div className="mt-16 grid gap-12 lg:grid-cols-2 lg:gap-10">
                 {rolleZuerst && (
-                    <Karte titel="Admin-Rolle übertragen">
+                    <Karte titel="Verwaltung abgeben">
                         <p className="text-tinte-2">
-                            Wer den Haushalt verwaltet, kann ihn löschen. Gib die Rolle an ein anderes Mitglied weiter.
+                            Wer den Haushalt verwaltet, kann ihn löschen. Gib die Verwaltung an ein anderes Mitglied weiter.
                         </p>
                         <form action={rolleUebertragen} className="mt-4 flex max-w-[34rem] flex-col gap-4">
-                            <Auswahl label="Neues Admin-Mitglied" name="mitglied" required>
+                            <Auswahl label="Wer soll den Haushalt verwalten?" name="mitglied" required>
                                 {andere.map((mitglied) => (
                                     <option key={mitglied.user_id} value={mitglied.user_id}>
                                         {mitglied.anzeigename}
@@ -152,8 +152,8 @@ export default function HaushaltAnsicht({
                                 ))}
                             </Auswahl>
                             <div>
-                                <Knopf art="neben" breit wartenText="Wird übertragen …">
-                                    Rolle übertragen
+                                <Knopf art="neben" breit wartenText="Wird abgegeben …">
+                                    Verwaltung abgeben
                                 </Knopf>
                             </div>
                         </form>
@@ -178,7 +178,7 @@ export default function HaushaltAnsicht({
                 <Karte titel="Konto löschen">
                     {rolleZuerst ? (
                         <p className="text-tinte-2">
-                            Du verwaltest diesen Haushalt. Übertrage zuerst die Admin-Rolle an ein anderes Mitglied,
+                            Du verwaltest diesen Haushalt. Gib zuerst die Verwaltung an ein anderes Mitglied ab,
                             dann kannst du dein Konto löschen.
                         </p>
                     ) : (

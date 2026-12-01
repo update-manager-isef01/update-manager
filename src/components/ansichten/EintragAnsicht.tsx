@@ -119,7 +119,7 @@ export default function EintragAnsicht({
             <Spalten
                 links={
                     <>
-                        <PruefungPlatte eintrag={eintrag} stufe={stufe} wort={wort} />
+                        <PruefungPlatte eintrag={eintrag} stufe={stufe} wort={wort} hatWarnung={hatWarnung} />
                         <Karte titel="Verlauf" zaehler={verlauf.length > 0 ? verlaufAnzahl : undefined}>
                             <Verlauf zeilen={verlaufZeilen} />
                         </Karte>
@@ -207,11 +207,12 @@ type PruefungPlatteProps = {
     eintrag: Eintrag;
     stufe: Stufe;
     wort: string; // „Gerät“ oder „Programm“
+    hatWarnung: boolean; // offene Warnung zu diesem Eintrag: dann das Häkchen „Warnung ist erledigt“
 };
 
 // Die eine weiße Platte dieser Seite: Gibt es ein Update? Der Balken oben zeigt die Leuchte des Eintrags.
 // Erst die Schritte, dann das Feld für die neue Version und daneben (ab 640 px) der Knopf „Ich habe geprüft“.
-function PruefungPlatte({ eintrag, stufe, wort }: PruefungPlatteProps) {
+function PruefungPlatte({ eintrag, stufe, wort, hatWarnung }: PruefungPlatteProps) {
     // Ist alles aktuell (nichts fällig, keine Warnung, keine Rückfrage), steht da, wann die nächste
     // Prüfung kommt. Sonst die Bitte, jetzt nachzusehen.
     const naechste = stufe === "gut" ? naechstePruefung([eintrag]) : null;
@@ -249,6 +250,15 @@ function PruefungPlatte({ eintrag, stufe, wort }: PruefungPlatteProps) {
 
                 <form action={pruefungAbhaken} className="mt-6">
                     <input type="hidden" name="id" value={eintrag.id} />
+                    {/* F7: Rot bleibt, bis die Warnung ausdrücklich erledigt ist. Eine neue Version allein
+                        reicht nicht, sie kann selbst noch betroffen sein. */}
+                    {hatWarnung && (
+                        <Haken
+                            name="warnung_erledigt"
+                            label="Die Warnung ist damit erledigt (meine Version ist in der Meldung des BSI nicht mehr betroffen)."
+                            className="mb-4"
+                        />
+                    )}
                     {/* Feld und Knopf ab 640 px in einer Zeile, das lange Label läuft darüber. */}
                     <Feld
                         label="Neue Version"

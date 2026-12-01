@@ -127,7 +127,7 @@ const STATUS_FARBE: Record<Stufe, string> = {
 };
 
 const STATUS_WORT: Record<Stufe, string> = {
-    gut: "Aktuell",
+    gut: "Nichts offen",
     faellig: "Prüfung fällig",
     frage: "Rückfrage offen",
     warnung: "Warnung",

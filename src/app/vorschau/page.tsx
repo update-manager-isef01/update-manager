@@ -15,9 +15,9 @@ const VORSCHAUEN = [
     {
         href: "/vorschau/uebersicht",
         titel: "Übersicht mit offener Warnung",
-        text: "Eine Warnung, eine Rückfrage und zwei fällige Prüfungen.",
+        text: "Eine Warnung und zwei fällige Prüfungen.",
     },
-    { href: "/vorschau/alles-gut", titel: "Übersicht, alles aktuell", text: "Keine Aufgabe ist offen." },
+    { href: "/vorschau/alles-gut", titel: "Übersicht, alles grün", text: "Keine Aufgabe ist offen." },
     {
         href: "/vorschau/leer",
         titel: "Übersicht, noch nichts eingetragen",

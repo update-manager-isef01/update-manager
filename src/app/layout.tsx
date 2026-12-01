@@ -31,7 +31,8 @@ export const metadata: Metadata = {
 };
 
 // Nur hell, auch wenn das Gerät im Dunkelmodus läuft.
-export const viewport: Viewport = { colorScheme: "light", themeColor: "#ffffff" };
+// viewportFit "cover": Erst damit wirkt env(safe-area-inset-bottom) in der Navigation (iPhone ohne Home-Knopf).
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#ffffff", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (

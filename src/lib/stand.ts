@@ -286,13 +286,18 @@ export function lagesatz(stand: Stand) {
     if (faellige.length > 1) {
         return `${zahlwort(faellige.length, { gross: true })} Prüfungen sind fällig.`;
     }
-    return "Alles ist aktuell.";
+    return "Nichts ist offen.";
 }
 
+// F7: Was Grün heißt und was nicht. Steht auf der Übersicht immer unter der Haushaltsleiste.
+export const GRUEN_HINWEIS =
+    "Grün heißt: Das BSI hat keine Lücke gemeldet, die die App deinem Eintrag zuordnen konnte, und keine Prüfung ist fällig. " +
+    "Grün heißt nicht, dass die neueste Version installiert ist. Es kann auch sein, dass die App eine Meldung nicht zuordnen konnte, " +
+    "zum Beispiel weil das BSI dein Gerät anders nennt.";
+
 // Der Text unter der H1, zum Beispiel
-//   "2 von 6 Geräten und Programmen sind aktuell. Eine Frage wartet auf dich, und zwei Prüfungen sind fällig."
-// Satz 1: wie viele Einträge aktuell sind. "Aktuell" heißt: keine offene Warnung,
-//         keine offene Rückfrage und keine fällige Prüfung (Stufe "gut").
+//   "5 von 6 Geräten und Programmen ohne offenen Sicherheitshinweis. Zwei Prüfungen sind fällig."
+// Satz 1 (F14): wie viele Einträge keine offene Warnung haben, wie im Beispiel aus MS 1.
 // Satz 2: nur das, was der Lagesatz (H1) noch nicht nennt, verbunden mit ", und".
 export function lagebericht(stand: Stand) {
     const gesamt = stand.eintraege.length;
@@ -304,21 +309,22 @@ export function lagebericht(stand: Stand) {
     const aktuell = stand.eintraege.filter(
         (eintrag) => stand.stufen.get(eintrag.id) === "gut"
     ).length;
+    const ohneWarnung = stand.eintraege.filter(
+        (eintrag) => !stand.warnungen.some((warnung) => warnung.eintrag_id === eintrag.id)
+    ).length;
 
-    // Alles aktuell: dann gibt es auch keine Aufgaben.
+    // Alles grün: dann gibt es auch keine Aufgaben.
     if (aktuell === gesamt) {
-        // Bewusst nicht „auf dem neuesten Stand“: Die App kennt die neueste Version nicht (F7).
-        // Grün heißt nur: kein offener Hinweis und keine fällige Prüfung.
+        // Bewusst nicht „aktuell“: Die App kennt die neueste Version nicht (F7, siehe GRUEN_HINWEIS).
         const wer =
             gesamt === 1 ? kurzname(stand.eintraege[0]) : `alle ${gesamt} Geräte und Programme`;
-        return `Für ${wer} gibt es keinen offenen Hinweis und keine fällige Prüfung. Ob überall die neueste Version installiert ist, kann die App nicht sehen. Sie schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt.`;
+        return `Für ${wer} gibt es keinen offenen Hinweis und keine fällige Prüfung. Die App schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt.`;
     }
 
     // Satz 1. Bei nur einem Eintrag fällt er weg: Den nennt der Lagesatz schon.
     let satz1 = "";
     if (gesamt > 1) {
-        const verb = aktuell === 1 ? "ist" : "sind";
-        satz1 = `${aktuell} von ${gesamt} Geräten und Programmen ${verb} aktuell.`;
+        satz1 = `${ohneWarnung} von ${gesamt} Geräten und Programmen ohne offenen Sicherheitshinweis.`;
     }
 
     // Satz 2

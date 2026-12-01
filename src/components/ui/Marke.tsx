@@ -19,7 +19,7 @@ const STRICH: Record<Stufe | "aus", string> = {
 
 // Der Zustand des Haushalts in Worten. Er steht im Namen des Links, damit auch Screenreader ihn hören.
 const STAND: Record<Stufe, string> = {
-    gut: "alles aktuell",
+    gut: "nichts offen",
     faellig: "Prüfung fällig",
     frage: "Rückfrage offen",
     warnung: "Warnung",

@@ -8,6 +8,8 @@ import { DATENSCHUTZ_KONTAKT } from "@/lib/kontakt";
 export const metadata: Metadata = { title: "Datenschutz" };
 
 const LINK = "font-semibold text-tinte underline decoration-[1.5px] underline-offset-4 hover:decoration-[2.5px]";
+// Ein Link für sich allein (nicht im Satz): 44 px hoch, damit er auf dem Handy gut zu treffen ist.
+const LINK_ALLEIN = `inline-flex min-h-11 items-center ${LINK}`;
 
 // Ein Abschnitt: Überschrift und Text.
 function Abschnitt({ titel, children }: { titel: string; children: React.ReactNode }) {
@@ -37,7 +39,10 @@ export default function Datenschutz() {
 
                 <Abschnitt titel="Welche Daten gespeichert werden">
                     <ul className="list-disc pl-5">
-                        <li>Konto: deine E-Mail-Adresse und dein Passwort (nur verschlüsselt, niemand kann es lesen).</li>
+                        <li>
+                            Konto: deine E-Mail-Adresse, dein Passwort (nur verschlüsselt, niemand kann es lesen) und dein
+                            frei gewählter Anzeigename. Dein echter Name ist nicht nötig.
+                        </li>
                         <li>Haushalt: sein Name, der Einladungscode, wer Mitglied ist, wer ihn verwaltet und dein Anzeigename.</li>
                         <li>
                             Geräte und Programme: Art, Hersteller, Name, Version, wie oft du erinnert werden möchtest,
@@ -108,7 +113,7 @@ export default function Datenschutz() {
                 </Abschnitt>
 
                 <p className="border-t border-linie pt-5">
-                    <Link href="/" className={LINK}>
+                    <Link href="/" className={LINK_ALLEIN}>
                         Zur Startseite
                     </Link>
                 </p>

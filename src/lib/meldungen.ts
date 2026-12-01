@@ -8,8 +8,19 @@ const TEXTE: Record<string, { art: "gut" | "warnung"; text: string }> = {
     geprueft: { art: "gut", text: "Danke! Die Prüfung ist eingetragen." },
     eingabe: { art: "warnung", text: "Bitte fülle Art, Hersteller und Name aus." },
     fehler: { art: "warnung", text: "Das hat nicht geklappt. Bitte versuche es noch einmal." },
-    rolle: { art: "gut", text: "Die Admin-Rolle ist übertragen." },
-    "rolle-zuerst": { art: "warnung", text: "Übertrage zuerst die Admin-Rolle an ein anderes Mitglied." },
+    rolle: { art: "gut", text: "Erledigt. Jetzt verwaltet die andere Person den Haushalt." },
+    "rolle-zuerst": {
+        art: "warnung",
+        text: "Gib zuerst die Verwaltung des Haushalts an ein anderes Mitglied ab.",
+    },
+    // Nach einer Antwort auf eine Warnung (Übersicht).
+    erledigt: { art: "gut", text: "Erledigt. Die Warnung ist geschlossen, die Prüfung ist eingetragen." },
+    "trifft-nicht-zu": {
+        art: "gut",
+        text: "Notiert: Die Meldung betrifft diesen Eintrag nicht. Die Prüfung ist eingetragen.",
+    },
+    // Nach „Haushalt löschen“ (Seite „Haushalt einrichten“).
+    "haushalt-geloescht": { art: "gut", text: "Der Haushalt ist gelöscht, mit allen Einträgen." },
 };
 
 export function meldungText(kuerzel: string | string[] | undefined) {

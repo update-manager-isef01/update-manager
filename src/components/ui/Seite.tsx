@@ -56,7 +56,7 @@ export default function Seite({
     }
 
     return (
-        <div className="flex min-h-screen flex-col">
+        <div className="flex flex-1 flex-col">
             {/* niedrig:static: In einem sehr niedrigen Fenster klebt die Kopfleiste nicht (siehe globals.css). */}
             <header className="sticky top-0 z-30 border-b border-linie bg-white niedrig:static">
                 {/* gap-4: Mindestabstand am Handy, damit auch bei 320 px nichts seitlich übersteht.

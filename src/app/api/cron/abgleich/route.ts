@@ -31,8 +31,9 @@ function appAdresse() {
 // Für jeden Haushalt:
 //   1. Bestand mit den BSI-Meldungen abgleichen und neue Treffer speichern
 //   2. neue Warnungen und fällige Prüfungen sammeln (Prüfung höchstens einmal pro Woche je Eintrag)
-//   3. jedem Mitglied höchstens eine Mail schicken (F8). Der Abruf läuft einmal am Tag, also ist das
-//      höchstens eine Mail pro Tag. Bei nur einem Punkt kommt die ausführliche Einzelmail.
+//   3. jedem Mitglied höchstens eine Mail pro Tag schicken (F8). Die Datenbank merkt sich den Tag der
+//      letzten Mail (household_members.letzte_mail_am), auch wenn der Abruf zweimal läuft.
+//      Bei nur einem Punkt kommt die ausführliche Einzelmail.
 export async function GET(request: Request) {
     // Nur Vercel kennt das Passwort CRON_SECRET. Alle anderen werden abgewiesen.
     const erlaubt = `Bearer ${process.env.CRON_SECRET}`;
@@ -110,17 +111,19 @@ async function bearbeiteHaushalt(
     // E-Mail-Adressen der Mitglieder holen (stehen nur in der Benutzerverwaltung).
     const { data: mitglieder, error: fehlerMitglieder } = await supabase
         .from("household_members")
-        .select("user_id")
+        .select("user_id, letzte_mail_am")
         .eq("household_id", haushaltId);
     if (fehlerMitglieder) {
         throw new Error(fehlerMitglieder.message);
     }
 
-    const mailVon = new Map<string, string>();
+    const mailVon = new Map<string, string>(); // user_id -> E-Mail-Adresse
+    const mitgliedVon = new Map<string, { user_id: string; letzte_mail_am: string | null }>(); // Adresse -> Mitglied
     for (const mitglied of mitglieder ?? []) {
         const { data } = await supabase.auth.admin.getUserById(mitglied.user_id);
         if (data.user?.email) {
             mailVon.set(mitglied.user_id, data.user.email);
+            mitgliedVon.set(data.user.email, mitglied);
         }
     }
 
@@ -177,19 +180,31 @@ async function bearbeiteHaushalt(
         }
     }
 
-    // 3. Eine Mail pro Person. Ein Punkt gilt als erledigt, sobald ihn mindestens eine Mail enthielt,
-    //    die angenommen wurde. Sonst versucht es der Abruf am nächsten Tag noch einmal.
-    const zugestellt = new Set<Punkt>();
+    // 3. Eine Mail pro Person und Tag. Ein Punkt gilt erst als erledigt, wenn ALLE, an die er gehen sollte,
+    //    ihn in einer angenommenen Mail hatten. Fehlt er bei jemandem (Versand gescheitert, heute schon
+    //    eine Mail bekommen, Obergrenze erreicht), versucht es der Abruf am nächsten Tag noch einmal.
+    const enthalten = new Set<Punkt>();
+    const fehlt = new Set<Punkt>();
     let mails = 0;
     for (const [an, seinePunkte] of verteile(punkte, mailVon)) {
-        if (mails >= HOECHSTENS_MAILS) {
-            break;
+        const mitglied = mitgliedVon.get(an);
+        if (!mitglied || mails >= HOECHSTENS_MAILS || !(await mailTagBelegen(supabase, mitglied.user_id))) {
+            seinePunkte.forEach((punkt) => fehlt.add(punkt));
+            continue;
         }
         mails = mails + 1;
         if (await sendeMail(an, mailFuer(seinePunkte, adresse, warnLink))) {
-            seinePunkte.forEach((punkt) => zugestellt.add(punkt));
+            seinePunkte.forEach((punkt) => enthalten.add(punkt));
+        } else {
+            // Nicht verschickt: Der Tag ist wieder frei, morgen kommt die Mail.
+            await supabase
+                .from("household_members")
+                .update({ letzte_mail_am: mitglied.letzte_mail_am })
+                .eq("user_id", mitglied.user_id);
+            seinePunkte.forEach((punkt) => fehlt.add(punkt));
         }
     }
+    const zugestellt = [...enthalten].filter((punkt) => !fehlt.has(punkt));
 
     let erinnerungen = 0;
     for (const punkt of zugestellt) {
@@ -205,6 +220,23 @@ async function bearbeiteHaushalt(
     }
 
     return { neueWarnungen, erinnerungen };
+}
+
+// Trägt „heute“ als Tag der letzten Mail ein, aber nur, wenn dort noch nicht heute steht.
+// true: Diese Person darf heute ihre Mail bekommen. Laufen zwei Abrufe gleichzeitig, gewinnt nur einer,
+// denn die Datenbank prüft die Bedingung und schreibt in einem Schritt.
+async function mailTagBelegen(supabase: SupabaseClient, userId: string) {
+    const tag = heute();
+    const { data, error } = await supabase
+        .from("household_members")
+        .update({ letzte_mail_am: tag })
+        .eq("user_id", userId)
+        .or(`letzte_mail_am.is.null,letzte_mail_am.lt.${tag}`)
+        .select("user_id");
+    if (error) {
+        throw new Error(error.message);
+    }
+    return (data ?? []).length > 0;
 }
 
 // Ein Punkt: die ausführliche Einzelmail. Mehrere: die Sammelmail mit einer Liste.

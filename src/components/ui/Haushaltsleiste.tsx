@@ -25,7 +25,7 @@ const SEGMENT: Record<Stufe, string> = {
 
 // Wort und Farbe unter jedem Segment.
 const WERT: Record<Stufe, [string, string]> = {
-    gut: ["aktuell", "text-gut"],
+    gut: ["nichts offen", "text-gut"],
     faellig: ["fällig", "text-faellig"],
     frage: ["Rückfrage", "text-frage"],
     warnung: ["Warnung", "font-bold text-warnung"],
@@ -47,7 +47,7 @@ const BEISPIEL: { name: string; stufe: Stufe }[] = [
     { name: "Handy", stufe: "gut" },
     { name: "Laptop", stufe: "gut" },
     { name: "Drucker", stufe: "faellig" },
-    { name: "Fernseher", stufe: "frage" },
+    { name: "Fernseher", stufe: "gut" },
     { name: "Browser", stufe: "warnung" },
 ];
 
@@ -94,7 +94,7 @@ export function Haushaltsleiste({ eintraege = [], animiert = false, leer = false
                     ))}
                 </PartitionBar>
                 <figcaption className="mt-3 max-w-[34em] text-sm text-tinte-2">
-                    Hier bekommt jedes Gerät und jedes Programm seine eigene Leuchte. Grün heißt: alles aktuell.
+                    Hier bekommt jedes Gerät und jedes Programm seine eigene Leuchte. Grün heißt: kein offener Hinweis und keine fällige Prüfung.
                 </figcaption>
             </figure>
         );
@@ -124,7 +124,7 @@ export function Haushaltsleiste({ eintraege = [], animiert = false, leer = false
         );
     }
 
-    // Reihenfolge von links nach rechts: aktuell, fällig, Rückfrage, Warnung; bei gleichem Zustand nach Name.
+    // Reihenfolge von links nach rechts: nichts offen, fällig, (alte Rückfrage), Warnung; bei gleichem Zustand nach Name.
     // Rot steht so am rechten Ende, direkt über der Platte „Als Nächstes“.
     // [...eintraege]: sort() ändert die Liste selbst, deshalb wird eine Kopie sortiert.
     const sortiert = [...eintraege].sort((a, b) => {

@@ -9,7 +9,7 @@ import { KnopfLink } from "@/components/ui/Knopf";
 // Die drei Schritte der App, kurz erklärt.
 const SO_GEHTS = [
     { wort: "Eintragen.", text: "Du schreibst auf, welche Geräte und Programme ihr zu Hause benutzt." },
-    { wort: "Abgleichen.", text: "Jeden Tag vergleicht die App deine Liste mit den Meldungen des BSI." },
+    { wort: "Abgleichen.", text: "Jeden Tag vergleicht die App deine Liste mit den Meldungen des BSI, des Bundesamts für Sicherheit in der Informationstechnik." },
     { wort: "Erledigen.", text: "Ist etwas zu tun, sagt dir die App Bescheid und erklärt jeden Schritt." },
 ];
 

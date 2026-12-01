@@ -23,6 +23,7 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
             abgleich={anfrage.abgleich}
             neueWarnungen={anfrage.warnungen}
             neueFragen={anfrage.fragen}
+            meldung={anfrage.meldung}
         />
     );
 }

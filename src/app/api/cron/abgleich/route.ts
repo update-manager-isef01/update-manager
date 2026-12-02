@@ -213,6 +213,11 @@ async function bearbeiteHaushalt(
                 .from("warnungen")
                 .update({ gemailt_am: new Date().toISOString() })
                 .in("id", warnIds.get(punkt.eintrag.id) ?? []);
+            // N19: War die Prüfung auch fällig, stand sie wegen der Warnung nicht extra in der Mail (N18).
+            // Sie gilt trotzdem als erinnert, sonst käme am nächsten Tag noch eine Erinnerung zum selben Eintrag.
+            if (istFaellig(punkt.eintrag)) {
+                await supabase.from("eintraege").update({ erinnert_am: heute() }).eq("id", punkt.eintrag.id);
+            }
         } else {
             erinnerungen = erinnerungen + 1;
             await supabase.from("eintraege").update({ erinnert_am: heute() }).eq("id", punkt.eintrag.id);

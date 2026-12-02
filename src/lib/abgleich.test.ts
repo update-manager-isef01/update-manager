@@ -88,6 +88,15 @@ test("Dieselbe Reihe ohne Modellnummer oder mit dem eigenen Modell: Treffer", ()
     assert.equal(ergebnis(eintrag("Samsung", "Galaxy S23", "Handy"), "Samsung Galaxy S23 Ultra: Schwachstelle"), "sicher");
 });
 
+test("Eigenes Modell hinten in einer Aufzählung: Treffer (N20)", () => {
+    assert.equal(ergebnis(eintrag("AVM", "FRITZ!Box 7590"), "AVM FRITZ!Box 7490 und 7590: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(eintrag("AVM", "FRITZ!Box 7590"), "AVM FRITZ!Box 7490, 7530 und 7590: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(programm("Microsoft", "Windows 11", "Betriebssystem"), "Microsoft Windows 10 und 11: Schwachstelle"), "sicher");
+    // Steht das eigene Modell nicht drin, bleibt es beim Nein.
+    assert.equal(ergebnis(eintrag("AVM", "FRITZ!Box 7590"), "AVM FRITZ!Box 7490 und 7530: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(programm("Microsoft", "Windows 11", "Betriebssystem"), "Microsoft Windows 10 und Windows Server: Schwachstelle"), "keiner");
+});
+
 test("Hersteller mit Zusatz (Foundation, LLC, Inc.) oder als Hewlett-Packard geschrieben", () => {
     assert.equal(ergebnis(programm("Mozilla Foundation", "Firefox", "Browser"), "Mozilla Firefox: Mehrere Schwachstellen"), "sicher");
     assert.equal(ergebnis(programm("Google LLC", "Chrome", "Browser"), "Google Chrome: Mehrere Schwachstellen"), "sicher");

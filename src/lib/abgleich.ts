@@ -82,21 +82,36 @@ function woerter(text: string) {
 // Folgt im Titel auf das Wort eine andere Modellangabe als im Eintrag? Dann ist ein anderes Gerät gemeint:
 // "AVM FRITZ!Box 7490" ist nicht die FRITZ!Box 7590, "Samsung Galaxy Watch" nicht das Galaxy S23,
 // "Microsoft Windows Server" nicht Windows 11. Ohne Angabe ("AVM FRITZ!Box") passt es.
+// Nennt der Titel das eigene Modell irgendwo, auch hinten in einer Aufzählung ("AVM FRITZ!Box 7490 und 7590",
+// "Microsoft Windows 10 und 11"), ist es kein anderes Gerät (N20).
 function andereModellreihe(produkt: string, wort: string, eintrag: Eintrag) {
     const titel = woerter(produkt);
     const gesucht = woerter(wort);
     const eigene = new Set(woerter(`${eintrag.modell} ${eintrag.typ}`));
 
+    // Die Teile des Modells, die mehr sagen als das gesuchte Wort: "7590" aus "FRITZ!Box 7590", "11" aus "Windows 11".
+    const genauer = woerter(eintrag.modell).filter((teil) => !gesucht.includes(teil) && !FUELLWOERTER.has(teil));
+    if (genauer.some((teil) => titel.includes(teil))) {
+        return false;
+    }
+
+    // Jedes Vorkommen des Worts zählt. Folgt nur einmal keine andere Modellangabe, passt der Titel.
+    let gefunden = false;
     for (let i = 0; i + gesucht.length <= titel.length; i++) {
         if (gesucht.every((teil, j) => titel[i + j] === teil)) {
+            gefunden = true;
             const naechstes = titel[i + gesucht.length];
-            if (!naechstes || FUELLWOERTER.has(naechstes) || eigene.has(naechstes)) {
+            const anderes =
+                naechstes !== undefined &&
+                !FUELLWOERTER.has(naechstes) &&
+                !eigene.has(naechstes) &&
+                (/\d/.test(naechstes) || ANDERE_REIHE.has(naechstes));
+            if (!anderes) {
                 return false;
             }
-            return /\d/.test(naechstes) || ANDERE_REIHE.has(naechstes);
         }
     }
-    return false;
+    return gefunden;
 }
 
 // Nennt der Eintrag (Hersteller, Modell oder Art) dieses Wort?

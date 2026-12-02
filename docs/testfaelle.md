@@ -4,12 +4,12 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 01.12.2026: 70 von 70 bestanden.
+Start mit `npm test`. Stand 02.12.2026: 71 von 71 bestanden.
 
 Viele Titel in den Abgleich-Tests stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die
 Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrome XPS“ oder „Foo & Bar“.
 
-**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 38 Tests)
+**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 39 Tests)
 
 | Nr. | Was wird geprüft |
 |---|---|
@@ -51,6 +51,7 @@ Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrom
 | A36 | Hersteller mit Zusatz oder anderer Schreibweise: „Mozilla Foundation“, „Google LLC“, „Apple Inc.“, „Hewlett-Packard“ (= HP) |
 | A37 | Office passt nicht auf „Outlook für Android“ oder „Word für iOS“ (Q5) |
 | A38 | Edge und EdgeRouter (auch „Edge Router“), Office und LibreOffice werden nicht verwechselt |
+| A39 | Eigenes Modell hinten in einer Aufzählung: Treffer („AVM FRITZ!Box 7490 und 7590“ bei 7590, „Microsoft Windows 10 und 11“ bei Windows 11); fehlt es, kein Treffer (Benedicts N20) |
 
 **Übersicht und Sätze** (`src/lib/stand.test.ts`, 18 Tests): Reihenfolge der Leuchten, erledigte und ausgeblendete
 Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und
@@ -155,6 +156,7 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 | M27 | Es gibt eine neue Warnung (vom Abruf selbst oder vorher über „Abgleich jetzt starten“ gefunden). Abruf mit `CRON_SECRET` auslösen | E-Mail an die zuständige Person. Ein zweiter Abruf schickt zur selben Warnung keine weitere | |
 | M44 | Am selben Tag gibt es für ein Mitglied mehrere Punkte (z. B. Warnung zu Chrome, Prüfung von Chrome und Firefox fällig). Abruf auslösen | Genau eine Mail „Update-Manager: 1 Warnung und 1 Prüfung“: Chrome steht nur einmal, als Warnung (Benedicts N18), Firefox als Prüfung; ein zweiter Abruf am selben Tag schickt nichts mehr | |
 | M53 | Ein Mitglied hat heute schon eine Mail bekommen. Neuen Eintrag mit Treffer anlegen und den Abruf am selben Tag noch einmal auslösen | Keine zweite Mail an diese Person; die neue Warnung kommt mit dem Abruf am nächsten Tag (F8) | |
+| M58 | Ein Eintrag hat eine neue Warnung und ist gleichzeitig zur Prüfung fällig. Abruf auslösen, am nächsten Tag noch einmal | Am ersten Tag eine Mail mit der Warnung; am nächsten Tag keine Erinnerung zu diesem Eintrag (Benedicts N19) | |
 | M54 | Warn- oder Sammelmail zu einem Eintrag mit Version (z. B. Firefox 120) öffnen | In der Mail steht „Bei dir eingetragen: Version 120.“ (F6) | |
 | M52 | Sammelmail aus M44 öffnen | Bei der Warnung stehen „So prüfst du es“ und der Link „Meldung des BSI ansehen“, kein „Update einspielen“ ohne Prüfung (Benedicts N17) | |
 | M28 | Abruf auslösen, Prüfung fällig | Erinnerungs-E-Mail, am nächsten Tag keine zweite | |

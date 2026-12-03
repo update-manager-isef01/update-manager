@@ -257,7 +257,8 @@ Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach
 
 ## Bekannte Grenzen
 
-- Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Deshalb heißt Rot „möglicherweise betroffen“, mit einer Anleitung zum Selbstprüfen und dem Knopf „Trifft nicht zu“. Bei unsicheren Treffern fragt die App nach, statt zu warnen.
+- Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Deshalb heißt Rot „möglicherweise betroffen“, mit einer Anleitung zum Selbstprüfen und dem Knopf „Trifft nicht zu“. Jeder Treffer ist Rot, eine Rückfrage gibt es nicht mehr (F7).
+- Eine Produktdatenbank gibt es bewusst nicht (Entscheidung vom 03.12.2026, nach Prüfung). Das BSI nennt in seinen Meldungen Produkte wie „Apple iOS“ oder „Samsung Android“, keine Gerätemodelle. Titel wie „iPhone 15 Pro“ kommen im Feed nicht vor, und der Bürger-CERT-Feed liefert keine Produktliste, an die sich Einträge fest binden ließen. Eine Datenbank wäre deshalb nur eine Eingabehilfe (Vorschlagsliste beim Anlegen). MS 1 verlangt sie nicht; sie ist ein möglicher Ausbau nach der Abgabe. Der Probelauf dazu steht in `docs/testfaelle.md`.
 - Der tägliche Abruf speichert die Meldungen in der Tabelle `meldungen` (F6). Ein neuer oder geänderter Eintrag wird sofort gegen diese Liste geprüft. Programme lassen sich einem Gerät zuordnen (F5, `eintraege.geraet_id`).
 - Das BSI meldet vor allem Programme und Betriebssysteme. Für viele Haushaltsgeräte (Fernseher, Drucker) gibt es selten Meldungen. Deshalb gibt es zusätzlich die regelmäßige Prüf-Erinnerung.
 - Die Liste der Suchbegriffe (`suchbegriffe()` in `src/lib/abgleich.ts`) kennt nur häufige Geräte. Für andere gilt nur der Vergleich von Hersteller und Name.

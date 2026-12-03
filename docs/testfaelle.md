@@ -84,6 +84,14 @@ und Synology bekamen je eine Warnung (die neueste Meldung), LibreOffice, 7-Zip u
 „Open Office“, „iTunes für Windows“ und ein „Office Jet“-Drucker bekamen zu Recht nichts. FRITZ!Box, Smart-TV,
 PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nichts veröffentlicht hat.
 
+**Probelauf mit dem echten Feed (03.12.2026, 230 Titel aus den Feeds des BSI):** 58 typische Geräte und Programme,
+vom „iPhone 16 Pro“ bis „LibreOffice“. Kein Eintrag bekam die Meldung eines fremden Produkts. Die Modellprüfung
+(A40 bis A42) ändert bei den echten Titeln nichts, weil das BSI Produkte wie „Apple iOS“ nennt und keine
+Gerätemodelle. Deshalb gibt es keine Produktdatenbank (siehe README, „Bekannte Grenzen“).
+Abweichung (offen): Nennt der Titel keinen Hersteller („VLC“, „LibreOffice“, „GIMP“, „7-Zip“) und steht im Eintrag
+mehr als der Produktname („VLC media player“, „LibreOffice 7.6“), gibt es keinen Treffer. Mit dem reinen Namen
+(„VLC“, „LibreOffice“) kommt die Warnung.
+
 ## Tests zum Durchklicken
 
 ### Konto und Haushalt

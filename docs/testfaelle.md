@@ -4,12 +4,12 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 03.12.2026: 74 von 74 bestanden.
+Start mit `npm test`. Stand 03.12.2026: 75 von 75 bestanden.
 
 Viele Titel in den Abgleich-Tests stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die
 Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrome XPS“ oder „Foo & Bar“.
 
-**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 42 Tests)
+**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 43 Tests)
 
 | Nr. | Was wird geprüft |
 |---|---|
@@ -55,6 +55,7 @@ Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrom
 | A40 | Titel nennt ein bestimmtes Modell: Die Nummer entscheidet, Zusätze wie „Pro“ oder „Ultra“ nicht. „Apple iPhone 15 Pro“ trifft das iPhone 16 Pro nicht, ebenso Pixel 9 Pro / Pixel 8 Pro und Galaxy S24 Ultra / S23 Ultra; „Apple iPhone 16“ und „iPhone 15 Pro und 16 Pro“ treffen (Benedicts N21, Q5) |
 | A41 | Ein Wort zwischen Reihe und Nummer ändert nichts: „Echo Dot 4“ trifft Echo Dot 5 nicht, „Galaxy Tab S8“ nicht das Tab S9, „Windows Server 2022“ nicht Server 2019, „Surface Laptop Go 3“ nicht das Surface Pro 9. Schwesterreihen in beide Richtungen („Galaxy Z Fold 5“ / Galaxy S23, „Galaxy S9“ / Galaxy Tab S9). „5G“ ist keine Modellnummer |
 | A42 | Eintrag ohne Modellnummer: Der Zusatz muss passen („MacBook Pro 14“ trifft MacBook Air nicht, „MacBook Air M2“ schon). Eintrag nur „FRITZ!Box“ oder „Fritz Box“: jedes Modell der Reihe trifft. Zusatz ohne Nummer im Titel („Windows Kernel“, „Firefox ESR“): Treffer |
+| A43 | Titel ohne Hersteller nennt nur das Produkt („VLC“, „LibreOffice“, „GIMP“, „7-Zip“, „ClamAV und …“): Das erste Wort des Namens reicht, auch bei „VLC media player“ oder „LibreOffice 7.6“. Steht mehr dahinter („Open WebUI“ bei „Open Office“) oder ein Hersteller davor („Mozilla Firefox“ bei Firefox von „Unbekannt“), kein Treffer; „VLC für Android“ trifft das Programm am Computer nicht (Q5) |
 
 **Übersicht und Sätze** (`src/lib/stand.test.ts`, 18 Tests): Reihenfolge der Leuchten, erledigte und ausgeblendete
 Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und
@@ -88,9 +89,9 @@ PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nic
 vom „iPhone 16 Pro“ bis „LibreOffice“. Kein Eintrag bekam die Meldung eines fremden Produkts. Die Modellprüfung
 (A40 bis A42) ändert bei den echten Titeln nichts, weil das BSI Produkte wie „Apple iOS“ nennt und keine
 Gerätemodelle. Deshalb gibt es keine Produktdatenbank (siehe README, „Bekannte Grenzen“).
-Abweichung (offen): Nennt der Titel keinen Hersteller („VLC“, „LibreOffice“, „GIMP“, „7-Zip“) und steht im Eintrag
-mehr als der Produktname („VLC media player“, „LibreOffice 7.6“), gibt es keinen Treffer. Mit dem reinen Namen
-(„VLC“, „LibreOffice“) kommt die Warnung.
+Abweichung (am selben Tag behoben, A43): Nannte der Titel keinen Hersteller („VLC“, „LibreOffice“, „GIMP“, „7-Zip“)
+und stand im Eintrag mehr als der Produktname („VLC media player“, „LibreOffice 7.6“), gab es keinen Treffer.
+Nach der Korrektur bekommen diese Einträge ihre Meldungen (9 Treffer mehr im Probelauf), kein Fehlalarm kam dazu.
 
 ## Tests zum Durchklicken
 

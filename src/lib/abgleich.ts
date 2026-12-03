@@ -319,6 +319,19 @@ function erstesWort(eintrag: Eintrag) {
     return modellOhneHersteller(eintrag).split(/\s+/)[0] ?? "";
 }
 
+// Nennt der Titel keinen Hersteller, sondern nur dieses Produkt? Das BSI schreibt manche Programme so:
+// "VLC", "LibreOffice", "7-Zip", auch am Anfang einer Aufzählung ("ClamAV und Cisco Secure Endpoint Connector").
+// Steht mehr dahinter ("Open WebUI" beim Wort "Open"), ist es ein anderes Produkt.
+function titelNenntNur(produkt: string, wort: string) {
+    const titel = woerter(produkt);
+    const gesucht = woerter(wort);
+    if (gesucht.length === 0 || !gesucht.every((teil, i) => titel[i] === teil)) {
+        return false;
+    }
+    const danach = titel[gesucht.length];
+    return danach === undefined || TRENNER.has(danach) || ENDE.has(danach);
+}
+
 // Prüft eine Meldung gegen einen Eintrag: Ist der Eintrag möglicherweise betroffen?
 // Regeln (Hersteller ohne Zusätze wie GmbH oder Inc., siehe herstellerKurz):
 //   ganzes Modell passt und Hersteller passt            -> Treffer
@@ -329,7 +342,10 @@ function erstesWort(eintrag: Eintrag) {
 //                                                          außer der Titel nennt ein anderes Modell
 //                                                          ("FRITZ!Box 7490", "Galaxy Watch", "Windows Server")
 //   erstes Wort des Modells passt, Hersteller nicht      -> kein Treffer (sonst passt "Smart" aus
-//                                                          "Smart TV" auf "Juniper Session Smart Router")
+//                                                          "Smart TV" auf "Juniper Session Smart Router").
+//                                                          Ausnahme: Der Titel nennt keinen Hersteller und nur
+//                                                          dieses Produkt ("VLC" bei "VLC media player",
+//                                                          "LibreOffice" bei "LibreOffice 7.6")
 //   nur der Hersteller passt                             -> kein Treffer (zu viele Fehlalarme)
 //   ein Suchbegriff aus suchbegriffe() passt             -> Treffer
 // Gilt die Meldung nur für iOS oder Android ("Outlook für Android"), passt sie nur zu Einträgen auf dieser Plattform.
@@ -353,7 +369,8 @@ function pruefe(eintrag: Eintrag, produkt: string): boolean {
             return true;
         }
         const wort = erstesWort(eintrag);
-        if (herstellerPasst && enthaelt(produkt, wort) && !andereModellreihe(produkt, wort, eintrag)) {
+        const wortReicht = herstellerPasst || titelNenntNur(produkt, wort);
+        if (wortReicht && enthaelt(produkt, wort) && !andereModellreihe(produkt, wort, eintrag)) {
             return true;
         }
     }

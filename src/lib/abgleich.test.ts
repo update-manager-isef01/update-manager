@@ -159,6 +159,19 @@ test("Edge und EdgeRouter, Office und LibreOffice werden nicht verwechselt", () 
     assert.equal(ergebnis(programm("Microsoft", "Office 2021"), "LibreOffice: Schwachstelle"), "keiner");
 });
 
+test("Titel ohne Hersteller nennt nur das Produkt: Das erste Wort des Namens reicht", () => {
+    assert.equal(ergebnis(programm("VideoLAN", "VLC media player"), "VLC: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(programm("The Document Foundation", "LibreOffice 7.6"), "LibreOffice: Mehrere Schwachstellen"), "sicher");
+    assert.equal(ergebnis(programm("GIMP Team", "GIMP 2.10"), "GIMP: Schwachstelle ermöglicht Denial of Service"), "sicher");
+    assert.equal(ergebnis(programm("Igor Pavlov", "7-Zip 23"), "7-Zip: Schwachstelle ermöglicht Codeausführung"), "sicher");
+    assert.equal(ergebnis(programm("Cisco Talos", "ClamAV 1.4"), "ClamAV und Cisco Secure Endpoint Connector: Mehrere Schwachstellen"), "sicher");
+    // Steht im Titel mehr dahinter oder ein Hersteller davor, ist es ein anderes Produkt (Q5).
+    assert.equal(ergebnis(programm("Apache", "Open Office"), "Open WebUI: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(programm("Unbekannt", "Firefox 130", "Browser"), "Mozilla Firefox: Mehrere Schwachstellen"), "keiner");
+    // Die Meldung gilt nur für die Android-Version.
+    assert.equal(ergebnis(programm("VideoLAN", "VLC media player"), "VLC für Android: Schwachstelle"), "keiner");
+});
+
 test("Nur das erste Wort passt, ohne Hersteller: kein Treffer", () => {
     // Früher passte "Smart" aus "Smart TV" auf diesen Router.
     assert.equal(ergebnis(eintrag("Samsung", "Smart TV", "Fernseher"), "Juniper Session Smart Router: Schwachstelle"), "keiner");

@@ -97,6 +97,48 @@ test("Eigenes Modell hinten in einer Aufzählung: Treffer (N20)", () => {
     assert.equal(ergebnis(programm("Microsoft", "Windows 11", "Betriebssystem"), "Microsoft Windows 10 und Windows Server: Schwachstelle"), "keiner");
 });
 
+test("Titel nennt ein bestimmtes Modell: Die Nummer entscheidet, „Pro“ und „Ultra“ nicht (N21)", () => {
+    const iphone = eintrag("Apple", "iPhone 16 Pro", "Handy");
+    const galaxy = eintrag("Samsung", "Galaxy S23 Ultra", "Handy");
+    assert.equal(ergebnis(iphone, "Apple iPhone 15 Pro: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Google", "Pixel 8 Pro", "Handy"), "Google Pixel 9 Pro: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(galaxy, "Samsung Galaxy S24 Ultra: Schwachstelle"), "keiner");
+    // Dieselbe Nummer bleibt ein Treffer, mit anderem Zusatz, ohne Zusatz oder in einer Aufzählung.
+    assert.equal(ergebnis(iphone, "Apple iPhone 16: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(iphone, "Apple iPhone 15 Pro und 16 Pro: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(iphone, "Apple iPhone: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(galaxy, "Samsung Galaxy S23, S23+ und S23 Ultra: Schwachstelle"), "sicher");
+});
+
+test("Ein Wort zwischen Reihe und Nummer ändert nichts: Die Nummer entscheidet", () => {
+    const echo = eintrag("Amazon", "Echo Dot 5", "Smart-Home-Gerät");
+    assert.equal(ergebnis(echo, "Amazon Echo Dot 4: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(echo, "Amazon Echo Dot (5. Generation): Schwachstelle"), "sicher");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy Tab S9", "Tablet"), "Samsung Galaxy Tab S8: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Apple", "iPhone 15", "Handy"), "Apple iPhone SE 3: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Microsoft", "Surface Pro 9", "Laptop"), "Microsoft Surface Laptop Go 3: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(programm("Microsoft", "Windows Server 2019", "Betriebssystem"), "Microsoft Windows Server 2022: Schwachstelle"), "keiner");
+    // Eine Schwesterreihe ist ein anderes Produkt, in beide Richtungen.
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy S23", "Handy"), "Samsung Galaxy Z Fold 5: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy Tab S9", "Tablet"), "Samsung Galaxy S9: Schwachstelle"), "keiner");
+    // „5G“ ist keine Modellnummer: Es zählt die erste Nummer des Eintrags.
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy A54 5G", "Handy"), "Samsung Galaxy S23 5G: Schwachstelle"), "keiner");
+});
+
+test("Eintrag ohne Modellnummer: Der Zusatz muss passen, ohne Zusatz passt jedes Modell der Reihe", () => {
+    const macbook = eintrag("Apple", "MacBook Air", "Laptop");
+    assert.equal(ergebnis(macbook, "Apple MacBook Pro 14: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(macbook, "Apple MacBook Air M2: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(eintrag("Microsoft", "Surface Pro", "Laptop"), "Microsoft Surface Laptop 5: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Amazon", "Echo Dot", "Smart-Home-Gerät"), "Amazon Echo Show 8: Schwachstelle"), "keiner");
+    // Wer nur „FRITZ!Box“ einträgt, ist bei jedem Modell der Reihe möglicherweise betroffen.
+    assert.equal(ergebnis(eintrag("AVM", "FRITZ!Box"), "AVM FRITZ!Box 7490: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(eintrag("AVM", "Fritz Box"), "AVM FRITZ!Box 7490: Schwachstelle"), "sicher");
+    // Ein Zusatz ohne Nummer nennt kein bestimmtes Modell: möglicherweise betroffen.
+    assert.equal(ergebnis(programm("Microsoft", "Windows 11", "Betriebssystem"), "Microsoft Windows Kernel: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(programm("Mozilla", "Firefox", "Browser"), "Mozilla Firefox ESR: Schwachstelle"), "sicher");
+});
+
 test("Hersteller mit Zusatz (Foundation, LLC, Inc.) oder als Hewlett-Packard geschrieben", () => {
     assert.equal(ergebnis(programm("Mozilla Foundation", "Firefox", "Browser"), "Mozilla Firefox: Mehrere Schwachstellen"), "sicher");
     assert.equal(ergebnis(programm("Google LLC", "Chrome", "Browser"), "Google Chrome: Mehrere Schwachstellen"), "sicher");

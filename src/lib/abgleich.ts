@@ -63,12 +63,27 @@ export function herstellerKurz(hersteller: string) {
     return name;
 }
 
-// Wörter, die an eine andere Modellreihe denken lassen ("Galaxy Watch" statt "Galaxy S23").
+// Das Modell ohne den Hersteller davor: "Chrome" aus "Google Chrome" von Google.
+function modellOhneHersteller(eintrag: Eintrag) {
+    const modell = eintrag.modell.trim();
+
+    for (const hersteller of [eintrag.hersteller.trim(), herstellerKurz(eintrag.hersteller)]) {
+        if (hersteller && modell.toLowerCase().startsWith(hersteller.toLowerCase() + " ")) {
+            return modell.slice(hersteller.length).trim();
+        }
+    }
+    return modell;
+}
+
+// Wörter, die eine Schwesterreihe benennen ("Galaxy Watch" ist nicht das "Galaxy S23").
 const ANDERE_REIHE = new Set(["watch", "server", "show", "buds", "tab", "book", "fold", "flip"]);
-// Wörter, nach denen ein Titel einfach weitergeht ("FRITZ!Box und FRITZ!Repeater").
-const FUELLWOERTER = new Set([",", "und", "sowie", "oder", "für", "for", "mit", "von", "auf", "ios", "android"]);
+// Wörter, die eine Aufzählung fortsetzen können ("7490, 7530 und 7590").
+const TRENNER = new Set([",", "und", "oder", "sowie"]);
+// Wörter, nach denen der Titel von etwas anderem spricht ("Firefox für Android").
+const ENDE = new Set(["für", "for", "mit", "von", "auf", "ios", "android"]);
 
 // Zerlegt Text in Wörter wie vereinfache(), aber Komma, Schrägstrich und & bleiben als eigenes Wort ",".
+// Ein Punkt am Wortende fällt weg ("5. Generation" -> "5").
 function woerter(text: string) {
     return text
         .toLowerCase()
@@ -76,42 +91,96 @@ function woerter(text: string) {
         .replace(/[,/&]/g, " , ")
         .replace(/[^a-z0-9äöüß+#., ]+/g, " ")
         .split(/\s+/)
+        .map((teil) => teil.replace(/\.+$/, ""))
         .filter(Boolean);
 }
 
-// Folgt im Titel auf das Wort eine andere Modellangabe als im Eintrag? Dann ist ein anderes Gerät gemeint:
-// "AVM FRITZ!Box 7490" ist nicht die FRITZ!Box 7590, "Samsung Galaxy Watch" nicht das Galaxy S23,
-// "Microsoft Windows Server" nicht Windows 11. Ohne Angabe ("AVM FRITZ!Box") passt es.
-// Nennt der Titel das eigene Modell irgendwo, auch hinten in einer Aufzählung ("AVM FRITZ!Box 7490 und 7590",
-// "Microsoft Windows 10 und 11"), ist es kein anderes Gerät (N20).
-function andereModellreihe(produkt: string, wort: string, eintrag: Eintrag) {
-    const titel = woerter(produkt);
-    const gesucht = woerter(wort);
-    const eigene = new Set(woerter(`${eintrag.modell} ${eintrag.typ}`));
+function hatZiffer(wort: string) {
+    return /\d/.test(wort);
+}
 
-    // Die Teile des Modells, die mehr sagen als das gesuchte Wort: "7590" aus "FRITZ!Box 7590", "11" aus "Windows 11".
-    const genauer = woerter(eintrag.modell).filter((teil) => !gesucht.includes(teil) && !FUELLWOERTER.has(teil));
-    if (genauer.some((teil) => titel.includes(teil))) {
-        return false;
+// Liest, welche Modelle der Titel hinter dem Namen der Reihe nennt. Jede Angabe ist eine Liste von Wörtern:
+//   "AVM FRITZ!Box 7490, 7530 und 7590"       -> [7490] [7530] [7590]
+//   "Samsung Galaxy S24 Ultra"                -> [s24 ultra]
+//   "Microsoft Windows 10 und Windows Server" -> [10] [server]
+//   "AVM FRITZ!Box, FRITZ!Repeater"           -> []  (keine Angabe: die ganze Reihe ist gemeint)
+// Steht die Reihe nicht im Titel, kommt eine leere Liste zurück.
+function modellangaben(titel: string[], reihe: string[]) {
+    const angaben: string[][] = [];
+    if (reihe.length === 0) {
+        return angaben;
     }
 
-    // Jedes Vorkommen des Worts zählt. Folgt nur einmal keine andere Modellangabe, passt der Titel.
-    let gefunden = false;
-    for (let i = 0; i + gesucht.length <= titel.length; i++) {
-        if (gesucht.every((teil, j) => titel[i + j] === teil)) {
-            gefunden = true;
-            const naechstes = titel[i + gesucht.length];
-            const anderes =
-                naechstes !== undefined &&
-                !FUELLWOERTER.has(naechstes) &&
-                !eigene.has(naechstes) &&
-                (/\d/.test(naechstes) || ANDERE_REIHE.has(naechstes));
-            if (!anderes) {
-                return false;
-            }
+    for (let i = 0; i + reihe.length <= titel.length; i++) {
+        if (!reihe.every((teil, j) => titel[i + j] === teil)) {
+            continue;
         }
+        let angabe: string[] = [];
+        let j = i + reihe.length;
+
+        while (j < titel.length && !ENDE.has(titel[j])) {
+            if (!TRENNER.has(titel[j])) {
+                angabe.push(titel[j]);
+                j++;
+                continue;
+            }
+            // Nach "," oder "und" geht die Aufzählung nur weiter, wenn eine Nummer folgt ("7490 und 7590").
+            // Sonst beginnt ein anderes Produkt ("FRITZ!Box und FRITZ!Repeater").
+            while (j < titel.length && TRENNER.has(titel[j])) {
+                j++;
+            }
+            if (j >= titel.length || !hatZiffer(titel[j])) {
+                break;
+            }
+            angaben.push(angabe);
+            angabe = [];
+        }
+        angaben.push(angabe);
     }
-    return gefunden;
+    return angaben;
+}
+
+// Meint der Titel ein anderes Modell derselben Reihe als der Eintrag? (Q5: kein Eintrag eines anderen Produkts)
+// Der Titel wird in Modellangaben zerlegt (siehe modellangaben), jede wird mit dem Eintrag verglichen:
+//   1. Die Angabe nennt eine Schwesterreihe, die im Eintrag fehlt ("Galaxy Watch", "Windows Server"): anderes Modell.
+//   2. Die Angabe nennt keine Nummer ("AVM FRITZ!Box", "Firefox ESR"): passt. Es ist kein bestimmtes Modell genannt.
+//   3. Die Angabe nennt eine Nummer. Dann muss das eigene Modell darin wiederzuerkennen sein:
+//      - an der eigenen Nummer ("7590", "16" aus "iPhone 16 Pro"). Zusätze wie "Pro" oder "Ultra" entscheiden nichts.
+//      - hat der Eintrag keine Nummer, an seinem Zusatz ("Dot" aus "Echo Dot", "Air" aus "MacBook Air").
+//      - sagt der Eintrag gar nichts Genaueres ("FRITZ!Box"), passt jede Angabe: „möglicherweise betroffen“.
+// Passt eine einzige Angabe ("AVM FRITZ!Box 7490 und 7590" bei 7590), ist es kein anderes Modell.
+function andereModellreihe(produkt: string, wort: string, eintrag: Eintrag) {
+    const reihe = woerter(wort);
+    const angaben = modellangaben(woerter(produkt), reihe);
+    const eigeneWoerter = new Set(woerter(`${eintrag.modell} ${eintrag.typ}`));
+
+    // Was der Eintrag über die Reihe hinaus sagt: "7590" aus "FRITZ!Box 7590", "16" und "pro" aus "iPhone 16 Pro".
+    // Wer "Fritz Box" schreibt, meint die Reihe "FRITZ!Box": Teile des Reihennamens zählen nicht dazu.
+    const reiheText = reihe.join("");
+    const kennung = woerter(modellOhneHersteller(eintrag)).filter(
+        (teil) => !reiheText.includes(teil) && !TRENNER.has(teil) && !ENDE.has(teil)
+    );
+    const eigeneNummer = kennung.find(hatZiffer);
+
+    function passt(angabe: string[]) {
+        if (angabe.some((teil) => ANDERE_REIHE.has(teil) && !eigeneWoerter.has(teil))) {
+            return false;
+        }
+        const nummern = angabe.filter(hatZiffer);
+        if (nummern.length === 0) {
+            return true;
+        }
+        // Umgekehrt genauso: Der Eintrag ist eine Schwesterreihe ("Galaxy Tab S9"), die Angabe nicht ("Galaxy S9").
+        if (kennung.some((teil) => ANDERE_REIHE.has(teil) && !angabe.includes(teil))) {
+            return false;
+        }
+        if (eigeneNummer !== undefined) {
+            return nummern.includes(eigeneNummer);
+        }
+        return kennung.length === 0 || kennung.some((teil) => angabe.includes(teil));
+    }
+
+    return angaben.length > 0 && !angaben.some(passt);
 }
 
 // Nennt der Eintrag (Hersteller, Modell oder Art) dieses Wort?
@@ -247,15 +316,7 @@ function laeuftAuf(eintrag: Eintrag, plattform: string) {
 // Steht vorn noch einmal der Hersteller ("Microsoft 365" von Microsoft, "Google Chrome" von Google),
 // zählt das Wort danach. Sonst passte jede Meldung dieses Herstellers auf den Eintrag.
 function erstesWort(eintrag: Eintrag) {
-    let modell = eintrag.modell.trim();
-
-    for (const hersteller of [eintrag.hersteller.trim(), herstellerKurz(eintrag.hersteller)]) {
-        if (hersteller && modell.toLowerCase().startsWith(hersteller.toLowerCase() + " ")) {
-            modell = modell.slice(hersteller.length).trim();
-            break;
-        }
-    }
-    return modell.split(/\s+/)[0] ?? "";
+    return modellOhneHersteller(eintrag).split(/\s+/)[0] ?? "";
 }
 
 // Prüft eine Meldung gegen einen Eintrag: Ist der Eintrag möglicherweise betroffen?

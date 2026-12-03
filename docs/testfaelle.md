@@ -4,12 +4,12 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 02.12.2026: 71 von 71 bestanden.
+Start mit `npm test`. Stand 03.12.2026: 74 von 74 bestanden.
 
 Viele Titel in den Abgleich-Tests stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die
 Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrome XPS“ oder „Foo & Bar“.
 
-**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 39 Tests)
+**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 42 Tests)
 
 | Nr. | Was wird geprüft |
 |---|---|
@@ -52,6 +52,9 @@ Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrom
 | A37 | Office passt nicht auf „Outlook für Android“ oder „Word für iOS“ (Q5) |
 | A38 | Edge und EdgeRouter (auch „Edge Router“), Office und LibreOffice werden nicht verwechselt |
 | A39 | Eigenes Modell hinten in einer Aufzählung: Treffer („AVM FRITZ!Box 7490 und 7590“ bei 7590, „Microsoft Windows 10 und 11“ bei Windows 11); fehlt es, kein Treffer (Benedicts N20) |
+| A40 | Titel nennt ein bestimmtes Modell: Die Nummer entscheidet, Zusätze wie „Pro“ oder „Ultra“ nicht. „Apple iPhone 15 Pro“ trifft das iPhone 16 Pro nicht, ebenso Pixel 9 Pro / Pixel 8 Pro und Galaxy S24 Ultra / S23 Ultra; „Apple iPhone 16“ und „iPhone 15 Pro und 16 Pro“ treffen (Benedicts N21, Q5) |
+| A41 | Ein Wort zwischen Reihe und Nummer ändert nichts: „Echo Dot 4“ trifft Echo Dot 5 nicht, „Galaxy Tab S8“ nicht das Tab S9, „Windows Server 2022“ nicht Server 2019, „Surface Laptop Go 3“ nicht das Surface Pro 9. Schwesterreihen in beide Richtungen („Galaxy Z Fold 5“ / Galaxy S23, „Galaxy S9“ / Galaxy Tab S9). „5G“ ist keine Modellnummer |
+| A42 | Eintrag ohne Modellnummer: Der Zusatz muss passen („MacBook Pro 14“ trifft MacBook Air nicht, „MacBook Air M2“ schon). Eintrag nur „FRITZ!Box“ oder „Fritz Box“: jedes Modell der Reihe trifft. Zusatz ohne Nummer im Titel („Windows Kernel“, „Firefox ESR“): Treffer |
 
 **Übersicht und Sätze** (`src/lib/stand.test.ts`, 18 Tests): Reihenfolge der Leuchten, erledigte und ausgeblendete
 Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und

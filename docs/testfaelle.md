@@ -120,10 +120,10 @@ Nach der Korrektur bekommen diese Einträge ihre Meldungen (9 Treffer mehr im Pr
 | M42 | Als Admin „Haushalt löschen“ mit Häkchen | Weiter zu „Haushalt einrichten“; alle Mitglieder landen beim nächsten Aufruf dort; Einträge, Verlauf, Warnungen und Einladungscode sind weg; die Konten gibt es noch | |
 | M50 | Neues Konto ohne Haushalt: auf „Haushalt einrichten“ unten „Konto endgültig löschen“ ohne Häkchen drücken, dann mit Häkchen | Ohne Häkchen meldet das Formular das Pflichtfeld, nichts passiert; mit Häkchen Anmeldeseite mit „Dein Konto ist gelöscht.“, Anmelden mit diesem Konto geht nicht mehr (Benedicts N16) | |
 | M55 | Auf „Haushalt“ den Anzeigenamen ändern, dann „Haushalt löschen“ und einen neuen Haushalt anlegen | Im neuen Haushalt steht der geänderte Name, nicht der aus der Registrierung (F1) | |
-| M56 | Laptop anlegen, Firefox mit „Läuft auf: Laptop“ anlegen, dann den Laptop auf „Ein Programm oder eine App“ umstellen | Firefox zeigt kein „Läuft auf …“ mehr (F5) | |
+| M56 | Laptop anlegen, Firefox mit „Läuft auf: Laptop“ anlegen, dann den Laptop auf „Ein Programm oder eine App“ umstellen | Bei Firefox steht „Läuft auf: Keinem Gerät zugeordnet“, der Laptop ist nicht mehr zugeordnet (F5) | |
 | M57 | Als Verwalter „Haushalt löschen“ | Weiter zu „Haushalt einrichten“ mit dem Hinweis „Der Haushalt ist gelöscht, mit allen Einträgen.“ | |
 | M51 | /datenschutz öffnen | Abschnitt „Kontakt“ mit einer E-Mail-Adresse für Auskunft und Löschung und dem Satz, dass sich Konto und Haushalt auch selbst löschen lassen (Benedicts N15) | |
-| M43 | Fuß einer beliebigen Seite: „Datenschutz“; außerdem der Link unter „Konto anlegen“ | Seite „Datenschutz.“ mit gespeicherten Daten, Speicherorten (Supabase und Vercel Frankfurt, Resend EU), Löschen und Rechten | |
+| M43 | Fuß einer beliebigen Seite: „Datenschutz“; außerdem der Link unter „Konto anlegen“ | Seite „Datenschutz.“ mit gespeicherten Daten, Speicherorten (Supabase und Vercel Frankfurt, Resend Versand über Irland), dem Hinweis auf die Verarbeitung in den USA bei Vercel und Resend mit Grundlage (Data Privacy Framework, bei Resend auch Standardvertragsklauseln; Benedicts N22), Löschen und Rechten | |
 | M45 | „Konto anlegen“ mit Namen „Paula“, bestätigen, Haushalt anlegen (oder beitreten) | Auf „Haushalt“ steht „Paula (du)“ statt „Mitglied“ (F1) | |
 
 ### Bestand und Aktualisierung
@@ -172,3 +172,14 @@ Nach der Korrektur bekommen diese Einträge ihre Meldungen (9 Treffer mehr im Pr
 | M54 | Warn- oder Sammelmail zu einem Eintrag mit Version (z. B. Firefox 120) öffnen | In der Mail steht „Bei dir eingetragen: Version 120.“ (F6) | |
 | M52 | Sammelmail aus M44 öffnen | Bei der Warnung stehen „So prüfst du es“ und der Link „Meldung des BSI ansehen“, kein „Update einspielen“ ohne Prüfung (Benedicts N17) | |
 | M28 | Abruf auslösen, Prüfung fällig | Erinnerungs-E-Mail, am nächsten Tag keine zweite | |
+
+### Erreichbarkeit und Abgleich (Q4, Q5)
+
+| Nr. | Schritte | Erwartet | Ergebnis |
+|---|---|---|---|
+| B15 | Ohne Anmeldung und ohne Installation die Live-Adresse mit https aufrufen, dann dieselbe Adresse mit http, Zertifikat im Browser ansehen | Anwendung ist öffentlich über HTTPS und ohne zusätzliche Installation erreichbar; http wird auf https umgeleitet (Q4) | |
+| B16 | Mit neuer Adresse registrieren, vor dem Klick auf den Bestätigungslink anmelden, dann Link öffnen und anmelden. Danach mit jedem Tutor-Testkonto anmelden und auf „Haushalt“ die Rolle ansehen | Registrierung und Anmeldung funktionieren. Unbestätigte Konten erhalten keinen Zugang. Bereitgestellte Testkonten sind funktionsfähig, Rolle wie in der Liste (Q4) | |
+| B17 | Testkonto mit einem Eintrag mit Warnung und einem mit fälliger Prüfung: Bestätigungsmail aus B16 und den täglichen Abruf abwarten | Bestätigungsmails, Sicherheitswarnungen und Erinnerungen werden empfangen (Q4) | |
+| B18 | Kurz vor dem Test echte Meldungen aus dem Bürger-CERT-Feed auswählen, passende Einträge anlegen (auch eine Meldung ohne Hersteller, z. B. VLC oder LibreOffice), Abgleich starten. Je Variante Meldung, Eintrag und Ergebnis notieren | Reale BSI-Sicherheitshinweise werden den passenden Geräten und Programmen korrekt zugeordnet (Q5) | |
+| B19 | Wie B18, dazu Einträge, die nicht passen dürfen: anderes Modell derselben Reihe, anderes Produkt desselben Herstellers, andere Plattform (z. B. iPhone 15 Pro / 16 Pro, Edge / Office, Firefox am Computer / Firefox für iOS) | Sicherheitshinweise zu anderen Herstellern, Produkten oder Modellen werden nicht fälschlicherweise zugeordnet (Q5) | |
+| B20 | Festgelegte Beispiele mit unklarer Zuordnung (Meldung nennt nur die Produktreihe oder mehrere Produkte), Abgleich starten, jeden Treffer mit Modell und Version vergleichen | Uneindeutige Treffer werden anhand festgelegter Beispiele untersucht, bewertet und dokumentiert: richtig, zu weit oder falsch, mit Begründung (Q5) | |

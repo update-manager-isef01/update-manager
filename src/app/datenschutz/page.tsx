@@ -59,9 +59,23 @@ export default function Datenschutz() {
                 <Abschnitt titel="Wo die Daten liegen">
                     <ul className="list-disc pl-5">
                         <li>Datenbank und Anmeldung: Supabase, Rechenzentrum in Frankfurt am Main.</li>
-                        <li>Die App selbst: Vercel, die Funktionen laufen in Frankfurt am Main.</li>
-                        <li>E-Mails: Resend, Versand über ein Rechenzentrum in der EU (Irland).</li>
+                        <li>
+                            Die App selbst: Vercel. Die Funktionen laufen in Frankfurt am Main. Vercel ist ein
+                            Unternehmen aus den USA und kann Daten auch dort verarbeiten.
+                        </li>
+                        <li>
+                            E-Mails: Resend. Der Versand läuft über ein Rechenzentrum in der EU (Irland). Resend ist
+                            ein Unternehmen aus den USA und speichert dort Kontodaten und Protokolle zu den E-Mails,
+                            darunter deine E-Mail-Adresse.
+                        </li>
                     </ul>
+                    {/* N22: Verarbeitung in den USA und ihre Grundlage. */}
+                    <p>
+                        Für die Übermittlung in die USA gilt: Vercel und Resend sind nach dem EU-U.S. Data Privacy
+                        Framework zertifiziert. Dafür gibt es einen Angemessenheitsbeschluss der EU-Kommission
+                        (Art. 45 DSGVO). Der Vertrag mit Resend enthält zusätzlich die Standardvertragsklauseln der EU
+                        (Art. 46 DSGVO).
+                    </p>
                     <p>
                         Die Meldungen holt die App einmal am Tag vom Bürger-CERT des BSI. Dabei werden keine Daten von
                         dir an das BSI geschickt.

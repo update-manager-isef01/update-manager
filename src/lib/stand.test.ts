@@ -38,7 +38,7 @@ function eintrag(id: string, felder: Partial<Eintrag> = {}): Eintrag {
     };
 }
 
-// Eine offene, sichere Warnung zu einem Eintrag.
+// Eine offene Warnung zu einem Eintrag.
 function warnung(id: string, eintragId: string, felder: Partial<Warnung> = {}): Warnung {
     return {
         id: id,
@@ -64,10 +64,7 @@ function familieBerger() {
         eintrag("handy", { typ: "Handy", hersteller: "Samsung", modell: "Galaxy S23", version: "Android 14", auto_update: true, zuletzt_geprueft_am: "2026-11-01" }),
         eintrag("fernseher", { typ: "Fernseher", hersteller: "Samsung", modell: "Smart TV", pruef_intervall_tage: 90, zuletzt_geprueft_am: "2026-11-03" }),
     ];
-    const warnungen = [
-        warnung("4515", "firefox", { risiko: "hoch", sicher: true }),
-        warnung("4467", "fernseher", { risiko: "mittel", sicher: false }),
-    ];
+    const warnungen = [warnung("4515", "firefox", { risiko: "hoch" })];
     return berechneStand(eintraege, warnungen, STICHTAG);
 }
 
@@ -76,16 +73,14 @@ function kurz(stand: ReturnType<typeof berechneStand>) {
     return aufgaben(stand).map((aufgabe) => `${aufgabe.art}:${aufgabe.eintrag.id}`);
 }
 
-test("Leuchte: Warnung vor Rückfrage vor fälliger Prüfung vor aktuell", () => {
+// MS 1 (F7): Grün, Gelb, Rot. „Rot hat Vorrang vor Gelb“.
+test("Leuchte: Warnung vor fälliger Prüfung vor „nichts offen“ (F7)", () => {
     const faellig = eintrag("1", { zuletzt_geprueft_am: null });
 
     assert.equal(stufeVon(eintrag("1"), [], STICHTAG), "gut");
     assert.equal(stufeVon(faellig, [], STICHTAG), "faellig");
-    assert.equal(stufeVon(faellig, [warnung("a", "1", { sicher: false })], STICHTAG), "frage");
-    assert.equal(
-        stufeVon(faellig, [warnung("a", "1", { sicher: false }), warnung("b", "1")], STICHTAG),
-        "warnung"
-    );
+    assert.equal(stufeVon(faellig, [warnung("a", "1")], STICHTAG), "warnung");
+    assert.equal(stufeVon(eintrag("1"), [warnung("a", "1")], STICHTAG), "warnung");
     // Eine Warnung zu einem anderen Eintrag ändert nichts.
     assert.equal(stufeVon(eintrag("1"), [warnung("a", "2")], STICHTAG), "gut");
 });
@@ -95,7 +90,7 @@ test("Erledigte und ausgeblendete Warnungen zählen nicht", () => {
         [eintrag("1")],
         [
             warnung("a", "1", { status: "erledigt" }),
-            warnung("b", "1", { status: "betrifft_nicht", sicher: false }),
+            warnung("b", "1", { status: "betrifft_nicht" }),
         ],
         STICHTAG
     );
@@ -108,8 +103,12 @@ test("Leuchte des Haushalts: die dringendste Stufe, ohne Einträge aus", () => {
     assert.equal(haushaltsStufe(new Map<string, Stufe>()), "aus");
     assert.equal(haushaltsStufe(new Map<string, Stufe>([["1", "gut"], ["2", "gut"]])), "gut");
     assert.equal(
-        haushaltsStufe(new Map<string, Stufe>([["1", "gut"], ["2", "frage"], ["3", "faellig"]])),
-        "frage"
+        haushaltsStufe(new Map<string, Stufe>([["1", "gut"], ["2", "faellig"], ["3", "gut"]])),
+        "faellig"
+    );
+    assert.equal(
+        haushaltsStufe(new Map<string, Stufe>([["1", "faellig"], ["2", "warnung"], ["3", "gut"]])),
+        "warnung"
     );
     assert.equal(haushaltsStufe(familieBerger().stufen), "warnung");
 });
@@ -147,26 +146,25 @@ test("Familie Berger: Sätze und Aufgaben wie im Entwurf", () => {
     assert.equal(lagesatz(stand), "Firefox ist möglicherweise betroffen.");
     assert.equal(
         lagebericht(stand),
-        "4 von 6 Geräten und Programmen ohne offenen Sicherheitshinweis. " +
-            "Eine Frage wartet auf dich, und zwei Prüfungen sind fällig."
+        "5 von 6 Geräten und Programmen ohne offenen Sicherheitshinweis. Zwei Prüfungen sind fällig."
     );
     assert.deepEqual(kurz(stand), [
         "warnung:firefox",
-        "frage:fernseher",
         "faellig:fritzbox",
         "faellig:drucker",
     ]);
 });
 
-test("Aktuell zählt keinen Eintrag mit offener Rückfrage", () => {
+// Die Spalte „sicher“ gibt es in der Datenbank noch. Für die Leuchte spielt sie keine Rolle mehr.
+test("Jede offene Warnung ist Rot, eine vierte Stufe gibt es nicht (F7)", () => {
     const stand = berechneStand(
-        [eintrag("1"), eintrag("2")],
+        [eintrag("1"), eintrag("2", { modell: "Firefox" })],
         [warnung("a", "2", { sicher: false })],
         STICHTAG
     );
-    assert.equal(stand.stufen.get("2"), "frage");
-    assert.equal(lagesatz(stand), "Eine Frage wartet auf dich.");
-    // Einzahl: "1 von 2 ... ist aktuell". Die Frage steht schon in der Überschrift.
+    assert.equal(stand.stufen.get("2"), "warnung");
+    assert.deepEqual(kurz(stand), ["warnung:2"]);
+    assert.equal(lagesatz(stand), "Firefox ist möglicherweise betroffen.");
     assert.equal(lagebericht(stand), "1 von 2 Geräten und Programmen ohne offenen Sicherheitshinweis.");
 });
 
@@ -183,17 +181,6 @@ test("Lagesatz: Einzahl und Mehrzahl, das Wichtigste zuerst", () => {
     assert.equal(
         lagesatz(berechneStand([eins, zwei], [warnung("a", "1"), warnung("b", "2")], STICHTAG)),
         "Zwei Warnungen sind offen."
-    );
-    // Rückfragen
-    assert.equal(
-        lagesatz(
-            berechneStand(
-                [eins, zwei],
-                [warnung("a", "1", { sicher: false }), warnung("b", "2", { sicher: false })],
-                STICHTAG
-            )
-        ),
-        "Zwei Fragen warten auf dich."
     );
     // Fällige Prüfungen
     assert.equal(
@@ -237,25 +224,23 @@ test("Nur ein Eintrag: kein „1 von 1“", () => {
             "Die App schaut jeden Tag nach, ob das BSI vor neuen Lücken warnt."
     );
 
-    // Satz 1 fällt weg. Die Rückfrage zum selben Eintrag ist keine eigene Aufgabe
+    // Satz 1 fällt weg. Die zweite Warnung zum selben Eintrag ist keine eigene Aufgabe
     // (das Update erledigt sie mit), also bleibt der Lagebericht leer.
     const mitWarnung = berechneStand(
         [eintrag("1", { modell: "Firefox" })],
-        [warnung("a", "1"), warnung("b", "1", { sicher: false })],
+        [warnung("a", "1"), warnung("b", "1")],
         STICHTAG
     );
     assert.equal(lagesatz(mitWarnung), "Firefox ist möglicherweise betroffen.");
     assert.equal(lagebericht(mitWarnung), "");
 });
 
-test("Aufgaben: Warnungen nach Risiko, dann Rückfragen, dann fällige Prüfungen", () => {
+test("Aufgaben: Warnungen nach Risiko, dann fällige Prüfungen", () => {
     const eintraege = [
         eintrag("router"),
         eintrag("handy"),
         eintrag("tablet"),
         eintrag("nas"),
-        eintrag("kamera"),
-        eintrag("konsole"),
         eintrag("drucker", { zuletzt_geprueft_am: "2026-01-10" }),
         eintrag("fernseher", { zuletzt_geprueft_am: null }),
         eintrag("laptop", { zuletzt_geprueft_am: "2025-12-01" }),
@@ -264,11 +249,9 @@ test("Aufgaben: Warnungen nach Risiko, dann Rückfragen, dann fällige Prüfunge
     // anderen Eintrag (pro Eintrag gibt es nur eine Aufgabe, siehe nächster Test).
     const warnungen = [
         warnung("neu-hoch", "router", { risiko: "hoch" }),
-        warnung("frage-neu", "kamera", { sicher: false }),
         warnung("alt-kritisch", "handy", { risiko: "kritisch" }),
         warnung("alt-hoch", "tablet", { risiko: "Hoch" }),
         warnung("niedrig", "nas", { risiko: "niedrig" }),
-        warnung("frage-alt", "konsole", { sicher: false }),
     ];
     const liste = aufgaben(berechneStand(eintraege, warnungen, STICHTAG));
 
@@ -279,8 +262,6 @@ test("Aufgaben: Warnungen nach Risiko, dann Rückfragen, dann fällige Prüfunge
             "neu-hoch", // gleiches Risiko: die neueste zuerst
             "alt-hoch",
             "niedrig",
-            "frage-neu",
-            "frage-alt",
             "fernseher", // nie geprüft zuerst
             "laptop", // dann die älteste Prüfung
             "drucker",
@@ -290,17 +271,16 @@ test("Aufgaben: Warnungen nach Risiko, dann Rückfragen, dann fällige Prüfunge
 });
 
 test("Aufgaben: pro Eintrag nur eine, die erste in der Reihenfolge", () => {
-    // Chrome hat über die Wochen drei Warnungen und eine Rückfrage gesammelt,
-    // der Router zwei Rückfragen. Reihenfolge wie aus der Datenbank: die neueste zuerst.
+    // Chrome hat über die Wochen drei Warnungen gesammelt, der Router zwei.
+    // Reihenfolge wie aus der Datenbank: die neueste zuerst.
     const stand = berechneStand(
         [eintrag("chrome", { modell: "Chrome" }), eintrag("router")],
         [
             warnung("neu", "chrome"),
-            warnung("frage", "chrome", { sicher: false }),
             warnung("mitte", "chrome"),
             warnung("alt", "chrome"),
-            warnung("router-neu", "router", { sicher: false }),
-            warnung("router-alt", "router", { sicher: false }),
+            warnung("router-neu", "router"),
+            warnung("router-alt", "router"),
         ],
         STICHTAG
     );
@@ -308,11 +288,9 @@ test("Aufgaben: pro Eintrag nur eine, die erste in der Reihenfolge", () => {
         aufgaben(stand).map((aufgabe) => (aufgabe.art === "faellig" ? aufgabe.eintrag.id : aufgabe.warnung.id)),
         ["neu", "router-neu"]
     );
-    assert.equal(lagesatz(stand), "Chrome ist möglicherweise betroffen.");
-    assert.equal(
-        lagebericht(stand),
-        "0 von 2 Geräten und Programmen ohne offenen Sicherheitshinweis. Eine Frage wartet auf dich."
-    );
+    // Zwei Einträge mit Warnung, nicht fünf Warnungen.
+    assert.equal(lagesatz(stand), "Zwei Warnungen sind offen.");
+    assert.equal(lagebericht(stand), "0 von 2 Geräten und Programmen ohne offenen Sicherheitshinweis.");
 });
 
 test("Fällige Prüfung bei einem Eintrag mit Warnung steht nicht doppelt da", () => {

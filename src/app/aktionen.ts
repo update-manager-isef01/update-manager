@@ -103,8 +103,7 @@ export async function eintragSpeichern(formData: FormData) {
         if (meldungen.length > 0) {
             const neue = await gleicheAb(supabase, haushaltId, meldungen);
             if (neue.length > 0) {
-                const warnungen = neue.filter((warnung) => warnung.sicher).length;
-                ziel = mitZaehler(`/dashboard?abgleich=ok&warnungen=${warnungen}&fragen=${neue.length - warnungen}`);
+                ziel = mitZaehler(`/dashboard?abgleich=ok&warnungen=${neue.length}`);
             }
         }
     } catch {
@@ -182,7 +181,7 @@ export async function pruefungAbhaken(formData: FormData) {
 }
 
 // Knopf "Abgleich jetzt starten".
-// Die Übersicht meldet danach getrennt: neue Warnungen (sicher) und neue Fragen (unsicher).
+// Die Übersicht meldet danach, wie viele neue Warnungen es gibt.
 export async function abgleichStarten() {
     const { supabase, haushaltId } = await holeHaushalt();
 
@@ -198,9 +197,7 @@ export async function abgleichStarten() {
     let ziel = "/dashboard?abgleich=problem";
     try {
         const neue = await gleicheAb(supabase, haushaltId, meldungen);
-        const warnungen = neue.filter((warnung) => warnung.sicher).length;
-        const fragen = neue.length - warnungen;
-        ziel = `/dashboard?abgleich=ok&warnungen=${warnungen}&fragen=${fragen}`;
+        ziel = `/dashboard?abgleich=ok&warnungen=${neue.length}`;
         allesNeuLaden();
     } catch {
         // ziel bleibt die Fehlermeldung
@@ -209,9 +206,8 @@ export async function abgleichStarten() {
     redirect(mitZaehler(ziel), RedirectType.replace);
 }
 
-// Antwort auf eine Warnung:
-//   "ja"       -> Rückfrage bestätigt, die Warnung gilt jetzt als sicher
-//   "nein"     -> betrifft mich nicht, wird ausgeblendet
+// Antwort auf eine Warnung (F10):
+//   "nein"     -> trifft nicht zu, die Meldung wird ausgeblendet
 //   "erledigt" -> Update ist eingespielt
 export async function warnungBeantworten(formData: FormData) {
     const { supabase } = await holeHaushalt();
@@ -234,20 +230,9 @@ export async function warnungBeantworten(formData: FormData) {
         redirect("/dashboard", RedirectType.replace);
     }
 
-    if (antwort === "ja") {
-        await supabase.from("warnungen").update({ sicher: true }).eq("id", id);
-    }
-    // "Betrifft mich nicht" gilt auch für ältere offene Rückfragen zu diesem Eintrag.
-    // Sonst käme nach jeder Antwort gleich die nächste Frage zum selben Gerät.
     if (antwort === "nein") {
-        // Diese Meldung (auch eine sichere Warnung, F10 „nicht zutreffend“) und alle offenen Rückfragen.
+        // F10 „nicht zutreffend“: Genau diese Meldung wird ausgeblendet.
         await supabase.from("warnungen").update({ status: "betrifft_nicht" }).eq("id", id);
-        await supabase
-            .from("warnungen")
-            .update({ status: "betrifft_nicht" })
-            .eq("eintrag_id", warnung.eintrag_id)
-            .eq("status", "offen")
-            .eq("sicher", false);
         // „Gerät“ oder „Programm“, wie beim Löschen.
         const { data: eintrag } = await supabase
             .from("eintraege")
@@ -266,7 +251,7 @@ export async function warnungBeantworten(formData: FormData) {
             .insert({ eintrag_id: warnung.eintrag_id, notiz: `Meldung betrifft dieses ${wort} nicht` });
     }
     // Das neueste Update schließt auch alle älteren Lücken.
-    // Deshalb sind damit alle offenen Warnungen und Rückfragen zu diesem Eintrag erledigt.
+    // Deshalb sind damit alle offenen Warnungen zu diesem Eintrag erledigt.
     // Wer das Update eingespielt hat, hat den Eintrag auch geprüft: Prüfdatum und Verlauf wie bei
     // „Ich habe geprüft“, sonst stünde er gleich danach auf „Prüfung fällig“.
     if (antwort === "erledigt") {

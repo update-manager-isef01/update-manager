@@ -118,7 +118,6 @@ const LAMPE: Record<PiktogrammName, { x: number; y: number; breite: number; hoeh
 const LAMPE_FARBE: Record<Stufe, string> = {
     gut: "[--lampe:var(--gut)]",
     faellig: "[--lampe:var(--faellig-marke)]",
-    frage: "[--lampe:#fff] [--lampe-rand:var(--frage)]",
     warnung: "[--lampe:var(--warnung)]",
 };
 

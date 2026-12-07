@@ -138,7 +138,7 @@ async function bearbeiteHaushalt(
 
     // 1. Abgleich: neue Treffer als Warnungen speichern.
     const neue = await gleicheAb(supabase, haushaltId, meldungen);
-    const neueWarnungen = neue.filter((warnung) => warnung.sicher).length;
+    const neueWarnungen = neue.length;
 
     // 2a. Offene Warnungen, zu denen noch keine Mail rausging (gemailt_am ist leer). Das sind die neuen
     //     von eben, aber auch Warnungen, die der Knopf „Abgleich jetzt starten“ gefunden hat, und solche,
@@ -148,7 +148,6 @@ async function bearbeiteHaushalt(
         .select("id, eintrag_id, link")
         .eq("household_id", haushaltId)
         .eq("status", "offen")
-        .eq("sicher", true)
         .is("gemailt_am", null)
         .order("created_at", { ascending: false });
     if (fehlerWarnungen) {

@@ -3,7 +3,7 @@
 import type { Stufe } from "@/lib/typen";
 import { cn } from "@/lib/utils";
 
-// Der Typ für die vier Zustände steht in typen.ts. Hier wird er weitergereicht,
+// Der Typ für die drei Zustände steht in typen.ts. Hier wird er weitergereicht,
 // damit Bausteine ihn auch aus "@/components/ui/Leuchte" holen können.
 export type { Stufe };
 
@@ -13,7 +13,6 @@ const ZUSTAND = {
     gut: "bg-gut leuchte-gut",
     faellig: "bg-white leuchte-faellig",
     achtung: "bg-white leuchte-faellig",
-    frage: "bg-white leuchte-frage",
     warnung: "bg-warnung leuchte-warnung",
     info: "bg-white leuchte-info",
     aus: "bg-transparent leuchte-aus",

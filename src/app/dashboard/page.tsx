@@ -13,7 +13,7 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
     // Alle Einträge und offenen Warnungen mit ihren Leuchten. Dank cache() nur einmal pro Seitenaufruf geladen.
     const stand = await holeStand();
 
-    // Nach „Abgleich jetzt starten“ steht das Ergebnis in der Adresse: ?abgleich=ok&warnungen=1&fragen=0
+    // Nach „Abgleich jetzt starten“ steht das Ergebnis in der Adresse: ?abgleich=ok&warnungen=1
     const anfrage = await props.searchParams;
 
     return (
@@ -22,7 +22,6 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
             stand={stand}
             abgleich={anfrage.abgleich}
             neueWarnungen={anfrage.warnungen}
-            neueFragen={anfrage.fragen}
             meldung={anfrage.meldung}
         />
     );

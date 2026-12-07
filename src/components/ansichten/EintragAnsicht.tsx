@@ -13,10 +13,11 @@ import { EintragSymbol } from "@/components/ui/Liste";
 import { Schritte } from "@/components/ui/Schritte";
 import Seite from "@/components/ui/Seite";
 import { Spalten } from "@/components/ui/Spalten";
+import { Tipps } from "@/components/ui/Tipps";
 import { Typenschild } from "@/components/ui/Typenschild";
 import { Verlauf } from "@/components/ui/Verlauf";
 import { mitZahlen } from "@/components/ui/Zahl";
-import { schritte, schritteTitel } from "@/lib/anleitungen";
+import { schritte, schritteTitel, sicherheitstipps } from "@/lib/anleitungen";
 import { naechstePruefung, type Kopf, type Stand } from "@/lib/stand";
 import { datumDeutsch } from "@/lib/status";
 import type { Eintrag, Mitglied, Stufe, VerlaufZeile } from "@/lib/typen";
@@ -46,12 +47,10 @@ export default function EintragAnsicht({
     // Die Leuchte des Eintrags. Jeder Eintrag hat im Stand eine; "gut" ist nur eine Sicherheit.
     const stufe: Stufe = stand.stufen.get(eintrag.id) ?? "gut";
 
-    // Offene Warnungen (sicher) und Rückfragen (unsicher) zu genau diesem Eintrag.
-    const eigene = stand.warnungen.filter((warnung) => warnung.eintrag_id === eintrag.id);
-    const hatWarnung = eigene.some((warnung) => warnung.sicher);
-    // Neben einer Warnung zeigt die Übersicht keine Rückfrage zum selben Eintrag (siehe aufgaben()).
-    // Dann verweist auch diese Seite nicht auf eine Frage, die dort gar nicht steht.
-    const hatFrage = !hatWarnung && eigene.some((warnung) => !warnung.sicher);
+    // Gibt es eine offene Warnung zu genau diesem Eintrag?
+    const hatWarnung = stand.warnungen.some((warnung) => warnung.eintrag_id === eintrag.id);
+    // F13: feste Sicherheitstipps, passend zur Art des Eintrags.
+    const tipps = sicherheitstipps(eintrag);
 
     // „Gerät“ oder „Programm“ für Sätze wie „Für dieses Gerät gibt es eine Warnung.“
     const wort = eintrag.art === "anwendung" ? "Programm" : "Gerät";
@@ -59,21 +58,16 @@ export default function EintragAnsicht({
     // Wer kümmert sich darum? Ohne Person, oder wenn sie nicht mehr im Haushalt ist: alle.
     const person = mitglieder.find((mitglied) => mitglied.user_id === eintrag.zustaendig);
 
-    // Ganz oben: erst die Rückmeldung zur letzten Aktion, dann Warnung und Rückfrage.
+    // Ganz oben: erst die Rückmeldung zur letzten Aktion, dann die Warnung.
     // Die Schritte dazu stehen auf der Übersicht, deshalb führt ein Link dorthin.
     let hinweis: React.ReactNode = undefined;
-    if (meldung || hatWarnung || hatFrage) {
+    if (meldung || hatWarnung) {
         hinweis = (
             <div className="flex flex-col gap-3">
                 {meldung && <Hinweis art={meldung.art}>{meldung.text}</Hinweis>}
                 {hatWarnung && (
                     <Hinweis art="warnung" aktion={<ZurUebersicht />}>
                         {`Für dieses ${wort} gibt es eine Warnung. Die Schritte stehen auf der Übersicht.`}
-                    </Hinweis>
-                )}
-                {hatFrage && (
-                    <Hinweis art="info" aktion={<ZurUebersicht />}>
-                        {`Zu diesem ${wort} gibt es eine Frage an dich. Du findest sie auf der Übersicht.`}
                     </Hinweis>
                 )}
             </div>
@@ -114,8 +108,8 @@ export default function EintragAnsicht({
             titel={`${eintrag.hersteller} ${eintrag.modell}`}
             unterzeile={unterzeile}
         >
-            {/* Ab 1024 px links Prüfung und Verlauf (7 Spalten), rechts das Typenschild (5 Spalten).
-                Am Handy untereinander in dieser Reihenfolge. */}
+            {/* Ab 1024 px links Prüfung und Verlauf (7 Spalten), rechts das Typenschild und die
+                Sicherheitstipps (5 Spalten). Am Handy untereinander in dieser Reihenfolge. */}
             <Spalten
                 links={
                     <>
@@ -126,26 +120,32 @@ export default function EintragAnsicht({
                     </>
                 }
                 rechts={
-                    <Typenschild
-                        symbol={<EintragSymbol art={eintrag.art} typ={eintrag.typ} stufe={stufe} groesse="xl" />}
-                        titel={eintrag.modell}
-                        unterzeile={`${eintrag.hersteller} · ${eintrag.typ}`}
-                        zeilen={[
-                            { label: "Hersteller", wert: eintrag.hersteller },
-                            { label: "Modell", wert: eintrag.modell },
-                            { label: "Art", wert: `${wort} · ${eintrag.typ}` },
-                            { label: "Version", wert: eintrag.version.trim() || "Unbekannt" },
-                            { label: "Erinnerung", wert: intervallText(eintrag.pruef_intervall_tage) },
-                            { label: "Von selbst aktuell", wert: eintrag.auto_update ? "Ja" : "Nein" },
-                            { label: "Zuständig", wert: person ? person.anzeigename : "Alle im Haushalt" },
-                            // F5: Bei einem Programm das Gerät, bei einem Gerät die Programme darauf.
-                            ...(eintrag.art === "anwendung"
-                                ? [{ label: "Läuft auf", wert: geraetDazu ? geraetName(geraetDazu) : "Keinem Gerät zugeordnet" }]
-                                : programme.length > 0
-                                  ? [{ label: "Programme darauf", wert: programme.map(geraetName).join(", ") }]
-                                  : []),
-                        ]}
-                    />
+                    <>
+                        <Typenschild
+                            symbol={<EintragSymbol art={eintrag.art} typ={eintrag.typ} stufe={stufe} groesse="xl" />}
+                            titel={eintrag.modell}
+                            unterzeile={`${eintrag.hersteller} · ${eintrag.typ}`}
+                            zeilen={[
+                                { label: "Hersteller", wert: eintrag.hersteller },
+                                { label: "Modell", wert: eintrag.modell },
+                                { label: "Art", wert: `${wort} · ${eintrag.typ}` },
+                                { label: "Version", wert: eintrag.version.trim() || "Unbekannt" },
+                                { label: "Erinnerung", wert: intervallText(eintrag.pruef_intervall_tage) },
+                                { label: "Von selbst aktuell", wert: eintrag.auto_update ? "Ja" : "Nein" },
+                                { label: "Zuständig", wert: person ? person.anzeigename : "Alle im Haushalt" },
+                                // F5: Bei einem Programm das Gerät, bei einem Gerät die Programme darauf.
+                                ...(eintrag.art === "anwendung"
+                                    ? [{ label: "Läuft auf", wert: geraetDazu ? geraetName(geraetDazu) : "Keinem Gerät zugeordnet" }]
+                                    : programme.length > 0
+                                      ? [{ label: "Programme darauf", wert: programme.map(geraetName).join(", ") }]
+                                      : []),
+                            ]}
+                        />
+                        {/* F13: Sicherheitstipps je Gerätetyp, z. B. „Router: Standardpasswort ändern“. */}
+                        <Karte titel={tipps.titel}>
+                            <Tipps tipps={tipps.tipps} />
+                        </Karte>
+                    </>
                 }
             />
 
@@ -213,7 +213,7 @@ type PruefungPlatteProps = {
 // Die eine weiße Platte dieser Seite: Gibt es ein Update? Der Balken oben zeigt die Leuchte des Eintrags.
 // Erst die Schritte, dann das Feld für die neue Version und daneben (ab 640 px) der Knopf „Ich habe geprüft“.
 function PruefungPlatte({ eintrag, stufe, wort, hatWarnung }: PruefungPlatteProps) {
-    // Ist alles aktuell (nichts fällig, keine Warnung, keine Rückfrage), steht da, wann die nächste
+    // Ist alles aktuell (nichts fällig, keine Warnung), steht da, wann die nächste
     // Prüfung kommt. Sonst die Bitte, jetzt nachzusehen.
     const naechste = stufe === "gut" ? naechstePruefung([eintrag]) : null;
     let satz = "Schau nach, ob es ein Update gibt, und hake die Prüfung dann ab.";

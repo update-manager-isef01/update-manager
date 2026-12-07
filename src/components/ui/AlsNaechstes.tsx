@@ -10,11 +10,11 @@ type AlsNaechstesProps = {
     stufe: Stufe; // Farbe des Balkens oben (flach: des Streifens links)
     status?: React.ReactNode; // z. B. <Status art="warnung">Warnung · Risiko hoch</Status>
     symbol?: React.ReactNode; // Piktogramm l (48 px), z. B. <EintragSymbol ... groesse="l" />
-    titel: string; // Gerätename, „Betrifft dich das?“ oder „Nichts zu tun.“
+    titel: string; // Gerätename oder „Nichts zu tun.“
     unterzeile?: React.ReactNode; // z. B. „Browser, Version 132.0“
     erklaerung: React.ReactNode;
     schritte?: { titel?: string; liste: string[] };
-    rechts?: React.ReactNode; // statt Schritten, z. B. „Was passiert dann?“ oder der Abgleich
+    rechts?: React.ReactNode; // statt Schritten, z. B. der Abgleich
     aktion?: React.ReactNode; // Formular mit Knopf
     anlage?: React.ReactNode; // <Anlage ... />
     flach?: boolean; // weitere Warnung unter „Weitere Aufgaben“: ohne Platte, Streifen links, Linie unten
@@ -25,7 +25,6 @@ const FLACH = "relative border-b border-linie py-5 pl-5 before:absolute before:i
 const STREIFEN: Record<Stufe, string> = {
     gut: "before:bg-gut",
     faellig: "before:bg-faellig-marke",
-    frage: "before:bg-frage",
     warnung: "before:bg-warnung",
 };
 

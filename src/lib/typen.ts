@@ -24,7 +24,7 @@ export type Warnung = {
     titel: string;
     link: string;
     risiko: string;
-    sicher: boolean;
+    sicher: boolean; // immer true: Jeder Treffer ist eine Warnung (F7). Die Spalte bleibt in der Datenbank.
     status: "offen" | "betrifft_nicht" | "erledigt";
 };
 
@@ -52,6 +52,6 @@ export type VerlaufZeile = {
     notiz: string; // z. B. „Version geändert“
 };
 
-// Der Zustand eines Eintrags, so wie ihn die Leuchte zeigt:
-// gut = aktuell, faellig = Prüfung fällig, frage = offene Rückfrage, warnung = Sicherheitswarnung.
-export type Stufe = "gut" | "faellig" | "frage" | "warnung";
+// Der Zustand eines Eintrags, so wie ihn die Leuchte zeigt (F7: Grün, Gelb, Rot):
+// gut = nichts offen, faellig = Prüfung fällig, warnung = Sicherheitswarnung.
+export type Stufe = "gut" | "faellig" | "warnung";

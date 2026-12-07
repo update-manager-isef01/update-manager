@@ -6,13 +6,12 @@ import { cn } from "@/lib/utils";
 
 // Der Bindestrich als kleine Leuchte. Ist alles aktuell, bleibt er ein grüner Strich
 // ([--glyph:0px]: so schmal passt kein Zeichen hinein). Ist etwas offen, wird er zu einem kleinen
-// Quadrat mit derselben Form und demselben Zeichen wie überall in der App: schraffiert (fällig),
-// hohl mit „?“ (Rückfrage), rot mit „!“ (Warnung). So zeigt nicht nur die Farbe den Zustand (Regel R2).
+// Quadrat mit derselben Form und demselben Zeichen wie überall in der App: schraffiert (fällig)
+// oder rot mit „!“ (Warnung). So zeigt nicht nur die Farbe den Zustand (Regel R2).
 const QUADRAT = "mx-[0.1em] h-[0.5em] w-[0.5em] rounded-[3px]";
 const STRICH: Record<Stufe | "aus", string> = {
     gut: "leuchte leuchte-gut bg-gut [--glyph:0px]",
     faellig: cn("leuchte leuchte-faellig bg-white [--streifen:2px]", QUADRAT),
-    frage: cn("leuchte leuchte-frage bg-white [--glyph:0.42em]", QUADRAT),
     warnung: cn("leuchte leuchte-warnung bg-warnung [--glyph:0.42em]", QUADRAT),
     aus: "bg-rahmen",
 };
@@ -21,7 +20,6 @@ const STRICH: Record<Stufe | "aus", string> = {
 const STAND: Record<Stufe, string> = {
     gut: "nichts offen",
     faellig: "Prüfung fällig",
-    frage: "Rückfrage offen",
     warnung: "Warnung",
 };
 

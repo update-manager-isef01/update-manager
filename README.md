@@ -6,6 +6,7 @@ Prototyp für ein Uni-Projekt. Die App hilft Haushalten ohne IT-Kenntnisse, ihre
 - **Aktualisierung:** installierte Version, „zuletzt geprüft am“, automatische Updates, Verlauf.
 - **Warnungen:** täglicher Abgleich mit den Sicherheitshinweisen des BSI, Warnung im Dashboard und per E-Mail.
 - **Erinnerungen:** regelmäßige Prüfung nach einstellbarem Intervall, auch für Geräte mit Auto-Update.
+- **Sicherheitstipps:** auf der Seite jedes Eintrags feste Tipps je Gerätetyp, zum Beispiel beim Router „Standardpasswort ändern“ (F13).
 - **Einfach:** wenige Felder, einfache Sprache, Vorschläge beim Tippen, konkrete Schritte statt Fachbegriffen.
 
 ## Technik
@@ -24,7 +25,7 @@ Voraussetzung ist Node.js 22.18 oder neuer (entwickelt mit Node 24). Mit ältere
 
 2. `.env.example` nach `.env.local` kopieren und die Werte eintragen. Für den Start reichen die ersten zwei (Supabase-Adresse und Publishable Key).
 
-3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0007`.
+3. Datenbank anlegen: In Supabase im SQL Editor die Dateien aus `supabase/migrations` **der Reihe nach** ausführen, von `0001` bis `0008`.
 
 4. E-Mail-Bestätigung: Für den ersten Start ohne eigenen Mailversand in Supabase unter „Authentication → Sign In / Providers → Email“ die Option „Confirm email“ ausschalten. Sobald der Mailversand über Resend eingerichtet ist (siehe unten), die Option wieder einschalten. Die App kommt mit beiden Einstellungen zurecht: Mit Bestätigung zeigt sie nach der Registrierung den Hinweis, dass eine E-Mail unterwegs ist.
 
@@ -137,9 +138,9 @@ src/lib                    Logik ohne Oberfläche
   abgleich.ts              Vergleicht Bestand und Meldungen
   abgleich-ausfuehren.ts   Abgleich für einen Haushalt, speichert neue Warnungen
   status.ts                Wann ist eine Prüfung fällig?
-  anleitungen.ts           „Was heißt das für mich?“, die Schritte und ihre Überschrift
+  anleitungen.ts           „Was heißt das für mich?“, die Schritte und die Sicherheitstipps je Gerätetyp (F13)
   meldungen.ts             Texte für die Rückmeldung nach einer Aktion
-  typen.ts                 Formen der Daten aus der Datenbank und die vier Zustände der Leuchte
+  typen.ts                 Formen der Daten aus der Datenbank und die drei Zustände der Leuchte
   mail.ts                  E-Mail-Versand
   utils.ts                 cn(): setzt Klassennamen zusammen (gehört zu den 21st.dev-Komponenten)
   supabase/                Verbindungen zur Datenbank (Browser, Server, Admin)
@@ -156,8 +157,8 @@ docs                       Testfälle, Lernkarten, Fehlerprotokoll
 ## Design austauschen
 
 Das Design heißt „Klartext mit Kontrollleuchten“. Jedes Gerät und Programm hat eine Leuchte wie die LED an einem
-Haushaltsgerät: grün mit Haken (aktuell), bernsteinfarben schraffiert (Prüfung fällig), hohl mit Fragezeichen
-(Rückfrage) und rot mit Ausrufezeichen (Warnung), immer mit einem Wort daneben. Die Übersicht zeigt alle Leuchten in
+Haushaltsgerät: grün mit Haken (nichts offen), bernsteinfarben schraffiert (Prüfung fällig) und rot mit
+Ausrufezeichen (Warnung), immer mit einem Wort daneben. Die Übersicht zeigt alle Leuchten in
 einer Reihe (Haushaltsleiste), darüber steht als Überschrift, was als Nächstes zu tun ist. Farbe zeigt nur Zustände;
 Text, Knöpfe und Links sind dunkle Tinte auf hellem Grund. Es gibt nur ein helles Farbschema.
 
@@ -186,7 +187,7 @@ Die Bausteine in `src/components/ui`:
 | `SchmaleSeite.tsx` | Rahmen ohne Navigation: Start, Anmelden, Konto anlegen, Haushalt einrichten |
 | `Marke.tsx` | Wortmarke „Update-Manager“, im Bindestrich die Leuchte des ganzen Haushalts |
 | `Navigation.tsx` | `NavigationOben` (ab 1024 px), `NavigationUnten` (Tab-Leiste am Handy) |
-| `Leuchte.tsx` | Die Leuchte in den vier Zuständen (dazu `info` und `aus`) |
+| `Leuchte.tsx` | Die Leuchte in den drei Zuständen (dazu `info` und `aus`) |
 | `Haushaltsleiste.tsx` | Alle Leuchten des Haushalts in einer Reihe |
 | `Lage.tsx`, `UebersichtOben.tsx`, `AlsNaechstes.tsx` | Oberer Teil der Übersicht: Satz als Überschrift, Leiste, Platte „Als Nächstes“ |
 | `Karte.tsx` | `Karte` (Abschnitt mit Linie oben), `Platte` (die eine weiße Fläche pro Bildschirm), `Hinweis`, `Status`, `Kennzahl`, `Kacheln` |
@@ -195,7 +196,7 @@ Die Bausteine in `src/components/ui`:
 | `Knopf.tsx`, `KnopfClient.tsx`, `knopfStil.ts` | `Knopf` (mit Wartezustand), `KnopfLink`, `Zurueck` |
 | `Feld.tsx`, `VorschlagTasten.tsx` | `Feld` (mit Vorschlagstasten, `daneben` für einen Knopf in derselben Zeile), `Auswahl`, `Haken` |
 | `Wahl.tsx`, `Schalter.tsx` | Auswahlkarten statt Auswahlliste, Ja/Nein-Schalter |
-| `Schritte.tsx`, `Anlage.tsx`, `Rueckfrage.tsx` | „So geht’s“, Link zur Meldung des BSI, Rückfrage „Betrifft dich das?“ |
+| `Schritte.tsx`, `Anlage.tsx`, `Tipps.tsx` | „So geht’s“, Link zur Meldung des BSI, Sicherheitstipps je Gerätetyp (F13) |
 | `Typenschild.tsx`, `Verlauf.tsx` | Seite eines Geräts: Angaben wie auf einem Typenschild, Verlauf als Zeitleiste |
 | `Leer.tsx`, `LeererHaushalt.tsx` | Leere Zustände |
 | `Spalten.tsx`, `ZweiWege.tsx` | Raster: zwei Spalten (7 und 5 von 12), zwei Wege mit „oder“ |
@@ -257,13 +258,14 @@ Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach
 
 ## Bekannte Grenzen
 
-- Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Deshalb heißt Rot „möglicherweise betroffen“, mit einer Anleitung zum Selbstprüfen und dem Knopf „Trifft nicht zu“. Jeder Treffer ist Rot, eine Rückfrage gibt es nicht mehr (F7).
+- Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Deshalb heißt Rot „möglicherweise betroffen“, mit einer Anleitung zum Selbstprüfen und dem Knopf „Trifft nicht zu“. Jeder Treffer ist Rot (F7).
 - Eine Produktdatenbank gibt es bewusst nicht (Entscheidung vom 03.12.2026, nach Prüfung). Das BSI nennt in seinen Meldungen Produkte wie „Apple iOS“ oder „Samsung Android“, keine Gerätemodelle. Titel wie „iPhone 15 Pro“ kommen im Feed nicht vor, und der Bürger-CERT-Feed liefert keine Produktliste, an die sich Einträge fest binden ließen. Eine Datenbank wäre deshalb nur eine Eingabehilfe (Vorschlagsliste beim Anlegen). MS 1 verlangt sie nicht; sie ist ein möglicher Ausbau nach der Abgabe. Der Probelauf dazu steht in `docs/testfaelle.md`.
 - Der tägliche Abruf speichert die Meldungen in der Tabelle `meldungen` (F6). Ein neuer oder geänderter Eintrag wird sofort gegen diese Liste geprüft. Programme lassen sich einem Gerät zuordnen (F5, `eintraege.geraet_id`).
 - Das BSI meldet vor allem Programme und Betriebssysteme. Für viele Haushaltsgeräte (Fernseher, Drucker) gibt es selten Meldungen. Deshalb gibt es zusätzlich die regelmäßige Prüf-Erinnerung.
 - Die Liste der Suchbegriffe (`suchbegriffe()` in `src/lib/abgleich.ts`) kennt nur häufige Geräte. Für andere gilt nur der Vergleich von Hersteller und Name.
 - Mails an Adressen der Hochschule (Microsoft 365) landen dort in einer Quarantäne. Für Tests deshalb private Adressen nutzen.
 - Der Einladungscode läuft nicht ab und lässt sich nicht erneuern. Wer ihn kennt, kann dem Haushalt beitreten. Ein Mitglied kann der Admin nicht entfernen; es kann nur selbst sein Konto löschen.
+- Das Support-Ende des Herstellers (F15, Kann-Anforderung) wird nicht erfasst. Die App erinnert also nicht daran, dass ein Gerät bald keine Updates mehr bekommt.
 - Die Zahl der Einträge je Haushalt ist nicht begrenzt.
 - Eine Content-Security-Policy gibt es noch nicht. Next.js braucht dafür einen eigenen Schlüssel je Anfrage (Nonce); das wäre ein eigener Arbeitsschritt.
 - `cacheComponents` von Next.js ist bewusst ausgeschaltet (Begründung in `next.config.ts`).

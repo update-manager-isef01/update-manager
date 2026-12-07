@@ -10,14 +10,13 @@ export const metadata: Metadata = { title: "Vorschau: Übersicht" };
 export default function VorschauUebersicht() {
     nurLokal(); // auf Vercel: 404
 
-    // Wie nach einem Abgleich mit einer neuen Warnung: /dashboard?abgleich=ok&warnungen=1&fragen=0
+    // Wie nach einem Abgleich mit einer neuen Warnung: /dashboard?abgleich=ok&warnungen=1
     return (
         <UebersichtAnsicht
             kopf={kopfOffen}
             stand={standOffen}
             abgleich="ok"
             neueWarnungen="1"
-            neueFragen="0"
         />
     );
 }

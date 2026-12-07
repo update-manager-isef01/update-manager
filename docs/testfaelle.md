@@ -4,7 +4,7 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 03.12.2026: 75 von 75 bestanden.
+Start mit `npm test`. Stand 07.12.2026: 77 von 77 bestanden.
 
 Viele Titel in den Abgleich-Tests stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die
 Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrome XPS“ oder „Foo & Bar“.
@@ -57,16 +57,18 @@ Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrom
 | A42 | Eintrag ohne Modellnummer: Der Zusatz muss passen („MacBook Pro 14“ trifft MacBook Air nicht, „MacBook Air M2“ schon). Eintrag nur „FRITZ!Box“ oder „Fritz Box“: jedes Modell der Reihe trifft. Zusatz ohne Nummer im Titel („Windows Kernel“, „Firefox ESR“): Treffer |
 | A43 | Titel ohne Hersteller nennt nur das Produkt („VLC“, „LibreOffice“, „GIMP“, „7-Zip“, „ClamAV und …“): Das erste Wort des Namens reicht, auch bei „VLC media player“ oder „LibreOffice 7.6“. Steht mehr dahinter („Open WebUI“ bei „Open Office“) oder ein Hersteller davor („Mozilla Firefox“ bei Firefox von „Unbekannt“), kein Treffer; „VLC für Android“ trifft das Programm am Computer nicht (Q5) |
 
-**Übersicht und Sätze** (`src/lib/stand.test.ts`, 18 Tests): Reihenfolge der Leuchten, erledigte und ausgeblendete
-Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und
+**Übersicht und Sätze** (`src/lib/stand.test.ts`, 18 Tests): Reihenfolge der Leuchten (Rot vor Gelb vor Grün, jede offene
+Warnung ist Rot, F7), erledigte und ausgeblendete Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und
 Mehrzahl, Lagebericht, Reihenfolge der Aufgaben, nur eine Aufgabe je Eintrag (auch wenn sich über die Wochen mehrere
 Meldungen gesammelt haben), Sätze zu Einträgen, Zahlwörter, bereinigte Titel, nächste Prüfung.
 
 **Datum** (`src/lib/status.test.ts`, 3 Tests): „Heute“ ist der Tag in Deutschland, auch kurz nach Mitternacht und in
 der Sommerzeit; Tage zwischen zwei Daten; Datum zum Lesen, im Verlauf in deutscher Zeit.
 
-**Anleitungen** (`src/lib/anleitungen.test.ts`, 2 Tests): „So geht’s beim …“ nur bei Arten, zu denen es passt, auch
+**Anleitungen** (`src/lib/anleitungen.test.ts`, 4 Tests): „So geht’s beim …“ nur bei Arten, zu denen es passt, auch
 klein getippt; die Schritte passen zur Art (App im Store, Programm im Menü, Gerät in den Einstellungen).
+Sicherheitstipps je Gerätetyp (F13): Der Router bekommt „Standardpasswort ändern“ wie im Beispiel aus MS 1; jede Art
+aus dem Formular hat eigene Tipps (zwei bis drei), andere Arten bekommen allgemeine Tipps für Geräte oder Programme.
 
 **Rückmeldungen** (`src/lib/meldungen.test.ts`, 2 Tests): Bekannte Kürzel werden zu Sätzen; unbekannte Kürzel in der
 Adresse (auch „constructor“) ergeben keine Rückmeldung.
@@ -141,6 +143,7 @@ Nach der Korrektur bekommen diese Einträge ihre Meldungen (9 Treffer mehr im Pr
 | M31 | Beim Eintragen im Feld „Hersteller“ nur Leerzeichen eingeben und speichern | Der Browser meldet „Bitte trag hier etwas ein.“, die anderen Eingaben bleiben stehen | |
 | M46 | Programm „Firefox“ eintragen und bei „Auf welchem Gerät läuft es?“ den Laptop wählen | Seite von Firefox: Typenschild „Läuft auf: … Laptop“; Seite des Laptops: „Programme darauf: Mozilla Firefox“. Wird der Laptop gelöscht, bleibt Firefox ohne Zuordnung (F5) | |
 | M47 | Nach einem täglichen Abruf (Meldungen gespeichert) einen neuen Eintrag anlegen, zu dem es eine Meldung gibt, z. B. „Mozilla Firefox“ | Nach dem Speichern sofort die Übersicht mit „Abgleich fertig: 1 neue Warnung“, ohne „Abgleich jetzt starten“ (F6) | |
+| M59 | Seite eines Routers öffnen, danach die Seite eines Handys, eines Browsers und einer Spielkonsole | Unter dem Typenschild steht „Sicherheitstipps für Router“ mit drei Tipps, der erste: „Ändere das Standardpasswort des Routers. Nimm ein eigenes, langes Passwort.“ Beim Handy steht „Sicherheitstipps für Handys und Tablets“, beim Browser „Sicherheitstipps für Browser“, bei der Spielkonsole „Sicherheitstipps für Geräte“, jeweils mit anderen Tipps (F13) | |
 | M34 | Zwei Einträge in zwei Tabs des Browsers öffnen | Jeder Tab zeigt Hersteller und Name des Eintrags im Titel, z. B. „AVM FRITZ!Box 7590 – Update-Manager“ | |
 
 ### Warnungen und Erinnerungen

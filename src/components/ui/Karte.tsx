@@ -7,7 +7,7 @@ import { Leuchte, type Stufe } from "@/components/ui/Leuchte";
 import { mitZahlen } from "@/components/ui/Zahl";
 import { cn } from "@/lib/utils";
 
-// Der Typ für die vier Zustände ist auch über "@/components/ui/Karte" erreichbar.
+// Der Typ für die drei Zustände ist auch über "@/components/ui/Karte" erreichbar.
 export type { Stufe };
 
 // ---------------------------------------------------------------------------
@@ -58,7 +58,6 @@ export function Karte({ titel, zaehler, id, schmal = false, children }: KartePro
 const BALKEN: Record<Stufe, string> = {
     gut: "bg-gut",
     faellig: "bg-white leuchte-faellig [--streifen:4px]",
-    frage: "bg-frage",
     warnung: "bg-warnung",
 };
 
@@ -122,14 +121,12 @@ export function Hinweis({ art, aktion, children }: HinweisProps) {
 const STATUS_FARBE: Record<Stufe, string> = {
     gut: "text-gut",
     faellig: "text-faellig",
-    frage: "text-frage",
     warnung: "text-warnung",
 };
 
 const STATUS_WORT: Record<Stufe, string> = {
     gut: "Nichts offen",
     faellig: "Prüfung fällig",
-    frage: "Rückfrage offen",
     warnung: "Warnung",
 };
 

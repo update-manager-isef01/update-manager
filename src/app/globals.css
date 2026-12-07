@@ -2,7 +2,7 @@
 
 /*
     DESIGN „Klartext mit Kontrollleuchten“. Alle Farben, Größen und die Leuchte stehen hier.
-    Regel: Farbe zeigt immer einen Zustand (gut, fällig, frage, warnung). Bedienung ist Tinte.
+    Regel: Farbe zeigt immer einen Zustand (gut, fällig, warnung). Bedienung ist Tinte.
     Die unveränderten 21st.dev-Kopien lesen ihre Farben aus den shadcn-Namen unten.
     Achtung: text-xs/sm/base sind bewusst größer als in der Tailwind-Doku (16/17/19 px statt 12/14/16 px),
     damit auch die Kopien nie unter 16 px fallen.
@@ -35,14 +35,12 @@
     --linie: #dcdad3;        /* Haarlinien, nur Schmuck */
     --rahmen: #84868b;       /* Rahmen von Feldern und Karten, Schalter aus (>= 3:1) */
 
-    /* Zustandsfarben: nur Leuchten, Statuswörter, Plattenbalken, Rückfrage-Fläche */
+    /* Zustandsfarben: nur Leuchten, Statuswörter, Plattenbalken */
     --gut: #297340;            /* auch auf --flaeche (Zeile unter der Maus) noch 4,7 zu 1 */
     --faellig: #8a5300;        /* Text */
     --faellig-marke: #b5730c;  /* Schraffur und Rand */
     --warnung: #b3261e;
     --warnung-hell: #fbe7e4;   /* nur Fehler-Hinweis */
-    --frage: #3949a8;
-    --frage-hell: #e8eaf7;     /* nur Rückfrage-Fläche */
 
     /* shadcn-Namen für die 21st.dev-Kopien */
     --background: var(--grund);
@@ -68,7 +66,6 @@
     /* Zeichen in den Leuchten (Masken, Dateien in public/leuchte) */
     --glyph-haken: url("/leuchte/haken.svg");
     --glyph-ausruf: url("/leuchte/ausruf.svg");
-    --glyph-frage: url("/leuchte/frage.svg");
     --glyph-info: url("/leuchte/info.svg");
 }
 
@@ -88,8 +85,6 @@
     --color-faellig-marke: var(--faellig-marke);
     --color-warnung: var(--warnung);
     --color-warnung-hell: var(--warnung-hell);
-    --color-frage: var(--frage);
-    --color-frage-hell: var(--frage-hell);
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
@@ -225,7 +220,7 @@
     }
 }
 
-/* DIE LEUCHTE: ein Baustein, vier Zustände, drei Größen (Wortmarke, Status, Segment).
+/* DIE LEUCHTE: ein Baustein, drei Zustände, drei Größen (Wortmarke, Status, Segment).
    Größe und Radius kommen immer aus Wrapper-Klassen (size-*, h-*, rounded-*), nie von hier. */
 @utility leuchte {
     position: relative;
@@ -252,12 +247,6 @@
         transparent var(--streifen, 3px) calc(2 * var(--streifen, 3px))
     );
     --leuchte-rand: var(--faellig-marke);
-}
-@utility leuchte-frage {
-    background-color: #fff;
-    --leuchte-rand: var(--frage);
-    --leuchte-zeichen: var(--frage);
-    --leuchte-glyph: var(--glyph-frage);
 }
 @utility leuchte-info {
     background-color: #fff;

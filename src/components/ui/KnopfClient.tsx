@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 type KnopfProps = {
     art?: Art;
     breit?: boolean; // mobil volle Breite, ab sm so breit wie der Text
-    voll?: boolean; // immer volle Breite (z. B. Ja/Nein bei der Rückfrage)
+    voll?: boolean; // immer volle Breite (z. B. „Anmelden“)
     wartet?: boolean; // Wartezustand von außen, z. B. beim Anmelden ohne Server-Aktion
     wartenText?: string; // Text während des Wartens, z. B. „Wird gespeichert …“
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;

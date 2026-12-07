@@ -1,5 +1,5 @@
 // Vorschau der Übersicht, wenn alles aktuell ist (Familie Berger, Stand 15.11.2026):
-// keine Warnung, keine Rückfrage, nichts fällig. Die nächste Prüfung ist Windows 11 am 27.11.2026.
+// keine Warnung, nichts fällig. Die nächste Prüfung ist Windows 11 am 27.11.2026.
 import type { Metadata } from "next";
 import { kopfAllesGut, standAllesGut } from "@/app/vorschau/beispiel";
 import { nurLokal } from "@/app/vorschau/nur-lokal";

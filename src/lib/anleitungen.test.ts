@@ -1,7 +1,7 @@
-// Automatische Tests für die Anleitungen (Überschrift über den Schritten). Start: npm test
+// Automatische Tests für die Anleitungen (Schritte, ihre Überschrift und die Sicherheitstipps). Start: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { schritte, schritteTitel } from "./anleitungen.ts";
+import { schritte, schritteTitel, sicherheitstipps } from "./anleitungen.ts";
 import type { Eintrag } from "./typen.ts";
 
 // Ein Eintrag mit der Art (typ), um die es im Test geht.
@@ -47,4 +47,48 @@ test("Schritte passen zur Art", () => {
 
     // Unbekannte Art eines Geräts: allgemeine Schritte.
     assert.equal(schritte(eintrag("Spielkonsole"))[0].startsWith("Schau in den Einstellungen"), true);
+});
+
+// MS 1 (F13): „Die Anwendung zeigt Sicherheitstipps je Gerätetyp, z. B. ‚Router: Standardpasswort ändern‘.“
+test("Sicherheitstipps: Der Router bekommt den Tipp aus MS 1 (F13)", () => {
+    const router = sicherheitstipps(eintrag("Router"));
+    assert.equal(router.titel, "Sicherheitstipps für Router");
+    assert.equal(router.tipps[0].startsWith("Ändere das Standardpasswort"), true);
+    // Klein getippt oder mit Zusatz: dieselben Tipps.
+    assert.deepEqual(sicherheitstipps(eintrag("router")), router);
+    assert.deepEqual(sicherheitstipps(eintrag("WLAN-Router")), router);
+});
+
+test("Sicherheitstipps: Jede Art aus dem Formular hat eigene Tipps, zwei bis drei je Art (F13)", () => {
+    // Die Vorschläge im Feld „Art“ (EintragFormular) und die Überschrift, die dazu gehört.
+    const arten: [string, string][] = [
+        ["Router", "Sicherheitstipps für Router"],
+        ["Handy", "Sicherheitstipps für Handys und Tablets"],
+        ["Tablet", "Sicherheitstipps für Handys und Tablets"],
+        ["Computer", "Sicherheitstipps für Computer und Laptops"],
+        ["Laptop", "Sicherheitstipps für Computer und Laptops"],
+        ["Fernseher", "Sicherheitstipps für Fernseher"],
+        ["Drucker", "Sicherheitstipps für Drucker"],
+        ["Smart-Home-Gerät", "Sicherheitstipps für Smart-Home-Geräte"],
+        ["Betriebssystem", "Sicherheitstipps für Betriebssysteme"],
+        ["Browser", "Sicherheitstipps für Browser"],
+        ["App", "Sicherheitstipps für Apps"],
+    ];
+    for (const [typ, titel] of arten) {
+        const ergebnis = sicherheitstipps(eintrag(typ));
+        assert.equal(ergebnis.titel, titel);
+        assert.equal(ergebnis.tipps.length >= 2 && ergebnis.tipps.length <= 3, true, typ);
+    }
+    // Verschiedene Arten bekommen verschiedene Tipps.
+    assert.notDeepEqual(sicherheitstipps(eintrag("Router")).tipps, sicherheitstipps(eintrag("Handy")).tipps);
+    assert.notDeepEqual(sicherheitstipps(eintrag("Browser")).tipps, sicherheitstipps(eintrag("Betriebssystem")).tipps);
+
+    // „Smart-TV“ ist ein Fernseher, kein Smart-Home-Gerät.
+    assert.equal(sicherheitstipps(eintrag("Smart-TV")).titel, "Sicherheitstipps für Fernseher");
+
+    // Andere Arten gehen nicht leer aus: allgemeine Tipps für Geräte und für Programme.
+    assert.equal(sicherheitstipps(eintrag("Spielkonsole")).titel, "Sicherheitstipps für Geräte");
+    assert.equal(sicherheitstipps(eintrag("Spielkonsole")).tipps.length, 3);
+    assert.equal(sicherheitstipps({ ...eintrag("Programm"), art: "anwendung" }).titel, "Sicherheitstipps für Programme");
+    assert.equal(sicherheitstipps({ ...eintrag("Messenger"), art: "anwendung" }).titel, "Sicherheitstipps für Programme");
 });

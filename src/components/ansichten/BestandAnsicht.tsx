@@ -45,7 +45,7 @@ export default function BestandAnsicht({ kopf, stand, meldung }: BestandAnsichtP
 // Ein Eintrag zusammen mit seiner Leuchte.
 type Zeile = { eintrag: Eintrag; stufe: Stufe };
 
-// Reihenfolge in einer Gruppe: das Dringendste oben (Warnung, Rückfrage, fällig, aktuell),
+// Reihenfolge in einer Gruppe: das Dringendste oben (Warnung, fällig, nichts offen),
 // bei gleicher Leuchte nach Hersteller und dann nach Modell.
 function nachDringlichkeit(a: Zeile, b: Zeile) {
     if (a.stufe !== b.stufe) {

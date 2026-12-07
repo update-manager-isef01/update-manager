@@ -19,7 +19,6 @@ import { cn } from "@/lib/utils";
 const SEGMENT: Record<Stufe, string> = {
     gut: "bg-gut leuchte-gut",
     faellig: "bg-white leuchte-faellig",
-    frage: "bg-white leuchte-frage",
     warnung: "bg-warnung leuchte-warnung",
 };
 
@@ -27,7 +26,6 @@ const SEGMENT: Record<Stufe, string> = {
 const WERT: Record<Stufe, [string, string]> = {
     gut: ["nichts offen", "text-gut"],
     faellig: ["fällig", "text-faellig"],
-    frage: ["Rückfrage", "text-frage"],
     warnung: ["Warnung", "font-bold text-warnung"],
 };
 
@@ -100,7 +98,7 @@ export function Haushaltsleiste({ eintraege = [], animiert = false, leer = false
         );
     }
 
-    // Beispiel auf der Startseite: nur Bild. Die Legende daneben erklärt die vier Zustände.
+    // Beispiel auf der Startseite: nur Bild. Die Legende daneben erklärt die drei Zustände.
     if (beispiel) {
         return (
             <PartitionBar gap={0} size="sm" className={cn("text-xs", OHNE_NAMEN)} aria-hidden="true">
@@ -124,7 +122,7 @@ export function Haushaltsleiste({ eintraege = [], animiert = false, leer = false
         );
     }
 
-    // Reihenfolge von links nach rechts: nichts offen, fällig, (alte Rückfrage), Warnung; bei gleichem Zustand nach Name.
+    // Reihenfolge von links nach rechts: nichts offen, fällig, Warnung; bei gleichem Zustand nach Name.
     // Rot steht so am rechten Ende, direkt über der Platte „Als Nächstes“.
     // [...eintraege]: sort() ändert die Liste selbst, deshalb wird eine Kopie sortiert.
     const sortiert = [...eintraege].sort((a, b) => {
@@ -152,7 +150,7 @@ export function Haushaltsleiste({ eintraege = [], animiert = false, leer = false
         sichtbar = "max-xl:sr-only";
     }
 
-    // Größe des Zeichens (Haken, Ausrufezeichen, Fragezeichen) in den Segmenten. Das Zeichen zeigt den
+    // Größe des Zeichens (Haken, Ausrufezeichen) in den Segmenten. Das Zeichen zeigt den
     // Zustand auch ohne Farbe (Regel R2). Bei 9 bis 16 schmalen Segmenten ist es am Handy kleiner (14 px).
     // Erst über 16 Einträgen passt am Handy keins mehr hinein; dann sagt der Lagebericht die Zahlen.
     let zeichen = "[--glyph:1.25rem] lg:[--glyph:1.5rem]";

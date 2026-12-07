@@ -10,7 +10,6 @@ import { Knopf, KnopfLink } from "@/components/ui/Knopf";
 import { Lage } from "@/components/ui/Lage";
 import { LeererHaushalt } from "@/components/ui/LeererHaushalt";
 import { EintragSymbol, Liste, ListenZeile } from "@/components/ui/Liste";
-import { Rueckfrage } from "@/components/ui/Rueckfrage";
 import Seite from "@/components/ui/Seite";
 import { Spalten } from "@/components/ui/Spalten";
 import { UebersichtOben } from "@/components/ui/UebersichtOben";
@@ -38,10 +37,9 @@ type Adresswert = string | string[] | undefined;
 type UebersichtAnsichtProps = {
     kopf: Kopf; // „Anna · Familie Berger“ und die Leuchte der Wortmarke
     stand: Stand; // Einträge, offene Warnungen und Leuchten (aus holeStand() oder den Beispieldaten)
-    // Rückmeldung nach „Abgleich jetzt starten“, z. B. ?abgleich=ok&warnungen=1&fragen=0
-    abgleich?: Adresswert; // "ok" oder "fehler"
-    neueWarnungen?: Adresswert; // Anzahl neuer Warnungen (sichere Treffer)
-    neueFragen?: Adresswert; // Anzahl neuer Rückfragen (unsichere Treffer)
+    // Rückmeldung nach „Abgleich jetzt starten“, z. B. ?abgleich=ok&warnungen=1
+    abgleich?: Adresswert; // "ok", "fehler" oder "problem"
+    neueWarnungen?: Adresswert; // Anzahl neuer Warnungen
     meldung?: Adresswert; // Rückmeldung nach einer Antwort auf eine Warnung, z. B. ?meldung=erledigt
 };
 
@@ -50,12 +48,11 @@ export default function UebersichtAnsicht({
     stand,
     abgleich,
     neueWarnungen,
-    neueFragen,
     meldung,
 }: UebersichtAnsichtProps) {
     const rueckmeldung = meldungText(meldung);
     const hinweis =
-        abgleichHinweis(abgleich, neueWarnungen, neueFragen) ??
+        abgleichHinweis(abgleich, neueWarnungen) ??
         (rueckmeldung && <Hinweis art={rueckmeldung.art}>{rueckmeldung.text}</Hinweis>);
 
     // Zustand 1: Noch nichts eingetragen. LeererHaushalt bringt seine eigene H1 mit.
@@ -67,7 +64,7 @@ export default function UebersichtAnsicht({
         );
     }
 
-    // Alle offenen Aufgaben, die wichtigste zuerst (Warnungen, Rückfragen, fällige Prüfungen).
+    // Alle offenen Aufgaben, die wichtigste zuerst (Warnungen, dann fällige Prüfungen).
     const liste = aufgaben(stand);
 
     // Jedes Gerät und Programm bekommt eine Leuchte in der Haushaltsleiste.
@@ -133,7 +130,7 @@ function LeisteMitHinweis({ eintraege }: { eintraege: React.ComponentProps<typeo
 // Neue Treffer sind nie eine grüne Erfolgsmeldung: Sie bedeuten Arbeit, deshalb „info“.
 // Eine Funktion statt eines Bausteins: So bekommt Seite ohne Abgleich wirklich nichts
 // und lässt auch den Abstand für den Hinweis weg.
-function abgleichHinweis(abgleich: Adresswert, neueWarnungen: Adresswert, neueFragen: Adresswert) {
+function abgleichHinweis(abgleich: Adresswert, neueWarnungen: Adresswert) {
     if (abgleich === "fehler") {
         return (
             <Hinweis art="warnung">
@@ -152,25 +149,18 @@ function abgleichHinweis(abgleich: Adresswert, neueWarnungen: Adresswert, neueFr
     }
 
     const warnungen = anzahl(neueWarnungen);
-    const fragen = anzahl(neueFragen);
 
-    if (warnungen === 0 && fragen === 0) {
+    if (warnungen === 0) {
         return <Hinweis art="gut">Abgleich fertig: keine neuen Warnungen.</Hinweis>;
     }
 
-    // Zum Beispiel „1 neue Warnung.“ oder „2 neue Warnungen und 1 neue Frage.“
-    const teile: string[] = [];
-    if (warnungen > 0) {
-        teile.push(warnungen === 1 ? "1 neue Warnung" : `${warnungen} neue Warnungen`);
-    }
-    if (fragen > 0) {
-        teile.push(fragen === 1 ? "1 neue Frage" : `${fragen} neue Fragen`);
-    }
+    // „1 neue Warnung.“ oder „2 neue Warnungen.“
+    const text = warnungen === 1 ? "1 neue Warnung." : `${warnungen} neue Warnungen.`;
 
     return (
         <Hinweis art="info">
             <p>
-                Abgleich fertig: <strong className="font-bold">{mitZahlen(teile.join(" und ") + ".")}</strong>
+                Abgleich fertig: <strong className="font-bold">{mitZahlen(text)}</strong>
             </p>
         </Hinweis>
     );
@@ -193,11 +183,6 @@ function anzahl(wert: Adresswert) {
 // Der volle Name eines Eintrags, z. B. „Mozilla Firefox“ oder „AVM FRITZ!Box 7590“.
 function geraetName(eintrag: Eintrag) {
     return `${eintrag.hersteller} ${eintrag.modell}`;
-}
-
-// „Gerät“ oder „Programm“ für Sätze wie „… ob sie zu deinem Programm passt.“
-function wortFuer(eintrag: Eintrag) {
-    return eintrag.art === "anwendung" ? "Programm" : "Gerät";
 }
 
 // „Browser, Version 132.0“ oder nur „Drucker“, wenn keine Version eingetragen ist.
@@ -224,11 +209,11 @@ function warnungWort(warnung: Warnung) {
 
 type AntwortFormularProps = {
     warnung: Warnung;
-    antwort: "ja" | "nein" | "erledigt";
+    antwort: "nein" | "erledigt";
     children: React.ReactNode; // der Knopf
 };
 
-// Beantwortet eine Warnung: "ja" (betrifft mich), "nein" (betrifft mich nicht) oder "erledigt" (Update eingespielt).
+// Beantwortet eine Warnung (F10): "nein" (trifft nicht zu) oder "erledigt" (Update eingespielt).
 function AntwortFormular({ warnung, antwort, children }: AntwortFormularProps) {
     return (
         <form action={warnungBeantworten}>
@@ -261,13 +246,10 @@ type WarnungProps = {
     warnung: Warnung;
 };
 
-// Die erste Aufgabe. Ihr Inhalt hängt von der Art ab: Warnung, Rückfrage oder fällige Prüfung.
+// Die erste Aufgabe. Ihr Inhalt hängt von der Art ab: Warnung oder fällige Prüfung.
 function ErsteAufgabe({ aufgabe }: { aufgabe: Aufgabe }) {
     if (aufgabe.art === "warnung") {
         return <WarnungBlock eintrag={aufgabe.eintrag} warnung={aufgabe.warnung} />;
-    }
-    if (aufgabe.art === "frage") {
-        return <FrageAlsNaechstes eintrag={aufgabe.eintrag} warnung={aufgabe.warnung} />;
     }
     return <PruefungAlsNaechstes eintrag={aufgabe.eintrag} />;
 }
@@ -300,53 +282,6 @@ function WarnungBlock({ eintrag, warnung, flach = false }: WarnungProps & { flac
                         <Knopf art="neben" breit wartenText="Wird eingetragen …">
                             Trifft nicht zu
                             <span className="sr-only">{`: ${geraetName(eintrag)}`}</span>
-                        </Knopf>
-                    </AntwortFormular>
-                </div>
-            }
-            anlage={<Anlage href={warnung.link} kennung={warnung.meldung_id} titel={warnung.titel} />}
-        />
-    );
-}
-
-// Eine Rückfrage als erste Aufgabe: Betrifft die Meldung des BSI dieses Gerät?
-// Rechts steht, was nach Ja und nach Nein passiert. Deshalb ist der Hilfesatz links kurz.
-function FrageAlsNaechstes({ eintrag, warnung }: WarnungProps) {
-    return (
-        <AlsNaechstes
-            stufe="frage"
-            status={<Status art="frage">Rückfrage</Status>}
-            symbol={<EintragSymbol art={eintrag.art} typ={eintrag.typ} stufe="frage" groesse="l" />}
-            titel="Betrifft dich das?"
-            unterzeile={geraetName(eintrag)}
-            erklaerung={
-                <>
-                    <p>{`Das BSI hat eine Lücke gemeldet. Die App ist nicht sicher, ob sie zu deinem ${wortFuer(eintrag)} passt.`}</p>
-                    <p className="mt-2 text-sm text-tinte-2">Wenn du unsicher bist, wähle Ja.</p>
-                </>
-            }
-            rechts={
-                <>
-                    <h3 className="text-base font-bold">Was passiert dann?</h3>
-                    <p className="mt-1 text-tinte-2">
-                        <strong className="font-bold text-tinte">Ja:</strong> Die App zeigt dir die Schritte wie bei
-                        einer Warnung.
-                    </p>
-                    <p className="mt-1 text-tinte-2">
-                        <strong className="font-bold text-tinte">Nein:</strong> Die App blendet die Meldung aus.
-                    </p>
-                </>
-            }
-            aktion={
-                // Zwei gleich große Knöpfe: am Handy untereinander, ab 640 px nebeneinander.
-                // grid-cols-1: Die Spalte bleibt so breit wie die Platte, ein langer Knopftext bricht um.
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <AntwortFormular warnung={warnung} antwort="ja">
-                        <Knopf voll>Ja, das betrifft mich</Knopf>
-                    </AntwortFormular>
-                    <AntwortFormular warnung={warnung} antwort="nein">
-                        <Knopf art="neben" voll>
-                            Nein, betrifft mich nicht
                         </Knopf>
                     </AntwortFormular>
                 </div>
@@ -418,7 +353,7 @@ function NichtsZuTun({ eintraege }: { eintraege: Eintrag[] }) {
 // ---------------------------------------------------------------------------
 
 // Alle Aufgaben nach der ersten, in der Reihenfolge von aufgaben():
-// Warnungen als flache Blöcke, Rückfragen auf blauer Fläche, fällige Prüfungen als Liste.
+// Warnungen als flache Blöcke, fällige Prüfungen als Liste.
 function WeitereAufgaben({ liste }: { liste: Aufgabe[] }) {
     const bloecke: React.ReactNode[] = [];
     const faellige: Eintrag[] = [];
@@ -427,10 +362,6 @@ function WeitereAufgaben({ liste }: { liste: Aufgabe[] }) {
         if (aufgabe.art === "warnung") {
             bloecke.push(
                 <WarnungBlock key={aufgabe.warnung.id} eintrag={aufgabe.eintrag} warnung={aufgabe.warnung} flach />
-            );
-        } else if (aufgabe.art === "frage") {
-            bloecke.push(
-                <RueckfrageBlock key={aufgabe.warnung.id} eintrag={aufgabe.eintrag} warnung={aufgabe.warnung} />
             );
         } else {
             // Fällige Prüfungen kommen gesammelt in eine Liste unter den Blöcken.
@@ -456,31 +387,6 @@ function WeitereAufgaben({ liste }: { liste: Aufgabe[] }) {
                 </Liste>
             )}
         </Karte>
-    );
-}
-
-// Eine weitere Rückfrage. Ja ist der Hauptknopf, Nein der Nebenknopf, beide gleich groß.
-function RueckfrageBlock({ eintrag, warnung }: WarnungProps) {
-    return (
-        <Rueckfrage
-            symbol={<EintragSymbol art={eintrag.art} typ={eintrag.typ} stufe="frage" />}
-            geraet={geraetName(eintrag)}
-            wort={wortFuer(eintrag)}
-            ja={
-                <AntwortFormular warnung={warnung} antwort="ja">
-                    <Knopf voll>Ja, das betrifft mich</Knopf>
-                </AntwortFormular>
-            }
-            nein={
-                <AntwortFormular warnung={warnung} antwort="nein">
-                    {/* Auf der blauen Fläche wird der Knopf beim Darüberfahren weiß (wie im Entwurf). */}
-                    <Knopf art="neben" voll className="hover:bg-white">
-                        Nein, betrifft mich nicht
-                    </Knopf>
-                </AntwortFormular>
-            }
-            anlage={{ href: warnung.link, kennung: warnung.meldung_id, titel: warnung.titel }}
-        />
     );
 }
 

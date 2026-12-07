@@ -1,2 +1,0 @@
-<!-- Maske für die Leuchte „Rückfrage“: Fragezeichen. Schwarz = sichtbar, die Farbe kommt aus globals.css. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8.2 8.9a3.9 3.9 0 1 1 5.6 3.5c-1.1.55-1.8 1.4-1.8 2.6v.4" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="19.7" r="2.1"/></svg>

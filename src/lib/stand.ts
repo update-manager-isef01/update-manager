@@ -8,7 +8,7 @@ import { datumDeutsch, heute, istFaellig } from "./status.ts";
 // Alles, was die Seiten über den Haushalt wissen müssen.
 export type Stand = {
     eintraege: Eintrag[];
-    // Nur offene Warnungen: sichere (Warnung) und unsichere (Rückfrage).
+    // Nur offene Warnungen.
     warnungen: Warnung[];
     // Die Leuchte jedes Eintrags, nachzuschlagen über die ID des Eintrags.
     stufen: Map<string, Stufe>;
@@ -24,10 +24,10 @@ export type Kopf = {
 };
 
 // Eine Aufgabe auf der Übersicht.
-// Warnung und Rückfrage gehören zu einer Warnung aus der Datenbank,
+// Eine Warnung gehört zu einer Warnung aus der Datenbank,
 // eine fällige Prüfung gehört nur zu einem Eintrag.
 export type Aufgabe =
-    | { art: "warnung" | "frage"; eintrag: Eintrag; warnung: Warnung }
+    | { art: "warnung"; eintrag: Eintrag; warnung: Warnung }
     | { art: "faellig"; eintrag: Eintrag };
 
 // ---------------------------------------------------------------------------
@@ -36,30 +36,27 @@ export type Aufgabe =
 
 // Die Stufen von "nichts zu tun" bis "sehr dringend".
 // Diese Reihenfolge gilt überall: Leiste, Listen und die Leuchte der Wortmarke.
-const DRINGLICHKEIT: Stufe[] = ["gut", "faellig", "frage", "warnung"];
+const DRINGLICHKEIT: Stufe[] = ["gut", "faellig", "warnung"];
 
-// Wie dringend ist eine Stufe? 0 = aktuell, 1 = Prüfung fällig, 2 = Rückfrage, 3 = Warnung.
+// Wie dringend ist eine Stufe? 0 = nichts offen, 1 = Prüfung fällig, 2 = Warnung.
 export function dringlichkeit(stufe: Stufe) {
     return DRINGLICHKEIT.indexOf(stufe);
 }
 
-// Die Leuchte eines Eintrags. Das Wichtigste gewinnt:
-// Warnung vor Rückfrage vor fälliger Prüfung vor aktuell.
+// Die Leuchte eines Eintrags. Das Wichtigste gewinnt (F7: Rot hat Vorrang vor Gelb):
+// Warnung vor fälliger Prüfung vor „nichts offen“.
 export function stufeVon(
     eintrag: Eintrag,
     warnungen: Warnung[],
     stichtag: string = heute()
 ): Stufe {
     // Nur die offenen Warnungen zu diesem Eintrag zählen.
-    const eigene = warnungen.filter(
+    const hatWarnung = warnungen.some(
         (warnung) => warnung.eintrag_id === eintrag.id && warnung.status === "offen"
     );
 
-    if (eigene.some((warnung) => warnung.sicher)) {
+    if (hatWarnung) {
         return "warnung";
-    }
-    if (eigene.some((warnung) => !warnung.sicher)) {
-        return "frage";
     }
     if (istFaellig(eintrag, stichtag)) {
         return "faellig";
@@ -142,8 +139,7 @@ function nachLetzterPruefung(a: Eintrag, b: Eintrag) {
 
 // Alle offenen Aufgaben, das Wichtigste zuerst. Die erste ist „Als Nächstes“.
 //   1. Warnungen: nach Risiko (kritisch, hoch, mittel, niedrig), dann die neueste zuerst
-//   2. Rückfragen: die neueste zuerst
-//   3. Fällige Prüfungen: nie geprüft zuerst, dann die älteste Prüfung
+//   2. Fällige Prüfungen: nie geprüft zuerst, dann die älteste Prüfung
 // "Die neueste zuerst" ist die Reihenfolge, in der holeStand() die Warnungen lädt.
 // sort() ändert bei gleichem Risiko nichts an dieser Reihenfolge.
 // Pro Eintrag gibt es höchstens eine Aufgabe, und zwar die erste in dieser Reihenfolge.
@@ -155,12 +151,10 @@ export function aufgaben(stand: Stand): Aufgabe[] {
     // IDs der Einträge, die schon eine Aufgabe in der Liste haben.
     const schonDabei = new Set<string>();
 
-    // 1. Warnungen (filter macht eine neue Liste, sort ändert also nicht stand.warnungen)
-    const sichere = stand.warnungen
-        .filter((warnung) => warnung.sicher)
-        .sort((a, b) => risikoRang(a.risiko) - risikoRang(b.risiko));
+    // 1. Warnungen ([...]: sort() ändert die Liste selbst, deshalb wird eine Kopie sortiert)
+    const warnungen = [...stand.warnungen].sort((a, b) => risikoRang(a.risiko) - risikoRang(b.risiko));
 
-    for (const warnung of sichere) {
+    for (const warnung of warnungen) {
         const eintrag = eintragNachId.get(warnung.eintrag_id);
         if (eintrag && !schonDabei.has(eintrag.id)) {
             schonDabei.add(eintrag.id);
@@ -168,17 +162,7 @@ export function aufgaben(stand: Stand): Aufgabe[] {
         }
     }
 
-    // 2. Rückfragen. Hat ein Eintrag schon eine Warnung, fällt seine Rückfrage weg:
-    //    "Update ist eingespielt" erledigt sie mit (siehe warnungBeantworten in aktionen.ts).
-    for (const warnung of stand.warnungen) {
-        const eintrag = eintragNachId.get(warnung.eintrag_id);
-        if (!warnung.sicher && eintrag && !schonDabei.has(eintrag.id)) {
-            schonDabei.add(eintrag.id);
-            liste.push({ art: "frage", eintrag: eintrag, warnung: warnung });
-        }
-    }
-
-    // 3. Fällige Prüfungen. Hat ein Eintrag schon eine Warnung oder Rückfrage,
+    // 2. Fällige Prüfungen. Hat ein Eintrag schon eine Warnung,
     //    ist seine Stufe nicht "faellig": Dann steht er oben schon einmal.
     const faellige = stand.eintraege
         .filter((eintrag) => stand.stufen.get(eintrag.id) === "faellig")
@@ -207,7 +191,7 @@ function grossAnfang(text: string) {
 
 // Zahlen bis zwölf als Wort, größere als Ziffern: 2 -> "zwei", 13 -> "13".
 // gross: großer Anfangsbuchstabe ("Zwei").
-// weiblich: 1 wird zu "eine" ("eine Frage"), sonst zu "ein" ("ein Gerät").
+// weiblich: 1 wird zu "eine" ("eine Prüfung"), sonst zu "ein" ("ein Gerät").
 export function zahlwort(
     n: number,
     optionen: { gross?: boolean; weiblich?: boolean } = {}
@@ -257,7 +241,7 @@ export function eintragSatz(eintrag: Eintrag) {
 }
 
 // Die Überschrift (H1) der Übersicht: Was ist als Nächstes zu tun?
-// Es zählt nur die wichtigste Art von Aufgaben: Warnungen, sonst Fragen, sonst Prüfungen.
+// Es zählt nur die wichtigste Art von Aufgaben: Warnungen, sonst Prüfungen.
 export function lagesatz(stand: Stand) {
     if (stand.eintraege.length === 0) {
         return "Trag dein erstes Gerät ein.";
@@ -265,7 +249,6 @@ export function lagesatz(stand: Stand) {
 
     const liste = aufgaben(stand);
     const warnungen = liste.filter((aufgabe) => aufgabe.art === "warnung");
-    const fragen = liste.filter((aufgabe) => aufgabe.art === "frage");
     const faellige = liste.filter((aufgabe) => aufgabe.art === "faellig");
 
     if (warnungen.length === 1) {
@@ -273,12 +256,6 @@ export function lagesatz(stand: Stand) {
     }
     if (warnungen.length > 1) {
         return `${zahlwort(warnungen.length, { gross: true })} Warnungen sind offen.`;
-    }
-    if (fragen.length === 1) {
-        return "Eine Frage wartet auf dich.";
-    }
-    if (fragen.length > 1) {
-        return `${zahlwort(fragen.length, { gross: true })} Fragen warten auf dich.`;
     }
     if (faellige.length === 1) {
         return `${kurzname(faellige[0].eintrag)} wartet auf eine Prüfung.`;
@@ -298,7 +275,7 @@ export const GRUEN_HINWEIS =
 // Der Text unter der H1, zum Beispiel
 //   "5 von 6 Geräten und Programmen ohne offenen Sicherheitshinweis. Zwei Prüfungen sind fällig."
 // Satz 1 (F14): wie viele Einträge keine offene Warnung haben, wie im Beispiel aus MS 1.
-// Satz 2: nur das, was der Lagesatz (H1) noch nicht nennt, verbunden mit ", und".
+// Satz 2: die fälligen Prüfungen, wenn der Lagesatz (H1) sie nicht schon nennt.
 export function lagebericht(stand: Stand) {
     const gesamt = stand.eintraege.length;
 
@@ -330,30 +307,15 @@ export function lagebericht(stand: Stand) {
     // Satz 2
     const liste = aufgaben(stand);
     const warnungen = liste.filter((aufgabe) => aufgabe.art === "warnung").length;
-    const fragen = liste.filter((aufgabe) => aufgabe.art === "frage").length;
     const faellige = liste.filter((aufgabe) => aufgabe.art === "faellig").length;
 
-    const teile: string[] = [];
-    // Fragen nennt der Lagesatz nur, wenn es keine Warnung gibt.
-    if (warnungen > 0 && fragen > 0) {
-        teile.push(
-            fragen === 1
-                ? "eine Frage wartet auf dich"
-                : `${zahlwort(fragen)} Fragen warten auf dich`
-        );
-    }
-    // Prüfungen nennt der Lagesatz nur, wenn es weder Warnung noch Frage gibt.
-    if ((warnungen > 0 || fragen > 0) && faellige > 0) {
-        teile.push(
-            faellige === 1
-                ? "eine Prüfung ist fällig"
-                : `${zahlwort(faellige)} Prüfungen sind fällig`
-        );
-    }
-
+    // Prüfungen nennt der Lagesatz nur, wenn es keine Warnung gibt. Sonst stehen sie hier.
     let satz2 = "";
-    if (teile.length > 0) {
-        satz2 = grossAnfang(teile.join(", und ")) + ".";
+    if (warnungen > 0 && faellige > 0) {
+        satz2 =
+            faellige === 1
+                ? "Eine Prüfung ist fällig."
+                : `${zahlwort(faellige, { gross: true })} Prüfungen sind fällig.`;
     }
 
     return [satz1, satz2].filter((satz) => satz !== "").join(" ");

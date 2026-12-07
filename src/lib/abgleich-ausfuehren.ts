@@ -40,7 +40,7 @@ export async function gleicheAb(
     }));
 
     // ignoreDuplicates: Eine Warnung, die es schon gibt, wird nicht noch einmal angelegt.
-    // So bleibt auch eine Antwort "Betrifft mich nicht" dauerhaft gespeichert.
+    // So bleibt auch die Antwort „Trifft nicht zu“ dauerhaft gespeichert.
     const { data: neue, error: fehler } = await supabase
         .from("warnungen")
         .upsert(zeilen, { onConflict: "eintrag_id,meldung_id", ignoreDuplicates: true })

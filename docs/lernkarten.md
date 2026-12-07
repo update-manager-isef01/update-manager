@@ -80,7 +80,7 @@ So bleibt nachvollziehbar, was von 21st.dev kommt und was selbst geschrieben ist
 <details>
 <summary>Antwort</summary>
 
-Rot (Warnung). In `stufeVon()` in `src/lib/stand.ts` gilt: Das Wichtigste gewinnt, also Warnung vor Rückfrage vor fälliger Prüfung vor aktuell. Die Leuchte des ganzen Haushalts in der Wortmarke ist die dringendste Leuchte aller Einträge (`haushaltsStufe()`).
+Rot (Warnung). In `stufeVon()` in `src/lib/stand.ts` gilt: Das Wichtigste gewinnt, also Warnung vor fälliger Prüfung vor „nichts offen“ (F7: Rot hat Vorrang vor Gelb). Die Leuchte des ganzen Haushalts in der Wortmarke ist die dringendste Leuchte aller Einträge (`haushaltsStufe()`).
 
 </details>
 
@@ -122,7 +122,7 @@ Das erste Wort des Modells („Smart“) zählt nur, wenn auch der Hersteller im
 <details>
 <summary>Antwort</summary>
 
-Die Übersicht zeigt für Chrome nur eine Aufgabe, die neueste: `aufgaben()` merkt sich in `schonDabei`, welcher Eintrag schon dran war. „Update ist eingespielt“ setzt alle offenen Warnungen und Rückfragen zu Chrome auf erledigt (`warnungBeantworten()`), weil das neueste Update auch die älteren Lücken schließt.
+Die Übersicht zeigt für Chrome nur eine Aufgabe, die neueste: `aufgaben()` merkt sich in `schonDabei`, welcher Eintrag schon dran war. „Update ist eingespielt“ setzt alle offenen Warnungen zu Chrome auf erledigt (`warnungBeantworten()`), weil das neueste Update auch die älteren Lücken schließt.
 
 </details>
 

@@ -28,6 +28,6 @@ export const ART = {
 };
 
 export const BREIT = "w-full sm:w-auto"; // Formulare: mobil volle Breite
-// Rückfrage-Knöpfe: immer die ganze Zelle. h-full: Bricht bei einem der beiden Knöpfe der Text um,
-// bleiben „Ja“ und „Nein“ nebeneinander trotzdem gleich hoch.
+// Immer die ganze Breite der Zelle (z. B. „Anmelden“). h-full: Stehen zwei Knöpfe nebeneinander und
+// bricht bei einem der Text um, bleiben beide trotzdem gleich hoch.
 export const VOLL = "h-full w-full";

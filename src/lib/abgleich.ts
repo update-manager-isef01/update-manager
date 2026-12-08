@@ -9,13 +9,22 @@ export type Treffer = {
     sicher: boolean;
 };
 
+// N23: Dasselbe Modell steht mal mit, mal ohne Leerzeichen da: "DrayTek Vigor2960" im Titel des BSI,
+// "Vigor 2960" im Eintrag. Deshalb wird ein Wort aus mindestens drei Buchstaben, auf das direkt eine
+// Nummer folgt, in Reihe und Nummer geteilt: "Vigor2960" -> "Vigor 2960", "iPhone16" -> "iPhone 16".
+// Das gilt für Eintrag und Titel gleich. Kürzere Vorsilben bleiben an der Nummer, sie gehören zum
+// Modell: "S23" ist ein anderes Handy als "A23", "DS220+" ein anderes NAS als "DS920+".
+function trenneNummer(text: string) {
+    return text.replace(/(^|[^a-z0-9äöüß])([a-zäöüß]{3,})(?=\d)/gi, "$1$2 ");
+}
+
 // Macht Text vergleichbar: Kleinbuchstaben, Sonderzeichen werden zu Leerzeichen.
 // Die Leerzeichen am Rand sorgen dafür, dass nur ganze Wörter passen
 // ("box" passt dann nicht auf "xbox").
 // Das Ausrufezeichen fällt ersatzlos weg: So ist "FRITZ!Box" dasselbe Wort wie "Fritzbox".
 function vereinfache(text: string) {
     const klein = text.toLowerCase().replace(/!/g, "").replace(/[^a-z0-9äöüß+#.]+/g, " ").trim();
-    return " " + klein + " ";
+    return " " + trenneNummer(klein) + " ";
 }
 
 // Holt den Produktnamen aus dem Titel einer BSI-Meldung.
@@ -38,6 +47,28 @@ function enthaelt(text: string, wort: string, mindestens: number = 3) {
         return false;
     }
     return vereinfache(text).includes(gesucht);
+}
+
+// An welchem Wort des Titels beginnt das Modell? -1: Es steht nicht im Titel.
+// Leerzeichen zwischen den Wörtern zählen nicht (N23): "DS 220+" steht in "Synology DS220+",
+// "Galaxy S 23" in "Samsung Galaxy S23 Ultra". Es zählen nur ganze Wörter: "Note 2" steht nicht in "Note 20".
+function stelleImTitel(text: string, modell: string) {
+    const gesucht = vereinfache(modell).trim();
+    if (gesucht.length < 3) {
+        return -1;
+    }
+    const ohneLuecken = gesucht.replace(/ /g, "");
+    const titel = vereinfache(text).trim().split(" ");
+    for (let i = 0; i < titel.length; i++) {
+        let zusammen = "";
+        for (let j = i; j < titel.length && zusammen.length < ohneLuecken.length; j++) {
+            zusammen += titel[j];
+        }
+        if (zusammen === ohneLuecken) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 // Zusätze, die zum Firmennamen gehören, aber in Meldungen des BSI fehlen ("Mozilla Foundation" -> "Mozilla").
@@ -83,7 +114,7 @@ const TRENNER = new Set([",", "und", "oder", "sowie"]);
 const ENDE = new Set(["für", "for", "mit", "von", "auf", "ios", "android"]);
 
 // Zerlegt Text in Wörter wie vereinfache(), aber Komma, Schrägstrich und & bleiben als eigenes Wort ",".
-// Ein Punkt am Wortende fällt weg ("5. Generation" -> "5").
+// Ein Punkt am Wortende fällt weg ("5. Generation" -> "5"). Reihe und Nummer werden geteilt wie in vereinfache().
 function woerter(text: string) {
     return text
         .toLowerCase()
@@ -92,6 +123,7 @@ function woerter(text: string) {
         .replace(/[^a-z0-9äöüß+#., ]+/g, " ")
         .split(/\s+/)
         .map((teil) => teil.replace(/\.+$/, ""))
+        .flatMap((teil) => trenneNummer(teil).split(" "))
         .filter(Boolean);
 }
 
@@ -124,12 +156,14 @@ function modellangaben(titel: string[], reihe: string[]) {
                 j++;
                 continue;
             }
-            // Nach "," oder "und" geht die Aufzählung nur weiter, wenn eine Nummer folgt ("7490 und 7590").
+            // Nach "," oder "und" geht die Aufzählung nur weiter, wenn eine Nummer folgt ("7490 und 7590"),
+            // auch mit demselben Zusatz davor ("Note 20 und Note 10", "Tab S9 und Tab S10").
             // Sonst beginnt ein anderes Produkt ("FRITZ!Box und FRITZ!Repeater").
             while (j < titel.length && TRENNER.has(titel[j])) {
                 j++;
             }
-            if (j >= titel.length || !hatZiffer(titel[j])) {
+            const zusatzWieder = titel[j] === angabe[0] && !hatZiffer(titel[j]) && hatZiffer(titel[j + 1] ?? "");
+            if (j >= titel.length || !(hatZiffer(titel[j]) || zusatzWieder)) {
                 break;
             }
             angaben.push(angabe);
@@ -156,11 +190,22 @@ function andereModellreihe(produkt: string, wort: string, eintrag: Eintrag) {
 
     // Was der Eintrag über die Reihe hinaus sagt: "7590" aus "FRITZ!Box 7590", "16" und "pro" aus "iPhone 16 Pro".
     // Wer "Fritz Box" schreibt, meint die Reihe "FRITZ!Box": Teile des Reihennamens zählen nicht dazu.
+    // Ein einzelner Buchstabe ist kein Teil davon: Das "a" aus "Galaxy A 54" gehört zum Modell.
     const reiheText = reihe.join("");
     const kennung = woerter(modellOhneHersteller(eintrag)).filter(
-        (teil) => !reiheText.includes(teil) && !TRENNER.has(teil) && !ENDE.has(teil)
+        (teil) => !(teil.length >= 3 && reiheText.includes(teil)) && !TRENNER.has(teil) && !ENDE.has(teil)
     );
     const eigeneNummer = kennung.find(hatZiffer);
+    // N23: Eine kurze Vorsilbe gehört zur Nummer, auch wenn ein Leerzeichen dazwischen steht:
+    // "Galaxy S 23" ist "S23", "Archer AX 21" ist "AX21".
+    const eigeneNummern: string[] = [];
+    if (eigeneNummer !== undefined) {
+        eigeneNummern.push(eigeneNummer);
+        const vorsilbe = kennung[kennung.indexOf(eigeneNummer) - 1] ?? "";
+        if (/^[a-zäöüß]{1,2}$/.test(vorsilbe)) {
+            eigeneNummern.push(vorsilbe + eigeneNummer);
+        }
+    }
 
     function passt(angabe: string[]) {
         if (angabe.some((teil) => ANDERE_REIHE.has(teil) && !eigeneWoerter.has(teil))) {
@@ -175,7 +220,7 @@ function andereModellreihe(produkt: string, wort: string, eintrag: Eintrag) {
             return false;
         }
         if (eigeneNummer !== undefined) {
-            return nummern.includes(eigeneNummer);
+            return nummern.some((nummer) => eigeneNummern.includes(nummer));
         }
         return kennung.length === 0 || kennung.some((teil) => angabe.includes(teil));
     }
@@ -301,9 +346,13 @@ function plattformZusatz(produkt: string) {
 }
 
 // Läuft der Eintrag auf dieser Plattform? Ein Galaxy-Handy läuft auf Android, ein iPhone auf iOS,
-// auch wenn das Wort selbst nicht im Eintrag steht.
-function laeuftAuf(eintrag: Eintrag, plattform: string) {
+// auch wenn das Wort selbst nicht im Eintrag steht. Ein Programm läuft auch dort, wo sein Gerät läuft
+// (F5): Firefox auf dem iPhone ist Firefox für iOS.
+function laeuftAuf(eintrag: Eintrag, plattform: string, geraet?: Eintrag): boolean {
     if (nennt(eintrag, plattform)) {
+        return true;
+    }
+    if (eintrag.art === "anwendung" && geraet && laeuftAuf(geraet, plattform)) {
         return true;
     }
     if (plattform === "android") {
@@ -312,11 +361,29 @@ function laeuftAuf(eintrag: Eintrag, plattform: string) {
     return nennt(eintrag, "iphone") || nennt(eintrag, "ipad") || (nennt(eintrag, "apple") && istMobil(eintrag));
 }
 
-// Das erste Wort des Modells, z. B. "FRITZ!Box" aus "FRITZ!Box 7590".
+// N24: Ist der Eintrag die iOS- oder Android-Version eines Programms? Das sagt sein Name ("Firefox für iOS")
+// oder das Gerät, auf dem es läuft (Firefox auf dem iPhone). null: ein Programm am Computer, oder unbekannt.
+function plattformVon(eintrag: Eintrag, geraet?: Eintrag) {
+    const imNamen = plattformZusatz(eintrag.modell);
+    if (imNamen !== null) {
+        return imNamen;
+    }
+    if (eintrag.art !== "anwendung" || !geraet) {
+        return null;
+    }
+    for (const plattform of ["ios", "android"]) {
+        if (laeuftAuf(geraet, plattform)) {
+            return plattform;
+        }
+    }
+    return null;
+}
+
+// Das erste Wort des Modells, z. B. "FRITZ!Box" aus "FRITZ!Box 7590", "Vigor" aus "Vigor2960" (N23).
 // Steht vorn noch einmal der Hersteller ("Microsoft 365" von Microsoft, "Google Chrome" von Google),
 // zählt das Wort danach. Sonst passte jede Meldung dieses Herstellers auf den Eintrag.
 function erstesWort(eintrag: Eintrag) {
-    return modellOhneHersteller(eintrag).split(/\s+/)[0] ?? "";
+    return trenneNummer(modellOhneHersteller(eintrag)).split(/\s+/)[0] ?? "";
 }
 
 // Nennt der Titel keinen Hersteller, sondern nur dieses Produkt? Das BSI schreibt manche Programme so:
@@ -349,9 +416,11 @@ function titelNenntNur(produkt: string, wort: string) {
 //   nur der Hersteller passt                             -> kein Treffer (zu viele Fehlalarme)
 //   ein Suchbegriff aus suchbegriffe() passt             -> Treffer
 // Gilt die Meldung nur für iOS oder Android ("Outlook für Android"), passt sie nur zu Einträgen auf dieser Plattform.
-function pruefe(eintrag: Eintrag, produkt: string): boolean {
+// Den umgekehrten Fall (Firefox für iOS und die Meldung zu Firefox am Computer) regelt findeTreffer().
+// geraet: das Gerät, auf dem das Programm läuft (F5), falls eingetragen.
+function pruefe(eintrag: Eintrag, produkt: string, geraet?: Eintrag): boolean {
     const plattform = plattformZusatz(produkt);
-    if (plattform !== null && !laeuftAuf(eintrag, plattform)) {
+    if (plattform !== null && !laeuftAuf(eintrag, plattform, geraet)) {
         return false;
     }
 
@@ -365,7 +434,9 @@ function pruefe(eintrag: Eintrag, produkt: string): boolean {
         // Beim Hersteller reichen zwei Buchstaben ("HP", "LG").
         const herstellerPasst = enthaelt(produkt, hersteller, 2);
 
-        if (enthaelt(produkt, eintrag.modell) && (herstellerPasst || vereinfache(produkt).startsWith(modell))) {
+        // stelle 0: Der Titel beginnt mit dem Modell.
+        const stelle = stelleImTitel(produkt, eintrag.modell);
+        if (stelle >= 0 && (herstellerPasst || stelle === 0)) {
             return true;
         }
         const wort = erstesWort(eintrag);
@@ -406,12 +477,26 @@ function eineJeEintrag(treffer: Treffer[]) {
 // Vergleicht alle Einträge mit allen Meldungen und gibt pro Eintrag höchstens einen Treffer zurück.
 export function findeTreffer(eintraege: Eintrag[], meldungen: Meldung[]) {
     const treffer: Treffer[] = [];
+    const eintragNachId = new Map(eintraege.map((eintrag) => [eintrag.id, eintrag]));
 
     for (const eintrag of eintraege) {
-        for (const meldung of meldungen) {
-            if (pruefe(eintrag, produktAusTitel(meldung.titel))) {
-                treffer.push({ eintrag_id: eintrag.id, meldung: meldung, sicher: true });
+        const geraet = eintrag.geraet_id ? eintragNachId.get(eintrag.geraet_id) : undefined;
+        let passende = meldungen.filter((meldung) => pruefe(eintrag, produktAusTitel(meldung.titel), geraet));
+
+        // N24: Die iOS- oder Android-Version eines Programms ("Firefox für iOS", Firefox auf dem iPhone).
+        // Hat das BSI eigene Meldungen für diese Version ("Mozilla Firefox für iOS"), meinen seine Meldungen
+        // ohne Plattform ("Mozilla Firefox") die Version am Computer. Dann zählen nur die eigenen.
+        // Gibt es keine eigenen (z. B. bei WhatsApp), gilt die Meldung ohne Plattform weiter.
+        const plattform = plattformVon(eintrag, geraet);
+        if (plattform !== null) {
+            const eigene = passende.filter((meldung) => plattformZusatz(produktAusTitel(meldung.titel)) === plattform);
+            if (eigene.length > 0) {
+                passende = eigene;
             }
+        }
+
+        for (const meldung of passende) {
+            treffer.push({ eintrag_id: eintrag.id, meldung: meldung, sicher: true });
         }
     }
 

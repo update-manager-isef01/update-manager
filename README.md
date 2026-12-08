@@ -100,7 +100,8 @@ Die App liest die technischen Sicherheitshinweise des BSI für Verbraucher (Bür
 `https://wid.cert-bund.de/content/public/buergercert/rss`. Der Feed enthält die letzten 100 Hinweise (rund zehn Wochen),
 nennt Hersteller und Produkt im Titel, aber keine Versionen und keine Risikostufe. Weil viele Geräte dort beim
 Betriebssystem oder beim monatlichen Sammel-Update heißen („Apple iOS“, „Microsoft Patchday“), übersetzt
-`suchbegriffe()` in `src/lib/abgleich.ts` häufige Haushaltsgeräte in diese Begriffe. Pro Eintrag zählt nur die neueste
+`suchbegriffe()` in `src/lib/abgleich.ts` häufige Haushaltsgeräte in diese Begriffe. Leerzeichen zwischen Reihe und
+Modellnummer zählen nicht: „Vigor 2960“ im Eintrag findet „DrayTek Vigor2960“. Pro Eintrag zählt nur die neueste
 passende Meldung, denn ein neues Update schließt auch die älteren Lücken. Aus demselben Grund zeigt die Übersicht pro
 Eintrag nur eine Aufgabe, auch wenn sich über die Wochen mehrere Meldungen gesammelt haben, und „Update ist
 eingespielt“ erledigt alle offenen Warnungen dieses Eintrags auf einmal.
@@ -261,6 +262,7 @@ Reiter „Geräte“ nach `/vorschau/bestand` und von einer Zeile der Liste nach
 - Der Abgleich vergleicht Hersteller und Produktname mit dem Titel der BSI-Meldung. Versionsnummern werden nicht ausgewertet. Deshalb heißt Rot „möglicherweise betroffen“, mit einer Anleitung zum Selbstprüfen und dem Knopf „Trifft nicht zu“. Jeder Treffer ist Rot (F7).
 - Eine Produktdatenbank gibt es bewusst nicht (Entscheidung vom 03.12.2026, nach Prüfung). Das BSI nennt in seinen Meldungen Produkte wie „Apple iOS“ oder „Samsung Android“, keine Gerätemodelle. Titel wie „iPhone 15 Pro“ kommen im Feed nicht vor, und der Bürger-CERT-Feed liefert keine Produktliste, an die sich Einträge fest binden ließen. Eine Datenbank wäre deshalb nur eine Eingabehilfe (Vorschlagsliste beim Anlegen). MS 1 verlangt sie nicht; sie ist ein möglicher Ausbau nach der Abgabe. Der Probelauf dazu steht in `docs/testfaelle.md`.
 - Der tägliche Abruf speichert die Meldungen in der Tabelle `meldungen` (F6). Ein neuer oder geänderter Eintrag wird sofort gegen diese Liste geprüft. Programme lassen sich einem Gerät zuordnen (F5, `eintraege.geraet_id`).
+- Ein Programm auf dem iPhone oder einem Android-Gerät (zugeordnet oder mit „für iOS“ im Namen) bekommt nur die Meldungen für seine Plattform, wenn das BSI eigene nennt („Mozilla Firefox für iOS“). Sonst gilt die Meldung ohne Plattform, zum Beispiel bei Chrome auf dem iPhone, obwohl sie meist die Version am Computer meint. Eine App ohne zugeordnetes Gerät zählt wie ein Programm am Computer.
 - Das BSI meldet vor allem Programme und Betriebssysteme. Für viele Haushaltsgeräte (Fernseher, Drucker) gibt es selten Meldungen. Deshalb gibt es zusätzlich die regelmäßige Prüf-Erinnerung.
 - Die Liste der Suchbegriffe (`suchbegriffe()` in `src/lib/abgleich.ts`) kennt nur häufige Geräte. Für andere gilt nur der Vergleich von Hersteller und Name.
 - Mails an Adressen der Hochschule (Microsoft 365) landen dort in einer Quarantäne. Für Tests deshalb private Adressen nutzen.

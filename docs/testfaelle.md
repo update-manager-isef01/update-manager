@@ -4,12 +4,12 @@ Spalte „Ergebnis“ beim Testen ausfüllen: bestanden / nicht bestanden, Datum
 
 ## Automatische Tests
 
-Start mit `npm test`. Stand 07.12.2026: 77 von 77 bestanden.
+Start mit `npm test`. Stand 08.12.2026: 83 von 83 bestanden.
 
 Viele Titel in den Abgleich-Tests stammen aus dem Bürger-CERT-Feed des BSI (abgerufen am 25.11.2026). Die
 Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrome XPS“ oder „Foo & Bar“.
 
-**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 43 Tests)
+**Abgleich und Feed** (`src/lib/abgleich.test.ts`, 49 Tests)
 
 | Nr. | Was wird geprüft |
 |---|---|
@@ -56,6 +56,12 @@ Gegenbeispiele sind ausgedacht, zum Beispiel „Microsoft Xbox“, „Dell Chrom
 | A41 | Ein Wort zwischen Reihe und Nummer ändert nichts: „Echo Dot 4“ trifft Echo Dot 5 nicht, „Galaxy Tab S8“ nicht das Tab S9, „Windows Server 2022“ nicht Server 2019, „Surface Laptop Go 3“ nicht das Surface Pro 9. Schwesterreihen in beide Richtungen („Galaxy Z Fold 5“ / Galaxy S23, „Galaxy S9“ / Galaxy Tab S9). „5G“ ist keine Modellnummer |
 | A42 | Eintrag ohne Modellnummer: Der Zusatz muss passen („MacBook Pro 14“ trifft MacBook Air nicht, „MacBook Air M2“ schon). Eintrag nur „FRITZ!Box“ oder „Fritz Box“: jedes Modell der Reihe trifft. Zusatz ohne Nummer im Titel („Windows Kernel“, „Firefox ESR“): Treffer |
 | A43 | Titel ohne Hersteller nennt nur das Produkt („VLC“, „LibreOffice“, „GIMP“, „7-Zip“, „ClamAV und …“): Das erste Wort des Namens reicht, auch bei „VLC media player“ oder „LibreOffice 7.6“. Steht mehr dahinter („Open WebUI“ bei „Open Office“) oder ein Hersteller davor („Mozilla Firefox“ bei Firefox von „Unbekannt“), kein Treffer; „VLC für Android“ trifft das Programm am Computer nicht (Q5) |
+| A44 | Firefox für iOS (im Namen oder als App auf dem iPhone, F5) bekommt „Mozilla Firefox für iOS“, nicht die Meldung zu Firefox am Computer; Firefox auf dem Laptop umgekehrt nur die Meldung zum Computer (Benedicts N24, Q5) |
+| A45 | VLC auf dem Android-Handy (oder „VLC für Android“) bekommt „VLC für Android“, VLC am Computer nur „VLC“ (N24) |
+| A46 | Nennt das BSI zu einem Programm keine eigene Meldung für iOS oder Android (WhatsApp), gilt die Meldung ohne Plattform auch auf dem iPhone. Das iPhone selbst bekommt die Meldungen zu Firefox nicht (N24) |
+| A47 | „Vigor 2960“ und „Vigor2960“ sind dasselbe Modell: beide treffen „DrayTek Vigor2960“, „DrayTek Vigor 2960“ und die Meldung zur Reihe „DrayTek Vigor“; „Vigor 2860“ trifft in keiner Schreibweise (Benedicts N23, Q5) |
+| A48 | Vigor 2960 bekommt die neuere Meldung zum Modell (WID-TW-2026-0375), nicht die ältere zur Reihe (WID-TW-2026-0326) (N23) |
+| A49 | Kurze Vorsilbe gehört zur Nummer: „Galaxy S 23“ wie „S23“, „DS 220+“ wie „DS220+“, „Archer AX 55“ in „AX21 und AX55“; „A23“ trifft „S23“ nicht, „Note 2“ nicht „Note 20“. Aufzählung „Note 20 und Note 10“ trifft Note 10, nicht Note 9 (N23) |
 
 **Übersicht und Sätze** (`src/lib/stand.test.ts`, 18 Tests): Reihenfolge der Leuchten (Rot vor Gelb vor Grün, jede offene
 Warnung ist Rot, F7), erledigte und ausgeblendete Warnungen, Leuchte des Haushalts, leerer Haushalt, alles im grünen Bereich, Familie Berger wie im Entwurf, Einzahl und
@@ -84,7 +90,8 @@ sind; Links, Zeilenumbrüche und lange Texte kommen nicht durch.
 bekam keinen Fehlalarm. Firefox, Chrome, iPhone, iPad, MacBook, Galaxy, Pixel, Windows 11, Microsoft 365, Photoshop
 und Synology bekamen je eine Warnung (die neueste Meldung), LibreOffice, 7-Zip und der Dell-Laptop je eine Rückfrage
 (seit 01.12.2026 gibt es keine Rückfragen mehr, diese drei wären heute Warnungen).
-„Open Office“, „iTunes für Windows“ und ein „Office Jet“-Drucker bekamen zu Recht nichts. FRITZ!Box, Smart-TV,
+„iTunes für Windows“ und ein „Office Jet“-Drucker bekamen zu Recht nichts. „Open Office“ bekam ebenfalls nichts;
+das war falsch gewertet, siehe Probelauf vom 08.12.2026. FRITZ!Box, Smart-TV,
 PlayStation und Drucker bekamen keine Meldung, weil das BSI dazu im Zeitraum nichts veröffentlicht hat.
 
 **Probelauf mit dem echten Feed (03.12.2026, 230 Titel aus den Feeds des BSI):** 58 typische Geräte und Programme,
@@ -94,6 +101,18 @@ Gerätemodelle. Deshalb gibt es keine Produktdatenbank (siehe README, „Bekannt
 Abweichung (am selben Tag behoben, A43): Nannte der Titel keinen Hersteller („VLC“, „LibreOffice“, „GIMP“, „7-Zip“)
 und stand im Eintrag mehr als der Produktname („VLC media player“, „LibreOffice 7.6“), gab es keinen Treffer.
 Nach der Korrektur bekommen diese Einträge ihre Meldungen (9 Treffer mehr im Probelauf), kein Fehlalarm kam dazu.
+
+**Probelauf mit dem echten Feed (08.12.2026, 238 Titel, Benedicts N23 und N24):** dieselben Einträge wie am 03.12.,
+dazu DrayTek-Router in beiden Schreibweisen und Programme auf iPhone, Android-Handy und Laptop (F5). Kein neuer
+Fehlalarm. Neu richtig: „Vigor 2960“ bekommt „DrayTek Vigor2960“ (WID-TW-2026-0375) statt der älteren Meldung zur Reihe
+(0326). „Firefox für iOS“ und Firefox auf dem iPhone bekommen „Mozilla Firefox für iOS“ (0351) statt der Meldung zu
+Firefox am Computer (0380). VLC auf dem Android-Handy bekommt „VLC für Android“. „Open Office“ bekommt jetzt die
+Meldungen zu „Apache OpenOffice“, die es schon am 25.11. gab: Das BSI schreibt den Namen zusammen.
+Grenze: Nennt das BSI keine eigene Meldung für iOS oder Android (Firefox auf dem Android-Handy, Chrome oder VLC auf dem
+iPhone), gilt die Meldung ohne Plattform weiter („möglicherweise betroffen“). Bei einer App ohne zugeordnetes Gerät kennt
+die App die Plattform nicht; sie zählt wie ein Programm am Computer.
+Schon gespeicherte Warnungen bleiben stehen. Vor dem erneuten Test von B18 und B19 die betroffenen Einträge löschen und
+neu anlegen.
 
 ## Tests zum Durchklicken
 

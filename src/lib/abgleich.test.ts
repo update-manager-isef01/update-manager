@@ -237,6 +237,104 @@ test("VLC am Computer passt nicht auf 'VLC für Android', VLC für Android schon
     assert.equal(ergebnis(eintrag("VideoLAN", "VLC für Android", "App"), "VLC für Android: Schwachstelle"), "sicher");
 });
 
+// --- Plattform in beide Richtungen (N24) ---
+
+// Meldungen aus dem Bürger-CERT-Feed (abgerufen am 08.12.2026).
+const FIREFOX_COMPUTER = meldung(
+    "Mozilla Firefox, Firefox ESR und Thunderbird: Mehrere Schwachstellen",
+    "2026-11-25T11:52:02.000Z",
+    "WID-TW-2026-0380"
+);
+const FIREFOX_IOS = meldung("Mozilla Firefox für iOS: Mehrere Schwachstellen", "2026-11-10T13:02:03.000Z", "WID-TW-2026-0351");
+const VLC_COMPUTER = meldung("VLC: Mehrere Schwachstellen ermöglichen Denial of Service", "2026-12-04T11:16:53.000Z", "WID-TW-2026-0393");
+const VLC_ANDROID = meldung("VLC für Android: Schwachstelle ermöglicht Manipulation von Dateien", "2026-10-26T12:34:13.000Z", "WID-TW-2026-0329");
+
+// Welche Meldung bekommt dieser Eintrag? undefined: keine.
+function meldungFuer(id: string, eintraege: Eintrag[], meldungen: Meldung[]) {
+    return findeTreffer(eintraege, meldungen).find((treffer) => treffer.eintrag_id === id)?.meldung.id;
+}
+
+test("Firefox für iOS bekommt die Meldung für iOS, nicht die zu Firefox am Computer (N24)", () => {
+    const meldungen = [FIREFOX_COMPUTER, FIREFOX_IOS];
+    // Die Plattform steht im Namen.
+    assert.equal(meldungFuer("1", [programm("Mozilla", "Firefox für iOS", "App")], meldungen), "WID-TW-2026-0351");
+    assert.equal(meldungFuer("1", [programm("Mozilla", "Firefox iOS", "Browser")], meldungen), "WID-TW-2026-0351");
+
+    // Firefox als App auf dem iPhone (F5): Das Gerät sagt die Plattform.
+    const iphone = eintrag("Apple", "iPhone 15", "Handy", "iphone");
+    const aufIphone: Eintrag = { ...programm("Mozilla", "Firefox", "App"), id: "app", geraet_id: "iphone" };
+    assert.equal(meldungFuer("app", [iphone, aufIphone], meldungen), "WID-TW-2026-0351");
+
+    // Umgekehrt wie bisher (A12): Firefox auf dem Laptop bekommt nur die Meldung zum Computer.
+    const laptop = eintrag("Dell", "XPS 13", "Laptop", "laptop");
+    const aufLaptop: Eintrag = { ...programm("Mozilla", "Firefox", "Browser"), id: "fx", geraet_id: "laptop" };
+    assert.equal(meldungFuer("fx", [laptop, aufLaptop], meldungen), "WID-TW-2026-0380");
+    assert.equal(meldungFuer("fx", [laptop, aufLaptop], [FIREFOX_IOS]), undefined);
+});
+
+test("VLC auf dem Android-Handy bekommt 'VLC für Android', nicht die Meldung zum Computer (N24)", () => {
+    const galaxy = eintrag("Samsung", "Galaxy S23", "Handy", "galaxy");
+    const vlc: Eintrag = { ...programm("VideoLAN", "VLC", "App"), id: "vlc", geraet_id: "galaxy" };
+    assert.equal(meldungFuer("vlc", [galaxy, vlc], [VLC_COMPUTER, VLC_ANDROID]), "WID-TW-2026-0329");
+    assert.equal(meldungFuer("1", [programm("VideoLAN", "VLC für Android", "App")], [VLC_COMPUTER, VLC_ANDROID]), "WID-TW-2026-0329");
+    // VLC am Computer: nur die Meldung ohne Plattform.
+    assert.equal(meldungFuer("1", [programm("VideoLAN", "VLC media player")], [VLC_COMPUTER, VLC_ANDROID]), "WID-TW-2026-0393");
+});
+
+test("Ohne eigene Meldung für die Plattform gilt die Meldung ohne Plattform weiter (N24)", () => {
+    // Zu WhatsApp nennt das BSI keine eigene iOS-Version: Die Meldung gilt auch für WhatsApp auf dem iPhone.
+    const iphone = eintrag("Apple", "iPhone 15", "Handy", "iphone");
+    const whatsapp: Eintrag = { ...programm("Meta", "WhatsApp", "App"), id: "wa", geraet_id: "iphone" };
+    const titel = meldung("WhatsApp: Schwachstelle ermöglicht Codeausführung", "2026-11-01T00:00:00.000Z", "WID-WA");
+    assert.equal(meldungFuer("wa", [iphone, whatsapp], [titel]), "WID-WA");
+    // Das iPhone selbst bekommt die Meldungen zu Firefox nicht.
+    assert.equal(meldungFuer("iphone", [iphone, whatsapp], [FIREFOX_COMPUTER, FIREFOX_IOS]), undefined);
+});
+
+// --- Modell mit und ohne Leerzeichen (N23) ---
+
+test("'Vigor 2960' und 'Vigor2960' sind dasselbe Modell (N23)", () => {
+    const modell = "DrayTek Vigor2960: Mehrere Schwachstellen";
+    const reihe = "DrayTek Vigor: Mehrere Schwachstellen ermöglichen Codeausführung";
+    for (const name of ["Vigor 2960", "Vigor2960"]) {
+        assert.equal(ergebnis(eintrag("DrayTek", name), modell), "sicher", name);
+        assert.equal(ergebnis(eintrag("DrayTek", name), "DrayTek Vigor 2960: Schwachstelle"), "sicher", name);
+        // Die Meldung zur ganzen Reihe gilt für beide Schreibweisen.
+        assert.equal(ergebnis(eintrag("DrayTek", name), reihe), "sicher", name);
+    }
+    // Ein anderes Modell der Reihe passt in keiner Schreibweise.
+    for (const name of ["Vigor 2860", "Vigor2860"]) {
+        assert.equal(ergebnis(eintrag("DrayTek", name), modell), "keiner", name);
+        assert.equal(ergebnis(eintrag("DrayTek", name), "DrayTek Vigor 2960: Schwachstelle"), "keiner", name);
+    }
+});
+
+test("Vigor 2960 bekommt die neuere Meldung zum Modell, nicht die ältere zur Reihe (N23)", () => {
+    const meldungen = [
+        meldung("DrayTek Vigor: Mehrere Schwachstellen ermöglichen Codeausführung", "2026-10-21T11:25:53.000Z", "WID-TW-2026-0326"),
+        meldung("DrayTek Vigor2960: Mehrere Schwachstellen", "2026-11-19T12:07:02.000Z", "WID-TW-2026-0375"),
+    ];
+    assert.equal(meldungFuer("1", [eintrag("DrayTek", "Vigor 2960")], meldungen), "WID-TW-2026-0375");
+    assert.equal(meldungFuer("1", [eintrag("DrayTek", "Vigor2960")], meldungen), "WID-TW-2026-0375");
+});
+
+test("Kurze Vorsilbe gehört zur Nummer: 'S 23' ist 'S23', aber nicht 'A23' (N23)", () => {
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy S 23", "Handy"), "Samsung Galaxy S23 Ultra: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy S 24", "Handy"), "Samsung Galaxy S23 und S24: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy A 23", "Handy"), "Samsung Galaxy S23: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy A23", "Handy"), "Samsung Galaxy S23: Schwachstelle"), "keiner");
+    assert.equal(ergebnis(eintrag("Synology", "DS 220+", "Speicher"), "Synology DS220+: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(eintrag("TP-Link", "Archer AX 55"), "TP-Link Archer AX21 und AX55: Schwachstelle"), "sicher");
+    assert.equal(ergebnis(eintrag("TP-Link", "Archer AX 55"), "TP-Link Archer AX21: Schwachstelle"), "keiner");
+    // Nur ganze Wörter: "Note 2" steht nicht in "Note 20".
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy Note 2", "Handy"), "Samsung Galaxy Note 20: Schwachstelle"), "keiner");
+    // Aufzählung mit demselben Zusatz vor jeder Nummer.
+    const aufzaehlung = "Samsung Galaxy Note 20 und Note 10: Schwachstelle";
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy Note 10", "Handy"), aufzaehlung), "sicher");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy Note10", "Handy"), aufzaehlung), "sicher");
+    assert.equal(ergebnis(eintrag("Samsung", "Galaxy Note 9", "Handy"), aufzaehlung), "keiner");
+});
+
 // --- Suchbegriffe: Geräte, die das BSI beim Betriebssystem oder Patchday nennt ---
 
 test("iPhone passt auf die Apple-iOS-Meldung, aber nicht auf Firefox für iOS", () => {

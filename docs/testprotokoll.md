@@ -1,6 +1,6 @@
 # Testprotokoll – Update-Manager (Stand 14.12.2026)
 
-> Veröffentlichte Fassung des Testprotokolls nach den Abschlusstests (Testlauf 48, finaler Code-Stand `b39908f`).
+> Veröffentlichte Fassung des Testprotokolls nach den Abschlusstests (Testläufe 48 und 49, finaler Code-Stand `b39908f`).
 > Interne Arbeitsnotizen (Planung, Testdaten, Planung des Mail-Tests) sind nicht enthalten. Verweise auf Anleitungen
 > und Notizdateien wie `q5-testplan.md` beziehen sich auf interne QA-Unterlagen, die nicht im Repository liegen.
 
@@ -27,7 +27,7 @@ F1, F5, F6, F7/F10, F8, F11 und die Datenschutzseite sind umgesetzt, N7 ist beho
 
 ## Übersicht
 
-Stand: 14.12.2026 nach Testlauf 48 (Abschlusstests am finalen Stand `b39908f`). Insgesamt **77 Testfälle**: M1–M59 ohne M21 und M22, die seit `764d8de` entfallen
+Stand: 14.12.2026 nach Testlauf 49 (Abschlusstests am finalen Stand `b39908f`, Testlauf 48 und 49). Insgesamt **77 Testfälle**: M1–M59 ohne M21 und M22, die seit `764d8de` entfallen
 (keine Rückfragen mehr), dazu B1–B20. M58 ist neu seit `20291b2` (N19), M59 seit `22bae2e` (F13). B15–B20 (Q4 und Q5) sind seit 07.12.
 festgelegt und alle gelaufen (B16 Teil 2 am 12.12., Testlauf 47).
 - Bestanden: 77.
@@ -74,7 +74,7 @@ zurückgezogen. Zuletzt erledigt: N22 (Datenschutzerklärung, `c52015a`, live na
 | M14 | Vorschläge beim Feld „Art“ | F4 | bestanden | 26.11. | Vorschläge stehen schon vor dem Tippen als Tasten unter dem Feld |
 | M15 | „Ich habe geprüft“ ohne neue Version | F10 | bestanden | 26.11. | „Danke! Die Prüfung ist eingetragen.“, Prüfdatum heute, Verlauf „Geprüft, alles aktuell“ |
 | M16 | „Ich habe geprüft“ mit neuer Version | F10 | bestanden | 04.12. | Dell 1.20.0 → 1.21.0, Verlauf „Update eingespielt“, Warnung erledigt, nächste Prüfung 26.12. **02.12.:** Seit `764d8de` bleibt die Warnung rot, bis das Häkchen „Die Warnung ist damit erledigt“ gesetzt ist. Nachtest am 04.12. mit Mozilla Thunderbird **04.12.:** Ohne Häkchen: „Zuletzt geprüft am 04.12.2026“, Verlauf „Update eingespielt 140.0 → 141.0“, Thunderbird bleibt rot. Mit Häkchen: grün (Testlauf 35) |
-| M17 | Angaben ändern | F4 | bestanden | 26.11. | „Chrome“ → „Chrome Beta“, steht so in der Liste |
+| M17 | Angaben ändern | F4 | bestanden | 14.12. | „Chrome“ → „Chrome Beta“, steht so in der Liste. **14.12.:** „Aktualisiert sich von selbst“ und Erinnerung „Jede Woche“ geändert, beides wird angezeigt (Testlauf 49) |
 | M18 | Eintrag löschen mit/ohne Häkchen | F4 | bestanden | 26.11. | ohne Häkchen verlangt der Browser das Kästchen; mit Häkchen „Der Eintrag wurde gelöscht.“ |
 | M31 | Hersteller nur Leerzeichen | F4 | bestanden | 26.11. | nicht gespeichert, andere Eingaben bleiben. Anmerkung: Chrome zeigt zuerst „Deine Eingabe muss mit dem geforderten Format übereinstimmen.“, erst darunter „Bitte trag hier etwas ein.“ (Befund N3). Nachtest 26.11.: nur noch „Bitte trag hier etwas ein.“, N3 behoben (Testlauf 5) |
 | M34 | Titel im Browser-Tab | – | bestanden | 26.11. | z. B. „Apple Iphone 16 Pro – Update-Manager“, „Dell XPS 13 – Update-Manager“ |
@@ -92,7 +92,7 @@ zurückgezogen. Zuletzt erledigt: N22 (Datenschutzerklärung, `c52015a`, live na
 | M21 | Rückfrage „Nein“ | F10 | entfällt | 02.12. | erneuter Abgleich: „keine neuen Warnungen“, Rückfrage kommt nicht wieder. Kein Verlaufseintrag (Befund N1). Nachtest 26.11.: Verlauf „Meldung betrifft dieses Gerät nicht“, N1 behoben (Testlauf 5, siehe auch N11) **Seit `764d8de` entfällt der Fall**, weil es keine Rückfragen mehr gibt. Er wird nicht mehr mitgezählt |
 | M22 | Rückfrage „Ja“ | F10 | entfällt | 02.12. | Dell XPS 13 (Rückfrage zu „Dell BIOS“) wird Warnung mit Schritten unter „Als Nächstes“ **Seit `764d8de` entfällt der Fall**, weil es keine Rückfragen mehr gibt. Er wird nicht mehr mitgezählt |
 | M23 | „Update ist eingespielt“ | F10 | bestanden | 02.12. | Warnung weg, Leuchten und Wortmarke wechseln, „Abgleich fertig“ verschwindet. Aber: kein Verlauf, Prüfdatum bleibt „noch nie“, Eintrag danach „Prüfung fällig“ (Befund N1). Nachtest 26.11.: Verlauf „Update eingespielt“, zuletzt geprüft heute, Eintrag danach „aktuell“, N1 behoben (Testlauf 5) **02.12., neue Fassung:** LibreOffice (The Document Foundation) war nach dem Speichern sofort rot. „Update ist eingespielt“ zeigte „Erledigt. Die Warnung ist geschlossen, die Prüfung ist eingetragen.“, die Leuchte wurde grün. Danach gelöscht (Testlauf 28) |
-| M24 | Neuer Eintrag ohne Prüfdatum | F7/F9 | bestanden | 26.11. | gelb schraffiert mit „fällig“, Aufgabe auf der Übersicht |
+| M24 | Neuer Eintrag ohne Prüfdatum | F7/F9 | bestanden | 26.11. | gelb schraffiert mit „fällig“, Aufgabe auf der Übersicht. **14.12.:** Ein Eintrag wird auch nach Ablauf eines kürzeren Intervalls sofort fällig (Testlauf 49) |
 | M25 | Leuchten und Satz „x von y …“ | F7/F14 | bestanden | 02.12. | „2 von 5 …“, „4 von 6 … sind aktuell.“; bei lauter Grün „Alles ist aktuell. Alle 2 Geräte und Programme sind auf dem neuesten Stand.“ Die Erwartung von M25 widerspricht F7, siehe B6. Seit Commit `69b534d` (26.11., 13:12) lautet der Satz „Für alle … gibt es keinen offenen Hinweis und keine fällige Prüfung.“ (laut Code, live noch nicht gesehen) **02.12., neue Fassung (F14):** „6 von 8 Geräten und Programmen ohne offenen Sicherheitshinweis. Zwei Prüfungen sind fällig.“ Darunter steht immer „Grün heißt: …“ mit beiden Teilen (Testlauf 28) |
 | M32 | Eintrag mit Warnung öffnen | F7 | bestanden | 26.11. | „Für dieses Programm gibt es eine Warnung. Die Schritte stehen auf der Übersicht.“, „Zur Übersicht“, Ändern und Löschen da |
 | M35 | Schmale Bildschirme in der Vorschau | Q6 | bestanden | 27.11. | lokal, 375 und 320 px: „viele Einträge“ und Gerät mit langem Namen nicht seitlich verschiebbar, nichts abgeschnitten, 20 Leuchten ohne Namen. „Überwachungskamera“ bricht ohne Trennstrich um (N14, geringfügig) (Testlauf 14) N14 seit 30.11. behoben (Testlauf 23). |
@@ -183,7 +183,7 @@ Die Testläufe bis 30.11.2026 und `2026-11-26_pruefung-gegen-ms1.md` verwenden n
 | N23 (behoben) | Gefunden am 08.12. bei B18 (Testlauf 41, `q5-testplan.md`). Die Schreibweise des Modells entscheidet über den Treffer. „DrayTek Vigor 2960“ mit Leerzeichen bekommt nur die Meldung zur ganzen Reihe (WID-TW-2026-0326 „DrayTek Vigor: …“), nicht die Meldungen genau zu diesem Modell (0375 und 0364 „DrayTek Vigor2960: …“). „Vigor2960“ ohne Leerzeichen bekommt sie. Umgekehrt bekommt „Vigor2865“ ohne Leerzeichen die Meldung zur Reihe nicht, „Vigor 2865“ schon. Erwartet: Modell mit und ohne Leerzeichen gleich behandeln. **08.12.:** an Wesam (Nachricht 12). **08.12.:** behoben in `b39908f` (10:31): Modell mit und ohne Leerzeichen gleich, auch kurze Vorsilben („Galaxy S 23“, „DS 220+“), Unit-Tests A47–A49. Live nachgetestet (Testlauf 42): „Vigor 2960“ bekommt 0375. | Q5, F6 | Mittel (wie N20: passende Meldung fehlt; an Wesam mit Nachricht 12, von ihm behoben) |
 | N24 (behoben) | Gefunden am 08.12. bei B19 (Testlauf 41). Die Plattform wird nur in eine Richtung erkannt. „Mozilla Firefox für iOS“ (App) bekommt alle Meldungen für Firefox am Computer, als neueste 0380 „Mozilla Firefox, Firefox ESR und Thunderbird“. Firefox für iOS ist davon nicht betroffen. „Mozilla Firefox“ als App, die auf einem iPhone läuft (F5), bekommt ebenfalls 0380, und die iOS-Meldung 0351 „Mozilla Firefox für iOS“ fehlt ganz. Erwartet: Steht iOS oder Android im Namen oder läuft die App auf einem iPhone oder Android-Gerät, nur die Meldungen für diese Plattform. **08.12.:** an Wesam (Nachricht 12). **08.12.:** behoben in `b39908f`: Plattform in beide Richtungen, Unit-Tests A44–A46. Live nachgetestet (Testlauf 42): „Firefox für iOS“ und Firefox auf dem iPhone bekommen 0351, VLC auf dem Android-Handy 0329. Grenze laut Wesam: Gibt es keine eigene Meldung des BSI für iOS oder Android (z. B. Chrome auf dem iPhone), gilt die allgemeine. | Q5, F5, F6 | Mittel (falsche Meldung und passende fehlt; an Wesam mit Nachricht 12, von ihm behoben) |
 
-## Stand der Befunde (aktuell, 14.12.2026, nach Testlauf 48; seit Testlauf 42 kein neuer Befund)
+## Stand der Befunde (aktuell, 14.12.2026, nach Testlauf 49; seit Testlauf 42 kein neuer Befund)
 
 Diese Tabelle ist der gültige Stand aller Befunde. Der Text direkt darunter beschreibt Wesams erste Korrektur am 26.11.
 
@@ -1121,3 +1121,27 @@ mit den Tutor-Testkonten geprüft. An Konten und Daten wurde nichts geändert.
 
 Ergebnis: Alle Abschlusstests am finalen Stand bestanden. Seit Testlauf 42 kein neuer Befund. Damit sind 77 von 77
 Testfällen bestanden, kein Befund ist offen (N9 als Restrisiko akzeptiert).
+
+**Nachtrag 14.12.:** Auf Wesams Bitte liegen jetzt eine öffentliche Fassung dieses Protokolls und die AVV-Prüfung im
+Repository (`docs/testprotokoll.md`, `docs/avv-pruefung.md`, Commit `2dc45fe`, nur Dokumentation, Code unverändert
+`b39908f`). Vercel meldet die Bereitstellung als erfolgreich, danach App 200, `/anmelden` 200, Abruf ohne Passwort 401.
+
+### Testlauf 49 – 14.12.2026 – Ergänzende Nachweise zu F4 (Auto-Update) und F9 (Prüfintervall)
+
+Tester: Benedict mit Claude Code. Benedict hat sich im Browser-Bereich der Claude-App selbst angemeldet (Konto B, Mitglied
+in Haushalt A), die Klicks hat Claude Code gemacht. Finaler Stand `b39908f`. Anlass: Die Akzeptanzkriterien aus MS3
+nennen bei F4 die Angabe, ob automatische Updates aktiv sind, und bei F9 das einstellbare Prüfintervall (1 bis 365 Tage,
+Standard 30). Dafür gab es bisher keinen eigenen Nachweis. Geprüft am Eintrag „Dell XPS 13“, danach zurückgestellt.
+
+| Prüfung | Ergebnis | Bemerkung |
+|---|---|---|
+| Ausgangswerte | notiert | „Nichts offen“, Erinnerung „Jeden Monat“, „Von selbst aktuell: Nein“, zuletzt geprüft am 26.11.2026, nächste Prüfung am 26.12.2026, Verlauf mit einem Eintrag |
+| F4: „Aktualisiert sich von selbst“ einschalten und speichern | bestanden | „Gespeichert.“ In der Liste „Aktualisiert sich von selbst.“, auf dem Typenschild „Von selbst aktuell: Ja“, dazu der Hinweis „Dieses Gerät aktualisiert sich von selbst. Schau trotzdem regelmäßig nach, ob das wirklich geklappt hat.“ |
+| F9: Erinnerung „Jede Woche“ | bestanden | Typenschild „Erinnerung: Jede Woche“. Weil die letzte Prüfung (26.11.) länger als 7 Tage zurückliegt, steht der Eintrag sofort auf „Prüfung fällig“ (gelb) mit „Schau nach, ob es ein Update gibt, und hake die Prüfung dann ab.“ |
+| F9: Standard bei „Neu eintragen“ | bestanden | „Jeden Monat“ (30 Tage) ist vorausgewählt, „Aktualisiert sich von selbst“ steht auf „Nein“. Zur Wahl stehen 7, 30, 90 und 180 Tage; die Datenbank lässt 1 bis 365 Tage zu (`0004_bestand.sql`). Eine freie Eingabe gibt es nicht |
+| Zurückgestellt | erledigt | Auto-Update aus, „Jeden Monat“: wieder „Nichts offen“, nächste Prüfung am 26.12.2026, Verlauf unverändert (ein Eintrag), keine neue Warnung |
+
+Ergebnis: Die ergänzenden Nachweise für F4 und F9 sind erbracht. F4 ist damit vollständig belegt (Erfassen M12, Bearbeiten
+M17, Löschen M18, Vorschläge M14, Pflichtfelder M31, Auto-Update hier). F9 ebenso (Intervall einstellbar mit Standard 30
+hier, fällig und gelb M24 und hier, Erinnerung M28 und M58). Das Intervall wird aus vier Stufen innerhalb des in MS3
+festgelegten Bereichs gewählt. Kein neuer Befund.

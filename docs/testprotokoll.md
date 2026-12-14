@@ -1,6 +1,6 @@
 # Testprotokoll – Update-Manager (Stand 14.12.2026)
 
-> Veröffentlichte Fassung des Testprotokolls nach den Abschlusstests (Testläufe 48 und 49, finaler Code-Stand `b39908f`).
+> Veröffentlichte Fassung des Testprotokolls nach den Abschlusstests (Testläufe 48 bis 50, finaler Code-Stand `b39908f`).
 > Interne Arbeitsnotizen (Planung, Testdaten, Planung des Mail-Tests) sind nicht enthalten. Verweise auf Anleitungen
 > und Notizdateien wie `q5-testplan.md` beziehen sich auf interne QA-Unterlagen, die nicht im Repository liegen.
 
@@ -27,7 +27,7 @@ F1, F5, F6, F7/F10, F8, F11 und die Datenschutzseite sind umgesetzt, N7 ist beho
 
 ## Übersicht
 
-Stand: 14.12.2026 nach Testlauf 49 (Abschlusstests am finalen Stand `b39908f`, Testlauf 48 und 49). Insgesamt **77 Testfälle**: M1–M59 ohne M21 und M22, die seit `764d8de` entfallen
+Stand: 14.12.2026 nach Testlauf 50 (Abschlusstests am finalen Stand `b39908f`, Testlauf 48 bis 50). Insgesamt **77 Testfälle**: M1–M59 ohne M21 und M22, die seit `764d8de` entfallen
 (keine Rückfragen mehr), dazu B1–B20. M58 ist neu seit `20291b2` (N19), M59 seit `22bae2e` (F13). B15–B20 (Q4 und Q5) sind seit 07.12.
 festgelegt und alle gelaufen (B16 Teil 2 am 12.12., Testlauf 47).
 - Bestanden: 77.
@@ -46,7 +46,7 @@ zurückgezogen. Zuletzt erledigt: N22 (Datenschutzerklärung, `c52015a`, live na
 | M2 | Registrieren mit neuer Adresse | F1 | bestanden | 26.11. | von Benedict aus seiner eigenen Registrierung bestätigt (Bestätigungsmail, dann „Dein Haushalt“); Ablauf im Code nachvollzogen (Testlauf 4). Frischer Durchlauf durch ein Teammitglied am 27.11. bestanden, jetzt mit Knopf „Jetzt bestätigen“ (Testlauf 12) |
 | M3 | Registrieren mit benutzter Adresse | F1 | bestanden | 26.11. | von Benedict selbst getestet: „Fast geschafft: Wir haben dir eine E-Mail geschickt …“ – „Confirm email“ ist also eingeschaltet (Testlauf 4). Nachtest N8 (26.11., Benedict): Nach dem Absenden erscheint der neue Zusatzsatz „Keine Mail da? Schau auch im Spam-Ordner nach. Vielleicht hast du schon ein Konto …“, N8 behoben (Testlauf 5) |
 | M4 | Anmelden mit falschem Passwort | F1 | bestanden | 26.11. | von Benedict selbst getestet: „E-Mail oder Passwort stimmt nicht.“ (Testlauf 4) |
-| M37 | Passwort vergessen, Link aus Mail | F1 | bestanden | 26.11. | von Benedict selbst getestet: Mail kam sofort (aber im Spam, Befund N9), neues Passwort gesetzt, Übersicht, zweiter Klick auf den Link: „abgelaufen“ (Testlauf 4) |
+| M37 | Passwort vergessen, Link aus Mail | F1 | bestanden | 26.11. | von Benedict selbst getestet: Mail kam sofort (aber im Spam, Befund N9), neues Passwort gesetzt, Übersicht, zweiter Klick auf den Link: „abgelaufen“ (Testlauf 4) **14.12.:** Nachgefragt: Nach dem Zurücksetzen hat die Anmeldung mit dem neuen Passwort geklappt (laut Benedict). Passt dazu, dass er sich am selben Tag in Testlauf 5 wieder mit Konto A angemeldet hat |
 | M5 | Haushalt anlegen | F2 | bestanden | 26.11. | von Benedict aus seiner eigenen Einrichtung bestätigt (danach Übersicht); im Code: `haushalt_anlegen`, dann `/dashboard` (Testlauf 4) |
 | M6 | Seite „Haushalt“ | F2/F3 | bestanden | 26.11. | Name, Einladungscode, „Mitglied (du) – Verwaltet den Haushalt“ (Testlauf 3) |
 | M7 | Beitritt per Code, drei Schreibweisen | F3 | bestanden | 27./30.11. | Variante „von der Seite Haushalt kopiert und eingefügt“ bestanden: Konto B ist Mitglied, beide Konten zeigen „2 Mitglieder“ (Testlauf 11). „Ohne Leerzeichen abgetippt“ bestanden (Wegwerf-Konto „Tom“, Testlauf 19). „Mit Leerzeichen getippt“ bestanden (Wegwerf-Konto, Testlauf 22). Passt zum Code: Die App und die Datenbankfunktion `haushalt_beitreten` entfernen alles außer Buchstaben und Ziffern und machen Großbuchstaben daraus |
@@ -87,12 +87,12 @@ zurückgezogen. Zuletzt erledigt: N22 (Datenschutzerklärung, `c52015a`, live na
 
 | Nr. | Was | Anf. | Ergebnis | Datum | Bemerkung |
 |---|---|---|---|---|---|
-| M19 | „Abgleich jetzt starten“ mit Firefox | F6 | bestanden | 26.11. | „Abgleich fertig: 1 neue Warnung und 1 neue Frage.“, „Firefox braucht ein Update.“, Schritte, Link zu WID-TW-2026-0380. Seit 29.11. (F7) neue Erwartung „… ist möglicherweise betroffen.“ mit „So prüfst du es“: live gesehen am 30.11. bei Chrome (Testlauf 18) |
+| M19 | „Abgleich jetzt starten“ mit Firefox | F6/F12 | bestanden | 26.11. | „Abgleich fertig: 1 neue Warnung und 1 neue Frage.“, „Firefox braucht ein Update.“, Schritte, Link zu WID-TW-2026-0380. Seit 29.11. (F7) neue Erwartung „… ist möglicherweise betroffen.“ mit „So prüfst du es“: live gesehen am 30.11. bei Chrome (Testlauf 18) |
 | M20 | Rückfrage bei „Unbekannt / Chrome“ | F6 | bestanden | 02.12. | „Betrifft dich das?“ zu WID-TW-2026-0377 (Google Chrome / Microsoft Edge) **02.12., neue Fassung (`764d8de`):** Es gibt keine Rückfragen mehr. Leiste und Legende auf der Anmeldeseite zeigen nur „Nichts offen“, „Prüfung fällig“ und „Warnung“ (Testlauf 28) |
 | M21 | Rückfrage „Nein“ | F10 | entfällt | 02.12. | erneuter Abgleich: „keine neuen Warnungen“, Rückfrage kommt nicht wieder. Kein Verlaufseintrag (Befund N1). Nachtest 26.11.: Verlauf „Meldung betrifft dieses Gerät nicht“, N1 behoben (Testlauf 5, siehe auch N11) **Seit `764d8de` entfällt der Fall**, weil es keine Rückfragen mehr gibt. Er wird nicht mehr mitgezählt |
 | M22 | Rückfrage „Ja“ | F10 | entfällt | 02.12. | Dell XPS 13 (Rückfrage zu „Dell BIOS“) wird Warnung mit Schritten unter „Als Nächstes“ **Seit `764d8de` entfällt der Fall**, weil es keine Rückfragen mehr gibt. Er wird nicht mehr mitgezählt |
-| M23 | „Update ist eingespielt“ | F10 | bestanden | 02.12. | Warnung weg, Leuchten und Wortmarke wechseln, „Abgleich fertig“ verschwindet. Aber: kein Verlauf, Prüfdatum bleibt „noch nie“, Eintrag danach „Prüfung fällig“ (Befund N1). Nachtest 26.11.: Verlauf „Update eingespielt“, zuletzt geprüft heute, Eintrag danach „aktuell“, N1 behoben (Testlauf 5) **02.12., neue Fassung:** LibreOffice (The Document Foundation) war nach dem Speichern sofort rot. „Update ist eingespielt“ zeigte „Erledigt. Die Warnung ist geschlossen, die Prüfung ist eingetragen.“, die Leuchte wurde grün. Danach gelöscht (Testlauf 28) |
-| M24 | Neuer Eintrag ohne Prüfdatum | F7/F9 | bestanden | 26.11. | gelb schraffiert mit „fällig“, Aufgabe auf der Übersicht. **14.12.:** Ein Eintrag wird auch nach Ablauf eines kürzeren Intervalls sofort fällig (Testlauf 49) |
+| M23 | „Update ist eingespielt“ | F10 | bestanden | 14.12. | Warnung weg, Leuchten und Wortmarke wechseln, „Abgleich fertig“ verschwindet. Aber: kein Verlauf, Prüfdatum bleibt „noch nie“, Eintrag danach „Prüfung fällig“ (Befund N1). Nachtest 26.11.: Verlauf „Update eingespielt“, zuletzt geprüft heute, Eintrag danach „aktuell“, N1 behoben (Testlauf 5) **02.12., neue Fassung:** LibreOffice (The Document Foundation) war nach dem Speichern sofort rot. „Update ist eingespielt“ zeigte „Erledigt. Die Warnung ist geschlossen, die Prüfung ist eingetragen.“, die Leuchte wurde grün. Danach gelöscht (Testlauf 28) **14.12.:** Auch bei einem Eintrag mit zwei offenen Warnungen schließt ein Klick beide (Testlauf 50) |
+| M24 | Neuer Eintrag ohne Prüfdatum | F7/F9 | bestanden | 14.12. | gelb schraffiert mit „fällig“, Aufgabe auf der Übersicht. **14.12.:** Ein Eintrag wird auch nach Ablauf eines kürzeren Intervalls sofort fällig (Testlauf 49) |
 | M25 | Leuchten und Satz „x von y …“ | F7/F14 | bestanden | 02.12. | „2 von 5 …“, „4 von 6 … sind aktuell.“; bei lauter Grün „Alles ist aktuell. Alle 2 Geräte und Programme sind auf dem neuesten Stand.“ Die Erwartung von M25 widerspricht F7, siehe B6. Seit Commit `69b534d` (26.11., 13:12) lautet der Satz „Für alle … gibt es keinen offenen Hinweis und keine fällige Prüfung.“ (laut Code, live noch nicht gesehen) **02.12., neue Fassung (F14):** „6 von 8 Geräten und Programmen ohne offenen Sicherheitshinweis. Zwei Prüfungen sind fällig.“ Darunter steht immer „Grün heißt: …“ mit beiden Teilen (Testlauf 28) |
 | M32 | Eintrag mit Warnung öffnen | F7 | bestanden | 26.11. | „Für dieses Programm gibt es eine Warnung. Die Schritte stehen auf der Übersicht.“, „Zur Übersicht“, Ändern und Löschen da |
 | M35 | Schmale Bildschirme in der Vorschau | Q6 | bestanden | 27.11. | lokal, 375 und 320 px: „viele Einträge“ und Gerät mit langem Namen nicht seitlich verschiebbar, nichts abgeschnitten, 20 Leuchten ohne Namen. „Überwachungskamera“ bricht ohne Trennstrich um (N14, geringfügig) (Testlauf 14) N14 seit 30.11. behoben (Testlauf 23). |
@@ -131,7 +131,7 @@ zurückgezogen. Zuletzt erledigt: N22 (Datenschutzerklärung, `c52015a`, live na
 | B8 | Programm erfassen | Programm lässt sich einem Gerät zuordnen | F5 | bestanden (30.11., mit M46, Testlauf 18) |
 | B9 | Als Haushalt B die Adresse `/bestand/<id>` eines Eintrags von Haushalt A aufrufen | keine Daten von A | Q2 | bestanden (27.11., Teammitglied, Testlauf 12): Direktlink auf die FRITZ!Box aus Haushalt A zeigt keine Daten, Weiterleitung auf die eigene Liste. Vorher schon: unbekannte und gelöschte IDs ohne Daten |
 | B10 | Live-App in Chrome, Firefox, Safari und auf einem echten Smartphone | Alles bedienbar, nichts seitlich verschoben | Q6 | bestanden (02.12., Testlauf 30 und 31). Vorher teilweise: Chromium am Laptop und als Handy 375/320 px (Testlauf 2), echtes iPhone mit Safari (Testlauf 9), Safari am Mac kurz bei Testlauf 6. **02.12.:** angemeldeter Bereich in Chromium (Claude-Browser), breit 1280 px und schmal 375/320 px: alles bedienbar, keine Seite seitlich schiebbar (Testlauf 30). Chrome ist auf dem Mac nicht installiert, Edge kann Claude Code nicht steuern; Chromium ist dieselbe Engine. **02.12.:** Firefox am Mac (Benedict): alles bedienbar, auch schmal (Testlauf 31) **07.12.:** Chrome am Windows-Rechner (Benedict), angemeldet: alles bedienbar, nichts seitlich verschoben (Testlauf 36). Damit sind alle Browser aus MS3 geprüft |
-| B11 | Testperson ohne IT-Kenntnisse legt Haushalt und Gerät an und erklärt einen Hinweis | ohne Hilfe in unter 5 Minuten | Q1 | bestanden (27.11., Testperson 1, Testlauf 15): ohne Probleme, unter 5 Minuten; Bestätigungsmail lag im Spam. **07.12.:** Wiederholung in Sprint S4 wie in MS3 geplant, mit einer zweiten Testperson (Testperson 2): 4 Minuten, ohne Hilfe, iPhone eingetragen, Warnung gut erklärt, nirgends gestockt (Testlauf 37) |
+| B11 | Testperson ohne IT-Kenntnisse legt Haushalt und Gerät an und erklärt einen Hinweis | ohne Hilfe in unter 5 Minuten | Q1/F12 | bestanden (27.11., Testperson 1, Testlauf 15): ohne Probleme, unter 5 Minuten; Bestätigungsmail lag im Spam. **07.12.:** Wiederholung in Sprint S4 wie in MS3 geplant, mit einer zweiten Testperson (Testperson 2): 4 Minuten, ohne Hilfe, iPhone eingetragen, Warnung gut erklärt, nirgends gestockt (Testlauf 37) |
 | B12 | Datenschutzerklärung | Link auf Anmelden, Registrieren und im angemeldeten Bereich | Q3 | bestanden (30.11., Testlauf 17 und 18): Link auf Anmelden und Registrieren (Fuß und Formular) und im angemeldeten Bereich (Fuß der Übersicht) |
 | B14 | Übersicht, „Neu eintragen“ und „Haushalt“ nur mit der Tastatur bedienen (Tab, Umschalt+Tab, Enter, Leertaste, Pfeiltasten) | Alles erreichbar, sinnvolle Reihenfolge, Fokus immer sichtbar, Felder und Gruppen haben Namen | Q1/Q6 | bestanden (26.11., Testlauf 8): alles erreichbar und sichtbar; Pfeiltasten in den Auswahlkarten von Benedict mit echter Tastatur bestätigt. Hinweis: kein Sprunglink (unkritisch) |
 | B13 | Bestätigungslink aus der Registrierungsmail ein zweites Mal öffnen | verständlicher Hinweis, z. B. „Dein Konto ist schon bestätigt. Melde dich an.“ | F1/Q1 | bestanden (27.11., Teammitglied, Testlauf 12): ein nicht mehr gültiger Bestätigungslink führt nach „Jetzt bestätigen“ auf die Anmeldeseite mit „Der Bestätigungslink ist abgelaufen oder wurde schon benutzt …“. Vorher (26.11.): Anmeldeseite ohne Hinweis (N10) |
@@ -183,7 +183,7 @@ Die Testläufe bis 30.11.2026 und `2026-11-26_pruefung-gegen-ms1.md` verwenden n
 | N23 (behoben) | Gefunden am 08.12. bei B18 (Testlauf 41, `q5-testplan.md`). Die Schreibweise des Modells entscheidet über den Treffer. „DrayTek Vigor 2960“ mit Leerzeichen bekommt nur die Meldung zur ganzen Reihe (WID-TW-2026-0326 „DrayTek Vigor: …“), nicht die Meldungen genau zu diesem Modell (0375 und 0364 „DrayTek Vigor2960: …“). „Vigor2960“ ohne Leerzeichen bekommt sie. Umgekehrt bekommt „Vigor2865“ ohne Leerzeichen die Meldung zur Reihe nicht, „Vigor 2865“ schon. Erwartet: Modell mit und ohne Leerzeichen gleich behandeln. **08.12.:** an Wesam (Nachricht 12). **08.12.:** behoben in `b39908f` (10:31): Modell mit und ohne Leerzeichen gleich, auch kurze Vorsilben („Galaxy S 23“, „DS 220+“), Unit-Tests A47–A49. Live nachgetestet (Testlauf 42): „Vigor 2960“ bekommt 0375. | Q5, F6 | Mittel (wie N20: passende Meldung fehlt; an Wesam mit Nachricht 12, von ihm behoben) |
 | N24 (behoben) | Gefunden am 08.12. bei B19 (Testlauf 41). Die Plattform wird nur in eine Richtung erkannt. „Mozilla Firefox für iOS“ (App) bekommt alle Meldungen für Firefox am Computer, als neueste 0380 „Mozilla Firefox, Firefox ESR und Thunderbird“. Firefox für iOS ist davon nicht betroffen. „Mozilla Firefox“ als App, die auf einem iPhone läuft (F5), bekommt ebenfalls 0380, und die iOS-Meldung 0351 „Mozilla Firefox für iOS“ fehlt ganz. Erwartet: Steht iOS oder Android im Namen oder läuft die App auf einem iPhone oder Android-Gerät, nur die Meldungen für diese Plattform. **08.12.:** an Wesam (Nachricht 12). **08.12.:** behoben in `b39908f`: Plattform in beide Richtungen, Unit-Tests A44–A46. Live nachgetestet (Testlauf 42): „Firefox für iOS“ und Firefox auf dem iPhone bekommen 0351, VLC auf dem Android-Handy 0329. Grenze laut Wesam: Gibt es keine eigene Meldung des BSI für iOS oder Android (z. B. Chrome auf dem iPhone), gilt die allgemeine. | Q5, F5, F6 | Mittel (falsche Meldung und passende fehlt; an Wesam mit Nachricht 12, von ihm behoben) |
 
-## Stand der Befunde (aktuell, 14.12.2026, nach Testlauf 49; seit Testlauf 42 kein neuer Befund)
+## Stand der Befunde (aktuell, 14.12.2026, nach Testlauf 50; seit Testlauf 42 kein neuer Befund)
 
 Diese Tabelle ist der gültige Stand aller Befunde. Der Text direkt darunter beschreibt Wesams erste Korrektur am 26.11.
 
@@ -1096,7 +1096,7 @@ Ergebnis: B16 bestanden (Teil 1 am 08.12. in Testlauf 41, Teil 2 heute). Damit s
 Tutor-Testkonten bis nach MS4 nicht ändern und nicht löschen. Passwörter und Link zum GitHub-Repository liegen Benedict
 vor; daraus entsteht das einseitige Abgabedokument (MS3, Kapitel 2.3).
 
-### Testlauf 48 – 14.12.2026 – Abschlusstests am finalen Stand `b39908f`
+### Testlauf 48 – 14.12.2026 – Abschlusstests am finalen Stand `b39908f` einschließlich Prüfung der Git-Historie (69 Commits), Datensparsamkeit und automatisierter Softwaretests
 
 Tester: Benedict mit Claude Code. Nach dem Feature-Freeze am 13.12. gibt es auf GitHub keinen neueren Commit als
 `b39908f` (08.12.), damit ist das der finale Stand. Live-App ohne Anmeldung (curl, openssl), lokaler Klon auf `b39908f`
@@ -1145,3 +1145,28 @@ Ergebnis: Die ergänzenden Nachweise für F4 und F9 sind erbracht. F4 ist damit 
 M17, Löschen M18, Vorschläge M14, Pflichtfelder M31, Auto-Update hier). F9 ebenso (Intervall einstellbar mit Standard 30
 hier, fällig und gelb M24 und hier, Erinnerung M28 und M58). Das Intervall wird aus vier Stufen innerhalb des in MS3
 festgelegten Bereichs gewählt. Kein neuer Befund.
+
+**Nachtrag 14.12.:** Die öffentliche Fassung in `docs/testprotokoll.md` ist um Testlauf 49 ergänzt (Commit `c1c8d3d`,
+erzeugt mit `werkzeuge/oeffentliche_fassung.py`, nur Dokumentation). Vercel meldet die Bereitstellung als erfolgreich,
+danach App 200, `/anmelden` 200, Abruf ohne Passwort 401.
+
+### Testlauf 50 – 14.12.2026 – Ergänzender Nachweis zu M23: „Update ist eingespielt“ bei mehreren offenen Warnungen
+
+Tester: Benedict mit Claude Code. Benedict war im Browser-Bereich der Claude-App selbst angemeldet (Konto B, Mitglied in
+Haushalt A), die Klicks hat Claude Code gemacht. Finaler Stand `b39908f`. Anlass: Das Akzeptanzkriterium zu F10 in MS3
+verlangt, dass „Update ist eingespielt“ alle offenen Warnungen eines Eintrags erledigt. M23 war bisher nur mit Einträgen
+mit einer Warnung belegt (Edge in Testlauf 5, LibreOffice in Testlauf 28). Der Code schließt alle offenen Warnungen des
+Eintrags (`warnungBeantworten`, `src/app/aktionen.ts`). Geprüft mit einem eigenen Test-Eintrag, die bestehenden Einträge
+„Google Chrome“ und „Mozilla Firefox“ blieben unberührt.
+
+| Prüfung | Ergebnis | Bemerkung |
+|---|---|---|
+| Ausgangsstand Übersicht | notiert | „Zwei Warnungen sind offen.“, „5 von 7 Geräten und Programmen ohne offenen Sicherheitshinweis. Zwei Prüfungen sind fällig.“ |
+| Test-Eintrag anlegen: Programm, Browser, Google, Chrome, Version „M23-Test“ | wie erwartet | „Abgleich fertig: 1 neue Warnung.“ Ein neuer Eintrag bekommt nur die neueste passende Meldung, mehrere Warnungen sammeln sich sonst über die Tage an |
+| Zweite Warnung am selben Eintrag: Hersteller und Name auf „Mozilla Firefox“ geändert, gespeichert | wie erwartet | „Abgleich fertig: 1 neue Warnung.“ Die Warnung zur Chrome-Meldung bleibt dabei offen (beim Ändern schließt die App keine Warnung). Der Test-Eintrag hat damit zwei offene Warnungen zu zwei verschiedenen Meldungen |
+| „Update ist eingespielt“ am Test-Eintrag | bestanden | „Erledigt. Die Warnung ist geschlossen, die Prüfung ist eingetragen.“ Der Test-Eintrag steht auf „Nichts offen“, für ihn gibt es keine Aufgabe mehr. Beide Warnungen sind also mit einem Klick geschlossen; bliebe eine offen, stünde der Eintrag weiter auf „Warnung“. Übersicht: „Zwei Warnungen sind offen.“, „6 von 8 …“ |
+| Eintragsseite | bestanden | „Zuletzt geprüft am 14.12.2026“, nächste Prüfung am 13.01.2027, Verlauf „14.12.2026 Update eingespielt“, kein Warnhinweis |
+| Aufräumen | erledigt | Test-Eintrag gelöscht („Der Eintrag wurde gelöscht.“). Übersicht wie vorher: „Zwei Warnungen sind offen.“, „5 von 7 …“, die Warnungen zu Chrome und Firefox unverändert |
+
+Ergebnis: M23 ist jetzt auch für einen Eintrag mit mehreren offenen Warnungen nachgewiesen. Das Akzeptanzkriterium zu F10
+(„Update ist eingespielt“ erledigt alle offenen Warnungen des Eintrags) ist live belegt. Kein neuer Befund.
